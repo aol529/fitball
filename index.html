@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Football Workout Game</title>
+<meta name="description" content="Train through a football match: the match clock runs your session, and fouls, cards and saves add holds and sets.">
+<meta name="theme-color" content="#111111">
+<!-- Add to home screen: opens full screen, like an app. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{ --bg:#111; --surface:#1b1b1b; --surface2:#242424; --line:#333; --text:#f2efe6; --muted:#a39e92; --gold:#e8b923; --pitch:#2f8f4e; --red:#d8463b; --yellow:#f2c94c; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main{ max-width:760px; margin:0 auto; padding:24px 16px 80px; }
+  h1{ font-size:30px; line-height:1.1; margin:0; letter-spacing:.5px; text-transform:uppercase; }
+  h1 span{ color:var(--gold); }
+  .tag{ color:var(--muted); margin:6px 0 22px; }
+  h2{ font-size:18px; text-transform:uppercase; letter-spacing:1px; margin:32px 0 10px; color:var(--gold); }
+  h3{ font-size:16px; margin:20px 0 8px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 16px; }
+  .muted{ color:var(--muted); } .small{ font-size:14px; }
+  button{ font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:var(--surface2); color:var(--text); padding:10px 14px; }
+  button:focus-visible, input:focus-visible, select:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  button.primary{ background:var(--gold); color:#111; border-color:var(--gold); font-weight:700; }
+
+  /* Setup */
+  .setup{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; }
+  .setup label{ display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  .seg{ display:flex; flex-wrap:wrap; gap:6px; }
+  .seg button{ padding:7px 11px; font-size:14px; }
+  .seg button[aria-pressed="true"]{ background:var(--gold); color:#111; border-color:var(--gold); font-weight:700; }
+
+  /* Match */
+  .clock-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .clock{ font-size:56px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:1px; line-height:1; }
+  .half{ font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); }
+  .controls{ display:flex; gap:8px; flex-wrap:wrap; }
+  .now{ border-left:5px solid var(--pitch); }
+  .now .block{ font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); }
+  .now .move{ font-size:26px; font-weight:800; margin:4px 0; }
+  .now .dose{ font-size:18px; }
+  .now.rest{ border-left-color:var(--line); }
+  .bar{ height:8px; background:var(--surface2); border-radius:99px; overflow:hidden; margin-top:12px; }
+  .bar i{ display:block; height:100%; width:0; background:var(--pitch); transition:width .3s linear; }
+  .sync{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; font-size:14px; }
+  .sync[hidden]{ display:none; }
+  .sync select{ font:inherit; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--surface2); color:var(--text); }
+  .sync input{ width:70px; font:inherit; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--surface2); color:var(--text); }
+
+  .events{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
+  .events button{ text-align:left; padding:12px; }
+  .events button b{ display:block; }
+  .events button span{ font-size:13px; color:var(--muted); }
+  .ev-yellow{ border-left:5px solid var(--yellow) !important; }
+  .ev-red{ border-left:5px solid var(--red) !important; }
+
+  /* Event overlay */
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
+  .overlay[hidden]{ display:none; }
+  .ov-box{ background:var(--surface); border:2px solid var(--gold); border-radius:16px; padding:24px; max-width:420px; width:100%; text-align:center; }
+  .ov-event{ color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-size:13px; }
+  .ov-do{ font-size:32px; font-weight:800; margin:8px 0; }
+  .ov-until{ font-size:17px; }
+  .ov-timer{ font-size:54px; font-weight:800; font-variant-numeric:tabular-nums; margin:12px 0; color:var(--gold); }
+  .ov-timer.capped{ color:var(--pitch); }
+
+  /* Rules */
+  table{ border-collapse:collapse; width:100%; font-size:15px; }
+  th, td{ border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  th{ color:var(--muted); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+  ul{ padding-left:20px; } li{ margin:4px 0; }
+  footer{ margin-top:40px; color:var(--muted); font-size:13px; text-align:center; }
+
+  /* Pages */
+  .topbar{ position:sticky; top:0; z-index:5; background:rgba(17,17,17,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(6px); }
+  .topbar-in{ max-width:760px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .brand{ font-weight:800; text-transform:uppercase; letter-spacing:.5px; font-size:15px; }
+  .brand span{ color:var(--gold); }
+  .mini-clock{ font-variant-numeric:tabular-nums; color:var(--gold); font-weight:700; margin-left:8px; font-size:14px; }
+  .pages{ display:flex; gap:4px; }
+  .pages a{ color:var(--text); text-decoration:none; padding:8px 14px; border-radius:99px; font-size:15px; border:1px solid transparent; }
+  .pages a[aria-current="page"]{ background:var(--gold); color:#111; font-weight:700; }
+  .pages a:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .page[hidden]{ display:none; }
+
+  /* Settings */
+  .set-note{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .grid-in{ display:grid; gap:8px; }
+  .grid-in input, .grid-in select, .ex-kits input{ width:100%; font:inherit; font-size:15px; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--surface2); color:var(--text); }
+  .reps-row, .timer-row{ display:grid; grid-template-columns:minmax(110px, 1.3fr) repeat(3, minmax(60px, 1fr)); gap:8px; align-items:center; }
+  .reps-row.head, .timer-row.head, .ex-kits.head{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .ex-row{ border-top:1px solid var(--line); padding:10px 0; }
+  .ex-row:first-of-type{ border-top:0; }
+  .ex-row b{ display:block; font-size:14px; margin-bottom:6px; }
+  .ex-kits{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .ex-kits label{ font-size:12px; color:var(--muted); display:block; }
+  .ex-kits input{ margin-top:3px; }
+  .ex-kits .na{ font-size:13px; color:var(--muted); align-self:end; padding:8px 0; }
+  .changed{ border-color:var(--gold) !important; }
+  @media (max-width:520px){ .ex-kits{ grid-template-columns:1fr; } .clock{ font-size:46px; } }
+
+  /* ---------- Big and reachable ----------
+     Phones: page links in a bar at the bottom, where the thumb is. During a
+     half, a full-screen match view: the ring in the middle, and every button
+     in the bottom third. Wide or sideways screens put the events beside the ring. */
+  .get-app{ margin:-10px 0 20px; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+  .get-app a{ display:inline-block; background:var(--surface2); border:1px solid var(--gold); color:var(--gold); text-decoration:none; font-weight:700;
+    padding:12px 18px; border-radius:99px; min-height:48px; }
+  .wk{ display:inline-flex; gap:6px; align-items:center; } .wk[hidden]{ display:none; }
+  @media (max-width:700px){
+    /* No blur on phones: it would pin the bottom tab bar to the top bar instead of the screen. */
+    .topbar{ backdrop-filter:none; background:var(--bg); }
+    .pages{ position:fixed; left:0; right:0; bottom:0; z-index:6; background:rgba(17,17,17,.97); border-top:1px solid var(--line);
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content:space-around; }
+    .pages a{ flex:1; text-align:center; padding:14px 6px; font-size:16px; min-height:52px; }
+    main{ padding-bottom:110px; }
+    .controls button, .sync button{ min-height:48px; padding:12px 16px; }
+    .events button{ min-height:64px; }
+  }
+  .back-match{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:7;
+    padding:16px 24px; border-radius:99px; font-size:17px; box-shadow:0 6px 24px rgba(0,0,0,.6); white-space:nowrap; }
+  @media (min-width:701px){ .back-match{ bottom:24px; } }
+  .back-match[hidden]{ display:none; }
+
+  .mv{ position:fixed; inset:0; z-index:8; background:var(--bg); display:grid; grid-template-rows:auto 1fr auto;
+    padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); gap:8px; }
+  .mv[hidden]{ display:none; }
+  .mv-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mv-clock{ font-size:clamp(34px, 9vw, 64px); font-weight:800; font-variant-numeric:tabular-nums; line-height:1; letter-spacing:1px; }
+  .mv-tools{ display:flex; gap:6px; }
+  .mv-tools button{ min-width:52px; min-height:48px; padding:8px 12px; font-size:17px;; white-space:nowrap; }
+  .mv-top .half{ white-space:nowrap; }
+  .mv-top > div:first-child{ min-width:0; }
+  .mv-main{ display:flex; align-items:center; justify-content:center; gap:20px; min-height:0; }
+  .ring{ position:relative; width:min(88vw, calc(100dvh - 290px), 620px); aspect-ratio:1; flex:none; }
+  .ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .track{ fill:none; stroke:var(--surface2); stroke-width:10; }
+  .ring .arc{ fill:none; stroke-width:10; stroke-linecap:round; }
+  .ring-in{ position:absolute; inset:13%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; }
+  .ring-label{ font-size:clamp(11px, 2.6vmin, 16px); letter-spacing:1px; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .ring-label.stop{ color:var(--gold); }
+  .ring-move{ font-size:clamp(17px, 4.6vmin, 34px); font-weight:800; line-height:1.15; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ring-dose{ font-size:clamp(28px, 8vmin, 64px); font-weight:800; line-height:1.1; }
+  .ring-count{ font-size:clamp(56px, 17vmin, 140px); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .ring-sub{ font-size:clamp(13px, 3vmin, 20px); color:var(--muted); }
+  .mv-bar{ display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px; }
+  .mv-bar button{ min-height:68px; font-size:clamp(15px, 4.2vw, 22px); font-weight:700; border-radius:16px; padding:10px 6px; white-space:nowrap; }
+  .mv-bar button.whistle{ background:var(--gold); color:#111; border-color:var(--gold); }
+  .ev-tiles{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .ev-tiles button{ min-height:88px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:14px; border-radius:14px; }
+  .ev-tiles button i{ font-style:normal; font-size:30px; line-height:1; }
+  .ev-tiles .ev-yellow{ border:2px solid var(--yellow) !important; } .ev-tiles .ev-red{ border:2px solid var(--red) !important; }
+  .mv-events{ display:none; }
+  .sheet{ position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; }
+  .sheet[hidden]{ display:none; }
+  .sheet-box{ width:100%; max-width:760px; margin:0 auto; background:var(--surface); border-top:2px solid var(--gold); border-radius:20px 20px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:700; font-size:18px; }
+  .sheet-head button{ min-height:48px; }
+  /* Wide or sideways: ring on the left, the events always showing on the right. */
+  @media (min-width:900px), (orientation:landscape) and (max-height:600px){
+    .mv-main{ justify-content:space-evenly; }
+    .ring{ width:min(46vw, calc(100dvh - 200px), 620px); }
+    .mv-events{ display:grid; grid-template-columns:repeat(2, 1fr); align-content:center; width:min(44vw, 460px); }
+    .mv-events button{ min-height:clamp(60px, 14dvh, 110px); }
+    .mv-bar{ max-width:760px; margin:0 auto; width:100%; }
+    #mv-ev{ display:none; } .mv-bar{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* The hold timer fills the phone, with Done at the bottom. */
+  @media (max-width:700px){
+    .overlay{ padding:0; align-items:stretch; }
+    .ov-box{ max-width:none; border-radius:0; border:0; display:flex; flex-direction:column; justify-content:center;
+      padding:24px 20px calc(20px + env(safe-area-inset-bottom)); }
+    .ov-box #ov-done{ margin-top:auto; min-height:68px; font-size:20px; border-radius:16px; }
+    .ov-do{ font-size:clamp(28px, 8vw, 44px); }
+    .ov-timer{ font-size:clamp(72px, 26vw, 160px); margin:auto 0 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">Football <span>Workout</span> Game<span class="mini-clock" id="mini-clock" hidden></span></div>
+    <nav class="pages" aria-label="Pages">
+      <a href="#play" data-page="play">Play</a>
+      <a href="#rules" data-page="rules">Rules</a>
+      <a href="#settings" data-page="settings">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ PLAY ============ -->
+<section class="page" id="page-play">
+  <h1>Football <span>Workout</span> Game</h1>
+  <p class="tag">The match timer is the metronome. You obey the clock.</p>
+  <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
+
+  <h2>Before kickoff</h2>
+  <div class="card setup" id="setup">
+    <div><label>Tier</label><div class="seg" data-pick="tier"></div></div>
+    <div><label>Equipment</label><div class="seg" data-pick="kit"></div></div>
+    <div><label>Block 4</label><div class="seg" data-pick="b4"></div></div>
+    <div id="b2-pick"><label>Block 2 without a bar</label><div class="seg" data-pick="b2"></div></div>
+    <div><label>Keeper leg save</label><div class="seg" data-pick="leg"></div></div>
+  </div>
+
+  <h2>The match</h2>
+  <div class="card">
+    <div class="clock-row">
+      <div><div class="half" id="half">Ready</div><div class="clock" id="clock">00:00</div></div>
+      <div class="controls">
+        <button type="button" class="primary" id="go">Kick off</button>
+        <button type="button" id="ht">Half-time</button>
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="voice-btn" aria-pressed="false">🔈 Voice off</button>
+      </div>
+    </div>
+    <div class="sync" id="ko-row">Kickoff
+      <select id="ko-day" aria-label="Kickoff day"></select>
+      <input type="time" id="ko-time" aria-label="Kickoff time" style="width:auto">
+      <button type="button" id="ko-set">Set kickoff</button>
+      <span id="ko-status" hidden></span>
+      <label class="wk" id="ko-weekly-l" hidden><input type="checkbox" id="ko-weekly"> Every week</label>
+      <button type="button" id="ko-cal" hidden>📅 Add an alarm to my calendar</button>
+      <button type="button" id="ko-cancel" hidden>Cancel</button>
+    </div>
+    <div class="sync">Clock out of step with the TV? Set it to minute
+      <input type="number" id="sync-min" min="0" max="130" inputmode="numeric" aria-label="Match minute">
+      <button type="button" id="sync">Set</button>
+    </div>
+  </div>
+
+  <div class="card now" id="now">
+    <div class="block" id="now-block">Block 1 · 00–15</div>
+    <div class="move" id="now-move">Squat</div>
+    <div class="dose" id="now-dose"></div>
+    <div class="bar"><i id="now-bar"></i></div>
+    <p class="small muted" id="now-next" style="margin:8px 0 0"></p>
+  </div>
+
+  <h3>Something happened? Tap it.</h3>
+  <div class="events" id="events"></div>
+  <p class="small muted">An event replaces this minute's set with one hold or one set. The clock keeps running and the block carries on next minute. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
+  <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="page" id="page-rules" hidden>
+  <h1>The <span>Rules</span></h1>
+  <p class="tag">The standard game. Your own reps, timers and exercises live on <a href="#settings" style="color:var(--gold)">Settings</a>.</p>
+
+  <h2>Six 15-minute blocks</h2>
+  <div class="card">
+    <p style="margin-top:0">The match clock is split into six blocks. On each set minute, do a set of that block's movement and rest for the rest of the minute.</p>
+    <table>
+      <tr><th>Block</th><th>Time</th><th>Pattern</th></tr>
+      <tr><td>1</td><td>00–15</td><td>Squat</td></tr>
+      <tr><td>2</td><td>15–30</td><td>Vertical pull</td></tr>
+      <tr><td>3</td><td>30–45</td><td>Horizontal push</td></tr>
+      <tr><td>—</td><td>Half-time</td><td>Stretch and recover</td></tr>
+      <tr><td>4</td><td>45–60</td><td>Hinge / Lunge</td></tr>
+      <tr><td>5</td><td>60–75</td><td>Horizontal pull</td></tr>
+      <tr><td>6</td><td>75–90</td><td>Vertical push</td></tr>
+    </table>
+    <p class="small muted">Stoppage time carries on the current block: a 45+3 first half ends with 3 more minutes of horizontal push.</p>
+  </div>
+
+  <h2>Events</h2>
+  <div class="card">
+    <p style="margin-top:0">An event fires in the minute it happens and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on next minute.</p>
+    <h3>Holds: the match tells you when to stop</h3>
+    <table>
+      <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
+      <tr><td>Yellow card</td><td>Wall sit</td><td>Play restarts</td></tr>
+      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td><td>The kick is taken</td></tr>
+      <tr><td>Free kick, leg foul</td><td>Horse stance</td><td>The kick is taken</td></tr>
+      <tr><td>Handball</td><td>Handstand</td><td>You come down, or the cap</td></tr>
+      <tr><td>Headed goal</td><td>Headstand</td><td>You come down, or the cap</td></tr>
+      <tr><td>Keeper save with the hands</td><td>Plank</td><td>Ball back in play, or the cap</td></tr>
+    </table>
+    <h3>Sets: you know the dose</h3>
+    <table>
+      <tr><th>Event</th><th>Set</th></tr>
+      <tr><td>Keeper save with the legs</td><td>8 leg drops or dead bugs</td></tr>
+      <tr><td>Red card</td><td>1 burpee per minute left in the match, up to your tier's cap</td></tr>
+    </table>
+    <h3>Triggers</h3>
+    <ul>
+      <li><b>Handball</b> counts every time it's called.</li>
+      <li><b>Header</b> counts only for a headed goal, not a defensive header.</li>
+      <li><b>Keeper saves</b> count for any save with the hands or the legs.</li>
+      <li><b>Red card:</b> a 90th-minute red is 1 burpee; a 10th-minute red is 80, cut to your cap.</li>
+    </ul>
+    <p class="small muted">Not events: stoppage time (it just extends the block), substitutions, corners, offsides, throw-ins.</p>
+  </div>
+
+  <h2>Before kickoff</h2>
+  <div class="card">
+    <p style="margin-top:0">Decide once, before the match. Nothing changes mid-match.</p>
+    <h3>Tier</h3>
+    <table>
+      <tr><th>Tier</th><th>Sets</th><th>Reps</th><th>Hold cap</th><th>Burpee cap</th></tr>
+      <tr><td>Beginner</td><td>Every 2 minutes</td><td>Half</td><td>15 s</td><td>15</td></tr>
+      <tr><td>Regular</td><td>Every 2 minutes</td><td>Squat 8 · Vertical pull 3–5 · others 5</td><td>30 s</td><td>30</td></tr>
+      <tr><td>Strong</td><td>Every minute</td><td>+50%</td><td>45 s</td><td>45</td></tr>
+    </table>
+    <h3>Equipment</h3>
+    <table>
+      <tr><th>Movement</th><th>Loaded</th><th>Bodyweight</th><th>Minimal</th></tr>
+      <tr><td>Squat</td><td>Barbell squat</td><td>Bodyweight squat</td><td>Chair squat</td></tr>
+      <tr><td>Vertical pull</td><td>Pull-up / pulldown</td><td>Shoulder flyes or shrugs</td><td>Shoulder flyes or shrugs (backpack or bottles)</td></tr>
+      <tr><td>Horizontal push</td><td>Bench / dips</td><td>Push-ups / dips</td><td>Wall push-ups</td></tr>
+      <tr><td>Hinge / Lunge</td><td>Deadlift or lunge</td><td>Single-leg RDL, backpack deadlift or lunge</td><td>Glute bridge or lunge</td></tr>
+      <tr><td>Horizontal pull</td><td>Barbell row</td><td>Inverted row under a table</td><td>Backpack row</td></tr>
+      <tr><td>Vertical push</td><td>Overhead press</td><td>Pike push-ups</td><td>Wall pike push-ups</td></tr>
+      <tr><td>Dead hang</td><td>Bar</td><td>Doorframe towel hang</td><td>Backpack held overhead</td></tr>
+      <tr><td>Plank</td><td>Plank</td><td>Plank</td><td>Knee plank</td></tr>
+    </table>
+    <h3>One-movement picks</h3>
+    <ul>
+      <li><b>Block 4:</b> deadlift or lunge</li>
+      <li><b>Block 2 without a bar:</b> shoulder flyes or shrugs</li>
+      <li><b>Keeper leg save:</b> leg drops or dead bugs</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="page" id="page-settings" hidden>
+  <h1>Your <span>Settings</span></h1>
+  <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Play.</p>
+  <div class="card set-note">
+    <span class="small muted" id="set-status">Using the standard rules.</span>
+    <button type="button" id="set-reset">Back to the standard rules</button>
+  </div>
+
+  <h2>Reps per set</h2>
+  <div class="card grid-in" id="set-reps"></div>
+
+  <h2>Timers</h2>
+  <div class="card grid-in" id="set-timers"></div>
+
+  <h2>Voice</h2>
+  <div class="card grid-in" id="set-voice">
+    <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Turn it on with 🔈 on Play.</p>
+    <label class="small">Voice <select id="v-voice"></select></label>
+    <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="v-warn" style="width:auto"> Say “ten seconds” before each set</label>
+    <div><button type="button" id="v-test">▶ Test the voice</button></div>
+    <p class="small muted" style="margin:0" id="v-none" hidden>This browser can't speak. Try Chrome on Android, or Safari.</p>
+  </div>
+
+  <h2>Exercises</h2>
+  <div class="card" id="set-moves"></div>
+</section>
+
+<footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>
+</main>
+
+<!-- ============ MATCH VIEW (during a half) ============ -->
+<div class="mv" id="mv" hidden>
+  <div class="mv-top">
+    <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
+    <div class="mv-tools">
+      <button type="button" id="mv-voice" aria-label="Voice">🔈</button>
+      <button type="button" id="mv-full" aria-label="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" id="mv-more">⋯ More</button>
+    </div>
+  </div>
+  <div class="mv-main">
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="92"></circle>
+        <circle class="arc" id="ring-arc" cx="100" cy="100" r="92"></circle>
+      </svg>
+      <div class="ring-in" aria-live="polite">
+        <div class="ring-label" id="ring-label"></div>
+        <div class="ring-move" id="ring-move"></div>
+        <div class="ring-dose" id="ring-dose"></div>
+        <div class="ring-count" id="ring-count"></div>
+        <div class="ring-sub" id="ring-sub"></div>
+      </div>
+    </div>
+    <div class="mv-events ev-tiles" id="mv-events"></div>
+  </div>
+  <div class="mv-bar">
+    <button type="button" id="mv-pause">Pause</button>
+    <button type="button" class="primary" id="mv-ev">⚽ Events</button>
+    <button type="button" id="mv-whistle">Half-time</button>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-label="Events">
+    <div class="sheet-head">Something happened? Tap it. <button type="button" id="sheet-x">Close</button></div>
+    <div class="ev-tiles" id="sheet-events"></div>
+  </div>
+</div>
+<button type="button" class="primary back-match" id="back-match" hidden>⚽ Back to the match</button>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="ov-box" role="dialog" aria-modal="true" aria-labelledby="ov-do">
+    <div class="ov-event" id="ov-event"></div>
+    <div class="ov-do" id="ov-do"></div>
+    <div class="ov-until" id="ov-until"></div>
+    <div class="ov-timer" id="ov-timer"></div>
+    <button type="button" class="primary" id="ov-done">Done</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const TIERS = ['beginner', 'regular', 'strong'], KITS = ['loaded', 'body', 'minimal'];
+  const TIER_NAME = { beginner: 'Beginner', regular: 'Regular', strong: 'Strong' };
+  const KIT_NAME = { loaded: 'Loaded', body: 'Bodyweight', minimal: 'Minimal' };
+
+  /* ---------- The standard rules, as data ---------- */
+  const BLOCKS = [
+    { from: 0,  name: 'Squat' },
+    { from: 15, name: 'Vertical pull' },
+    { from: 30, name: 'Horizontal push' },
+    { from: 45, name: 'Hinge / Lunge' },
+    { from: 60, name: 'Horizontal pull' },
+    { from: 75, name: 'Vertical push' }
+  ];
+  // Exercise rows. kits: which equipment columns the row has.
+  const MOVES = [
+    { id: 'b1',  label: 'Block 1 · Squat', kits: KITS },
+    { id: 'b2',  label: 'Block 2 · Vertical pull (with a bar)', kits: ['loaded'] },
+    { id: 'b2f', label: 'Block 2 without a bar · flyes pick', kits: ['body', 'minimal'] },
+    { id: 'b2s', label: 'Block 2 without a bar · shrugs pick', kits: ['body', 'minimal'] },
+    { id: 'b3',  label: 'Block 3 · Horizontal push', kits: KITS },
+    { id: 'b4d', label: 'Block 4 · deadlift pick', kits: KITS },
+    { id: 'b4l', label: 'Block 4 · lunge pick', kits: KITS },
+    { id: 'b5',  label: 'Block 5 · Horizontal pull', kits: KITS },
+    { id: 'b6',  label: 'Block 6 · Vertical push', kits: KITS },
+    { id: 'yellow',   label: 'Yellow card (hold)', kits: KITS },
+    { id: 'tug',      label: 'Free kick, tugging (hold)', kits: KITS },
+    { id: 'legfoul',  label: 'Free kick, leg foul (hold)', kits: KITS },
+    { id: 'hand',     label: 'Handball (hold)', kits: KITS },
+    { id: 'header',   label: 'Headed goal (hold)', kits: KITS },
+    { id: 'handsave', label: 'Keeper save, hands (hold)', kits: KITS },
+    { id: 'legdrops', label: 'Keeper save, legs · leg drops pick', kits: KITS },
+    { id: 'legbugs',  label: 'Keeper save, legs · dead bugs pick', kits: KITS },
+    { id: 'red',      label: 'Red card (one per minute left)', kits: KITS }
+  ];
+  const all = v => ({ loaded: v, body: v, minimal: v });
+  const DEFAULTS = {
+    reps: {
+      beginner: ['4', '2–3', '3', '3', '3', '3'],
+      regular:  ['8', '3–5', '5', '5', '5', '5'],
+      strong:   ['12', '5–8', '8', '8', '8', '8']
+    },
+    every:   { beginner: 2, regular: 2, strong: 1 },
+    holdCap: { beginner: 15, regular: 30, strong: 45 },
+    burpees: { beginner: 15, regular: 30, strong: 45 },
+    moves: {
+      b1:  { loaded: 'Barbell squat', body: 'Bodyweight squat', minimal: 'Chair squat' },
+      b2:  { loaded: 'Pull-up or pulldown' },
+      b2f: { body: 'Bent-over shoulder flyes', minimal: 'Bent-over shoulder flyes (backpack or bottles)' },
+      b2s: { body: 'Shrugs', minimal: 'Shrugs (backpack or bottles)' },
+      b3:  { loaded: 'Bench press or dips', body: 'Push-ups or dips', minimal: 'Wall push-ups' },
+      b4d: { loaded: 'Deadlift', body: 'Single-leg RDL or backpack deadlift', minimal: 'Glute bridge' },
+      b4l: all('Lunges'),
+      b5:  { loaded: 'Barbell row', body: 'Inverted row under a table', minimal: 'Backpack row' },
+      b6:  { loaded: 'Overhead press', body: 'Pike push-ups', minimal: 'Wall pike push-ups' },
+      yellow:   all('Wall sit'),
+      tug:      { loaded: 'Dead hang', body: 'Towel hang from a doorframe', minimal: 'Backpack held overhead' },
+      legfoul:  all('Horse stance'),
+      hand:     all('Handstand'),
+      header:   all('Headstand'),
+      handsave: { loaded: 'Plank', body: 'Plank', minimal: 'Knee plank' },
+      legdrops: all('8 leg drops'),
+      legbugs:  all('8 dead bugs'),
+      red:      all('Burpees')
+    }
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  /* ---------- Your settings, kept in this browser ---------- */
+  const CUSTOM_KEY = 'fwg-custom-v1';
+  let custom = {};
+  try { custom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') || {}; } catch (e) { custom = {}; }
+  // The rules in use: the standard rules with your changes on top.
+  function conf(){
+    const c = clone(DEFAULTS);
+    TIERS.forEach(t => {
+      ['every', 'holdCap', 'burpees'].forEach(k => { const v = custom[k] && custom[k][t]; if (v != null && v !== '') c[k][t] = Number(v); });
+      const r = (custom.reps && custom.reps[t]) || {};
+      Object.keys(r).forEach(i => { const v = r[i]; if (v != null && String(v).trim() !== '' && c.reps[t][i] != null) c.reps[t][i] = String(v).trim(); });
+    });
+    Object.keys(custom.moves || {}).forEach(id => Object.keys(custom.moves[id] || {}).forEach(k => {
+      const v = custom.moves[id][k];
+      if (v != null && String(v).trim() !== '' && c.moves[id]) c.moves[id][k] = String(v).trim();
+    }));
+    return c;
+  }
+  let C = conf();
+  function setCustom(path, value){
+    let o = custom;
+    for (let i = 0; i < path.length - 1; i++) o = o[path[i]] || (o[path[i]] = {});
+    o[path[path.length - 1]] = value;
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) {}
+    C = conf();
+    drawNow(true); drawStatus();
+  }
+  function isCustom(){
+    const d = DEFAULTS, c = C;
+    return JSON.stringify(c) !== JSON.stringify(d);
+  }
+
+  /* ---------- Kickoff picks ---------- */
+  const PICKS = {
+    tier: TIERS.map(t => [t, TIER_NAME[t]]),
+    kit:  KITS.map(k => [k, KIT_NAME[k]]),
+    b4:   [['deadlift', 'Deadlift'], ['lunge', 'Lunge']],
+    b2:   [['flye', 'Shoulder flyes'], ['shrug', 'Shrugs']],
+    leg:  [['drops', 'Leg drops'], ['bugs', 'Dead bugs']]
+  };
+  const KEY = 'fwg-setup-v1';
+  let setup = { tier: 'regular', kit: 'body', b4: 'deadlift', b2: 'flye', leg: 'drops' };
+  try { Object.assign(setup, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  function drawSetup(){
+    document.querySelectorAll('[data-pick]').forEach(box => {
+      const k = box.dataset.pick;
+      box.innerHTML = PICKS[k].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${setup[k] === v}">${l}</button>`).join('');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => {
+        setup[k] = b.dataset.v;
+        try { localStorage.setItem(KEY, JSON.stringify(setup)); } catch (e) {}
+        drawSetup(); drawNow(true);
+      });
+    });
+    $('b2-pick').hidden = setup.kit === 'loaded';
+  }
+
+  const mv = (id, kit) => (C.moves[id] && C.moves[id][kit]) || '';
+  function movement(i){
+    const k = setup.kit;
+    switch (i){
+      case 0: return mv('b1', k);
+      case 1: return k === 'loaded' ? mv('b2', k) : mv(setup.b2 === 'shrug' ? 'b2s' : 'b2f', k);
+      case 2: return mv('b3', k);
+      case 3: return mv(setup.b4 === 'lunge' ? 'b4l' : 'b4d', k);
+      case 4: return mv('b5', k);
+      case 5: return mv('b6', k);
+    }
+  }
+  const EVENTS = [
+    { id: 'yellow', label: 'Yellow card', cls: 'ev-yellow', kind: 'hold', until: 'until play restarts' },
+    { id: 'tug', label: 'Free kick: tugging', kind: 'hold', until: 'until the kick is taken' },
+    { id: 'legfoul', label: 'Free kick: leg foul', kind: 'hold', until: 'until the kick is taken' },
+    { id: 'hand', label: 'Handball', kind: 'hold', until: 'until you come down', capped: true },
+    { id: 'header', label: 'Headed goal', kind: 'hold', until: 'until you come down', capped: true },
+    { id: 'handsave', label: 'Keeper save: hands', kind: 'hold', until: 'until the ball is back in play', capped: true },
+    { id: 'legsave', label: 'Keeper save: legs', kind: 'set' },
+    { id: 'red', label: 'Red card', cls: 'ev-red', kind: 'set' }
+  ];
+  function eventDo(e, min){
+    const k = setup.kit;
+    if (e.id === 'legsave') return mv(setup.leg === 'bugs' ? 'legbugs' : 'legdrops', k);
+    if (e.id === 'red'){
+      const left = Math.max(1, 90 - min), n = Math.min(left, C.burpees[setup.tier]);
+      return n + ' × ' + mv('red', k) + (n < left ? ' (cut from ' + left + ')' : '');
+    }
+    return mv(e.id, k);
+  }
+
+  /* ---------- The match clock ---------- */
+  // half: 'pre' | 'first' | 'ht' | 'second' | 'full'. The second half starts
+  // at 45:00; stoppage time keeps counting past 45:00 / 90:00 in the same block.
+  let half = 'pre', base = 0, startedAt = null, lastMin = -1, wake = null, warnedMin = -1;
+  // peek: during a half, stepped out of the match view to the full page (⋯ More).
+  let peek = false;
+  // A kickoff set ahead of time (ms since 1970), kept so a reload keeps it.
+  // When it arrives the first half starts by itself; opened late, the clock
+  // starts at the right minute. The second half still starts with a tap,
+  // since half-time never lasts exactly 15 minutes.
+  const KO_KEY = 'fwg-kickoff-v1', WEEKLY_KEY = 'fwg-weekly-v1', MATCH_KEY = 'fwg-match-v1';
+  let kickoffAt = Number(localStorage.getItem(KO_KEY)) || null;
+  // "Every week": a used (or missed) kickoff comes round again 7 days later.
+  let weekly = localStorage.getItem(WEEKLY_KEY) === '1';
+  function saveKickoff(){
+    try {
+      kickoffAt ? localStorage.setItem(KO_KEY, String(kickoffAt)) : localStorage.removeItem(KO_KEY);
+      weekly ? localStorage.setItem(WEEKLY_KEY, '1') : localStorage.removeItem(WEEKLY_KEY);
+    } catch (e) {}
+  }
+  function rollKickoff(){
+    if (!weekly || !kickoffAt){ kickoffAt = null; saveKickoff(); return; }
+    while (kickoffAt <= Date.now()) kickoffAt += 7 * 86400000;
+    saveKickoff();
+  }
+  if (kickoffAt && Date.now() > kickoffAt + 3 * 3600 * 1000) rollKickoff();   // an old match
+  // The match itself, so a reload (or a home-screen app reopened) carries on.
+  try {
+    const m = JSON.parse(localStorage.getItem(MATCH_KEY) || 'null');
+    if (m && ['pre', 'first', 'ht', 'second', 'full'].includes(m.half)){ half = m.half; base = +m.base || 0; startedAt = m.startedAt || null; }
+  } catch (e) {}
+  function saveMatch(){ try { localStorage.setItem(MATCH_KEY, JSON.stringify({ half, base, startedAt })); } catch (e) {} }
+  // A set kickoff may start a new match: nothing is on (a match left running for hours counts as over).
+  const isLive = () => half === 'first' || half === 'second';
+  const canKick = () => !isLive() || secs() > 150 * 60;
+  const hhmm = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // "21:00" today, "tomorrow 21:00", or "Thursday 21:00".
+  function whenText(ms){
+    const d = new Date(ms), today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - today) / 86400000);
+    return (days === 0 ? 'today ' : days === 1 ? 'tomorrow ' : d.toLocaleDateString([], { weekday: 'long' }) + ' ') + hhmm(ms);
+  }
+  // The day list: today, tomorrow, then the next five weekdays by name.
+  function fillDays(){
+    const sel = $('ko-day'), keep = sel.value;
+    sel.innerHTML = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const label = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+      return `<option value="${i}">${label}</option>`;
+    }).join('');
+    if (keep) sel.value = keep;
+  }
+  function checkKickoff(){
+    if (!canKick() || !kickoffAt || Date.now() < kickoffAt) return;
+    half = 'first'; base = 0; startedAt = kickoffAt; lastMin = -1; peek = false;
+    rollKickoff();
+    keepAwake(true); beep();
+    const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
+    say('Kick off! ');
+    setTimeout(() => sayMinute(m0, i0, isSetMinute(m0, i0), true), 1200);
+    drawNow(true);
+  }
+  function drawKickoff(){
+    const pending = half === 'pre' && !!kickoffAt;
+    $('ko-row').hidden = half !== 'pre';
+    $('ko-day').hidden = $('ko-time').hidden = $('ko-set').hidden = pending;
+    $('ko-status').hidden = $('ko-cal').hidden = $('ko-cancel').hidden = $('ko-weekly-l').hidden = !pending;
+    if (pending) $('ko-status').innerHTML = 'starts by itself <b>' + whenText(kickoffAt) + '</b>';
+    $('ko-weekly').checked = weekly;
+  }
+  $('ko-weekly').onchange = () => { weekly = $('ko-weekly').checked; saveKickoff(); drawNow(true); };
+  const secs = () => base + (startedAt ? (Date.now() - startedAt) / 1000 : 0);
+  const fmt = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  function blockAt(min){
+    if (half === 'first' && min >= 45) return 2;
+    if (half === 'second' && min >= 90) return 5;
+    let i = 0;
+    BLOCKS.forEach((b, j) => { if (min >= b.from) i = j; });
+    return i;
+  }
+  const every = () => Math.max(1, C.every[setup.tier] || 1);
+  const isSetMinute = (min, i) => (min - BLOCKS[i].from) % every() === 0;
+  const everyText = () => every() === 1 ? 'every minute' : 'every ' + every() + ' minutes';
+
+  function drawNow(force){
+    if (force) saveMatch();
+    const t = secs(), min = Math.floor(t / 60);
+    drawMatchView(t, min);
+    $('clock').textContent = fmt(t);
+    const live = half === 'first' || half === 'second';
+    $('mini-clock').hidden = !live || page === 'play';
+    $('mini-clock').textContent = fmt(t);
+    drawKickoff();
+    $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half' + (min >= 45 ? ' · stoppage' : ''), ht: 'Half-time',
+      second: 'Second half' + (min >= 90 ? ' · stoppage' : ''), full: 'Full time' }[half];
+    $('go').textContent = half === 'pre' ? 'Kick off' : half === 'ht' ? 'Second half' : startedAt ? 'Pause' : 'Resume';
+    $('go').hidden = half === 'full';
+    $('ht').textContent = half === 'second' ? 'Full time' : 'Half-time';
+    $('ht').hidden = !live;
+    $('custom-note').hidden = !isCustom();
+    const now = $('now');
+    if (half === 'ht' || half === 'full'){
+      now.classList.add('rest');
+      $('now-block').textContent = half === 'ht' ? 'Half-time' : 'Full time';
+      $('now-move').textContent = half === 'ht' ? 'Stretch and recover' : 'Well played';
+      $('now-dose').textContent = half === 'ht' ? 'Loosen hips, shoulders and back. Drink water.' : 'Stretch, drink water, and tell someone how it went.';
+      $('now-bar').style.width = '0';
+      $('now-next').textContent = half === 'full' && kickoffAt ? 'Next match starts by itself ' + whenText(kickoffAt) + (weekly ? ' (every week).' : '.') : '';
+      return;
+    }
+    const i = blockAt(min), b = BLOCKS[i], set = isSetMinute(min, i), reps = C.reps[setup.tier][i];
+    now.classList.toggle('rest', !set && half !== 'pre');
+    const end = i === 2 ? '45' : i === 5 ? '90' : String(b.from + 15);
+    $('now-block').textContent = 'Block ' + (i + 1) + ' · ' + String(b.from).padStart(2, '0') + '–' + end + ' · ' + b.name;
+    $('now-move').textContent = movement(i);
+    $('now-dose').textContent = half === 'pre' ? reps + ' reps ' + everyText() : set ? reps + ' reps now, then rest' : 'Rest this minute';
+    $('now-bar').style.width = (half === 'pre' ? 0 : (t % 60) / 60 * 100) + '%';
+    const nb = BLOCKS[i + 1];
+    const left = kickoffAt ? Math.max(0, (kickoffAt - Date.now()) / 1000) : 0;
+    $('now-next').textContent = half === 'pre' ? (kickoffAt ? 'Starts by itself in ' + (left >= 86400 ? Math.floor(left / 86400) + 'd ' : '') + (left >= 3600 ? Math.floor(left % 86400 / 3600) + 'h ' : '') + fmt(left % 3600) + '. Keep this page open, or add the alarm to your calendar.' : 'Press Kick off when the referee blows, or set the kickoff time.') : nb && !(half === 'first' && i === 2)
+      ? 'Next: ' + nb.name + ' at ' + nb.from + ':00' : '';
+    if (startedAt && min !== lastMin){
+      if (lastMin !== -1){
+        if (set) beep();
+        sayMinute(min, i, set, blockAt(lastMin) !== i);
+        // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
+        const end = half === 'first' ? 45 : 90;
+        if (min === end || min === end + 5)
+          say((min === end ? 'Stoppage time.' : 'Still playing?') + ' Tap ' + (end === 45 ? 'half-time' : 'full time') + ' when the whistle goes.', false, true);
+      }
+      lastMin = min;
+    }
+    if (force) lastMin = min;
+    // "Ten seconds" before the next set minute.
+    if (startedAt && voice.warn !== false && t % 60 >= 50 && warnedMin !== min){
+      const nm = min + 1, ni = blockAt(nm);
+      if (isSetMinute(nm, ni)){ warnedMin = min; say('Ten seconds.'); }
+    }
+  }
+
+  function beep(){
+    try {
+      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      o.start(); o.stop(ctx.currentTime + 0.4);
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate(200);
+  }
+  async function keepAwake(on){
+    try {
+      if (on && 'wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen');
+      if (!on && wake){ await wake.release(); wake = null; }
+    } catch (e) {}
+  }
+  function run(on){
+    if (on && !startedAt){ startedAt = Date.now(); keepAwake(true); }
+    if (!on && startedAt){ base = secs(); startedAt = null; keepAwake(false); }
+  }
+
+  $('go').onclick = () => {
+    // Phones only allow sound that starts from a tap, so make it here.
+    if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); sayMinute(0, 0, true, true); }
+    else if (half === 'ht'){ half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); sayMinute(45, 3, true, true); }
+    else { run(!startedAt); say(startedAt ? 'Back on.' : 'Paused.'); }
+    drawNow(true);
+  };
+  $('ht').onclick = () => {
+    run(false);
+    peek = false;
+    if (half === 'first'){ half = 'ht'; say('Half-time. Stretch and recover. Drink some water.'); }
+    else if (half === 'second'){ half = 'full'; say('Full time. Well played.'); }
+    drawNow(true);
+  };
+  $('reset').onclick = () => { run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
+  $('ko-set').onclick = () => {
+    const v = $('ko-time').value;
+    if (!/^\d{2}:\d{2}$/.test(v)) { $('ko-time').focus(); return; }
+    // Sound has to start from a tap, so make it now for the kickoff beep.
+    if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    const d = new Date(); d.setDate(d.getDate() + (+$('ko-day').value || 0)); d.setHours(+v.slice(0, 2), +v.slice(3, 5), 0, 0);
+    // Today at a time over 2 hours gone means tomorrow's match.
+    if (d.getTime() < Date.now() - 2 * 3600 * 1000) d.setDate(d.getDate() + 1);
+    kickoffAt = d.getTime(); saveKickoff();
+    checkKickoff(); drawNow(true);
+  };
+  $('ko-cancel').onclick = () => { kickoffAt = null; weekly = false; saveKickoff(); keepAwake(false); drawNow(true); };
+  // A calendar event with a reminder 10 minutes before kickoff: the phone's
+  // calendar can ring when this page is closed, which a web page can't.
+  $('ko-cal').onclick = () => {
+    if (!kickoffAt) return;
+    const z = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const url = /^https?:/.test(location.protocol) ? location.href.split('#')[0] + '#play' : '';
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Football Workout Game//EN', 'BEGIN:VEVENT',
+      'UID:fwg-' + kickoffAt + '@football-workout-game', 'DTSTAMP:' + z(Date.now()),
+      'DTSTART:' + z(kickoffAt), 'DTEND:' + z(kickoffAt + 115 * 60000), ...(weekly ? ['RRULE:FREQ=WEEKLY'] : []),
+      'SUMMARY:Football Workout Game: kickoff',
+      'DESCRIPTION:Open the Football Workout Game' + (url ? ' (' + url + ')' : '') + ' and keep it open: the first half starts by itself.',
+      ...(url ? ['URL:' + url] : []),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Kickoff in 10 minutes: open the Football Workout Game', 'TRIGGER:-PT10M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = 'football-workout-kickoff.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  $('sync').onclick = () => {
+    const m = parseInt($('sync-min').value, 10);
+    if (isNaN(m) || m < 0) return;
+    run(false);
+    if (half === 'pre' || half === 'ht' || half === 'full') half = m >= 45 ? 'second' : 'first';
+    rollKickoff();
+    base = m * 60;
+    run(true);
+    $('sync-min').value = '';
+    drawNow(true);
+  };
+
+  /* ---------- Voice ----------
+     Calls out what to do through the phone's own text-to-speech, so you
+     can watch the match. Settings in localStorage: on, voice, speed, and
+     the ten-second warning. */
+  const VOICE_KEY = 'fwg-voice-v1';
+  const voice = { on: false, uri: '', rate: 1, warn: true };
+  try { Object.assign(voice, JSON.parse(localStorage.getItem(VOICE_KEY) || '{}')); } catch (e) {}
+  const canSpeak = 'speechSynthesis' in window;
+  function saveVoice(){ try { localStorage.setItem(VOICE_KEY, JSON.stringify(voice)); } catch (e) {} drawVoiceBtn(); }
+  const spoken = t => String(t).replace(/\([^)]*\)/g, '').replace(/(\d)\s*[–-]\s*(\d)/g, '$1 to $2').replace(/×/g, '').replace(/\s*\/\s*/g, ' or ').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
+  function say(text, force, queue){
+    if (!canSpeak || (!voice.on && !force)) return;
+    try {
+      if (!queue) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(spoken(text));
+      const v = speechSynthesis.getVoices().find(x => x.voiceURI === voice.uri);
+      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en';
+      u.rate = voice.rate || 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function drawVoiceBtn(){
+    const b = $('voice-btn');
+    b.hidden = !canSpeak;
+    b.textContent = voice.on ? '🔊 Voice on' : '🔈 Voice off';
+    b.setAttribute('aria-pressed', String(voice.on));
+    $('mv-voice').textContent = voice.on ? '🔊' : '🔈';
+    $('mv-voice').setAttribute('aria-label', voice.on ? 'Voice on' : 'Voice off');
+    $('mv-voice').hidden = !canSpeak;
+  }
+  $('mv-voice').onclick = () => $('voice-btn').click();
+  $('voice-btn').onclick = () => {
+    voice.on = !voice.on; saveVoice();
+    // Phones only start speech from a tap: this one unlocks it.
+    if (voice.on) say('Voice on. I will call out each set.');
+    else if (canSpeak) speechSynthesis.cancel();
+  };
+  // What to say at the start of a minute.
+  function sayMinute(min, i, set, newBlock){
+    if (!startedAt) return;
+    const what = movement(i), reps = C.reps[setup.tier][i];
+    if (newBlock) say('Block ' + (i + 1) + ', ' + BLOCKS[i].name + '. ' + (set ? what + ', ' + reps + ' reps. Go.' : what + ' next minute.'));
+    else if (set) say(what + ', ' + reps + ' reps. Go.');
+  }
+  function drawVoiceSettings(){
+    $('v-none').hidden = canSpeak;
+    $('set-voice').querySelectorAll('select, input, button').forEach(x => { x.disabled = !canSpeak; });
+    if (!canSpeak) return;
+    const fill = () => {
+      const vs = speechSynthesis.getVoices().slice().sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
+      $('v-voice').innerHTML = '<option value="">Phone default</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+      $('v-voice').value = vs.some(v => v.voiceURI === voice.uri) ? voice.uri : '';
+    };
+    fill();
+    speechSynthesis.onvoiceschanged = fill;   // voices arrive late on some phones
+    $('v-rate').value = voice.rate || 1;
+    $('v-warn').checked = voice.warn !== false;
+    $('v-voice').onchange = () => { voice.uri = $('v-voice').value; saveVoice(); };
+    $('v-rate').oninput = () => { voice.rate = parseFloat($('v-rate').value) || 1; saveVoice(); };
+    $('v-warn').onchange = () => { voice.warn = $('v-warn').checked; saveVoice(); };
+    $('v-test').onclick = () => say('Block 2, Vertical pull. ' + movement(1) + ', ' + C.reps[setup.tier][1] + ' reps. Go.', true);
+  }
+
+  /* ---------- Events ---------- */
+  let ovTimer = null;
+  const ICON = { yellow: ['🟨', 'Yellow'], tug: ['🤼', 'Tugging'], legfoul: ['🦵', 'Leg foul'], hand: ['✋', 'Handball'],
+    header: ['⚽', 'Header goal'], handsave: ['🧤', 'Save: hands'], legsave: ['🦶', 'Save: legs'], red: ['🟥', 'Red card'] };
+  $('events').innerHTML = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}"><b>${e.label}</b><span>${e.kind === 'hold' ? 'Hold' : 'Set'}</span></button>`).join('');
+  // Big tiles for the match view: in the bottom sheet on phones, beside the ring on wide screens.
+  const tiles = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}" aria-label="${e.label}"><i aria-hidden="true">${ICON[e.id][0]}</i>${ICON[e.id][1]}</button>`).join('');
+  $('sheet-events').innerHTML = $('mv-events').innerHTML = tiles;
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('sheet').hidden = true; openEvent(b.dataset.ev); });
+  function openEvent(id){
+    const e = EVENTS.find(x => x.id === id), min = Math.floor(secs() / 60);
+    $('ov-event').textContent = e.label + (half === 'first' || half === 'second' ? ' · ' + min + "'" : '');
+    $('ov-do').textContent = eventDo(e, min);
+    const cap = C.holdCap[setup.tier];
+    $('ov-until').textContent = e.kind === 'hold' ? 'Hold ' + e.until + (e.capped ? ' (cap ' + cap + ' s)' : '') : 'Then back to the block next minute';
+    say(e.label + '! ' + $('ov-do').textContent + (e.kind === 'hold' ? ', ' + e.until + '.' : '.'));
+    const t0 = Date.now(), el = $('ov-timer');
+    clearInterval(ovTimer);
+    el.hidden = e.kind !== 'hold';
+    el.classList.remove('capped');
+    if (e.kind === 'hold'){
+      const tick = () => {
+        const s = Math.floor((Date.now() - t0) / 1000);
+        el.textContent = s + ' s';
+        if (e.capped && s >= cap){ el.classList.add('capped'); el.textContent = cap + ' s: come down'; beep(); say('Time. Come down.'); clearInterval(ovTimer); }
+      };
+      tick(); ovTimer = setInterval(tick, 250);
+    }
+    $('overlay').hidden = false;
+    $('ov-done').focus();
+  }
+  $('ov-done').onclick = () => { clearInterval(ovTimer); $('overlay').hidden = true; };
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('overlay').hidden) $('ov-done').click(); else if (!$('sheet').hidden) $('sheet').hidden = true;
+  });
+
+  /* ---------- Match view: the ring, and every button in thumb reach ---------- */
+  const RING = 2 * Math.PI * 92;
+  $('ring-arc').style.strokeDasharray = RING;
+  const stoppage = min => (half === 'first' && min >= 45) || (half === 'second' && min >= 90);
+  function drawMatchView(t, min){
+    const live = isLive(), show = live && !peek;
+    $('mv').hidden = !show;
+    $('back-match').hidden = !(live && peek);
+    document.body.style.overflow = show ? 'hidden' : '';
+    if (!show) return;
+    $('mv-half').textContent = (half === 'first' ? 'First half' : 'Second half') + (stoppage(min) ? ' · stoppage' : '') + (startedAt ? '' : ' · paused');
+    $('mv-clock').textContent = fmt(t);
+    const i = blockAt(min), set = isSetMinute(min, i), left = 60 - (t % 60);
+    const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
+    const color = set ? 'var(--pitch)' : setNext && left <= 10 ? 'var(--gold)' : 'var(--muted)';
+    const arc = $('ring-arc');
+    arc.style.stroke = color;
+    arc.style.strokeDashoffset = RING * (1 - left / 60);
+    $('ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
+    $('ring-label').classList.toggle('stop', stoppage(min));
+    $('ring-move').textContent = movement(i);
+    $('ring-dose').textContent = set ? C.reps[setup.tier][i] + ' reps' : 'Rest';
+    $('ring-dose').style.color = color;
+    $('ring-count').textContent = Math.min(60, Math.max(1, Math.ceil(left)));
+    $('ring-sub').textContent = !startedAt ? 'Paused' : set ? 'then rest' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
+    $('mv-pause').textContent = startedAt ? 'Pause' : 'Resume';
+    const w = $('mv-whistle');
+    w.textContent = (stoppage(min) ? '🔔 ' : '') + (half === 'second' ? 'Full time' : 'Half-time');
+    w.classList.toggle('whistle', stoppage(min));
+  }
+  $('mv-pause').onclick = () => $('go').click();
+  $('mv-whistle').onclick = () => $('ht').click();
+  $('mv-ev').onclick = () => { $('sheet').hidden = false; };
+  $('sheet-x').onclick = () => { $('sheet').hidden = true; };
+  $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+  $('mv-more').onclick = () => { peek = true; drawNow(); window.scrollTo(0, 0); };
+  $('back-match').onclick = () => { peek = false; if (location.hash && location.hash !== '#play') location.hash = '#play'; drawNow(); };
+  // Full screen hides the browser's bars (not offered where the browser can't).
+  const fsOk = !!document.documentElement.requestFullscreen;
+  $('mv-full').hidden = !fsOk;
+  $('mv-full').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen().catch(() => {});
+  };
+  // The ring glides between the quarter-second redraws.
+  (function frame(){
+    if (startedAt && !$('mv').hidden){ const t = secs(); drawMatchView(t, Math.floor(t / 60)); }
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- Settings page ---------- */
+  function drawStatus(){
+    $('set-status').textContent = isCustom() ? 'Using your own settings. Gold boxes are the ones you changed.' : 'Using the standard rules.';
+  }
+  const mark = (input, std) => input.classList.toggle('changed', input.value.trim() !== '' && input.value.trim() !== String(std));
+  function drawSettings(){
+    // Reps: a row per block, a column per tier. Empty = the standard.
+    $('set-reps').innerHTML = '<div class="reps-row head"><span>Block</span>' + TIERS.map(t => `<span>${TIER_NAME[t]}</span>`).join('') + '</div>' +
+      BLOCKS.map((b, i) => `<div class="reps-row"><span class="small">${i + 1} · ${esc(b.name)}</span>` +
+        TIERS.map(t => `<input type="text" inputmode="text" data-rep="${t}" data-i="${i}" value="${esc(C.reps[t][i])}" aria-label="${esc(b.name)} reps, ${TIER_NAME[t]}">`).join('') + '</div>').join('') +
+      '<p class="small muted" style="margin:6px 0 0">A number or a range like 3–5.</p>';
+    // Timers: a row per setting, a column per tier.
+    const timerRows = [
+      ['every', 'Set every … minutes', 1, 5],
+      ['holdCap', 'Hold cap (seconds)', 5, 120],
+      ['burpees', 'Red card burpee cap', 1, 90]
+    ];
+    $('set-timers').innerHTML = '<div class="timer-row head"><span></span>' + TIERS.map(t => `<span>${TIER_NAME[t]}</span>`).join('') + '</div>' +
+      timerRows.map(([k, label, min, max]) => `<div class="timer-row"><span class="small">${label}</span>` +
+        TIERS.map(t => `<input type="number" min="${min}" max="${max}" data-timer="${k}" data-t="${t}" value="${esc(C[k][t])}" aria-label="${esc(label)}, ${TIER_NAME[t]}">`).join('') + '</div>').join('') +
+      '<p class="small muted" style="margin:6px 0 0">The hold cap is for the handstand, headstand and plank. The other holds end when the match says so.</p>';
+    // Exercises: a row per block or event, an input per equipment column.
+    $('set-moves').innerHTML = MOVES.map(m => `<div class="ex-row"><b>${esc(m.label)}</b><div class="ex-kits">` +
+      KITS.map(k => m.kits.includes(k)
+        ? `<label>${KIT_NAME[k]}<input type="text" data-move="${m.id}" data-k="${k}" value="${esc(mv(m.id, k))}"></label>`
+        : `<span class="na">${KIT_NAME[k]}: not used</span>`).join('') + '</div></div>').join('');
+
+    $('page-settings').querySelectorAll('[data-rep]').forEach(inp => {
+      const t = inp.dataset.rep, i = +inp.dataset.i, std = DEFAULTS.reps[t][i];
+      mark(inp, std);
+      inp.oninput = () => { mark(inp, std); setCustom(['reps', t, i], inp.value.trim() === String(std) ? '' : inp.value); };
+    });
+    $('page-settings').querySelectorAll('[data-timer]').forEach(inp => {
+      const k = inp.dataset.timer, t = inp.dataset.t, std = DEFAULTS[k][t];
+      mark(inp, std);
+      inp.oninput = () => {
+        mark(inp, std);
+        const n = parseInt(inp.value, 10);
+        setCustom([k, t], isNaN(n) || n === std ? '' : Math.max(+inp.min, Math.min(+inp.max, n)));
+      };
+    });
+    $('page-settings').querySelectorAll('[data-move]').forEach(inp => {
+      const id = inp.dataset.move, k = inp.dataset.k, std = DEFAULTS.moves[id][k];
+      mark(inp, std);
+      inp.oninput = () => { mark(inp, std); setCustom(['moves', id, k], inp.value.trim() === std ? '' : inp.value); };
+    });
+    drawStatus();
+  }
+  $('set-reset').onclick = () => {
+    custom = {};
+    try { localStorage.removeItem(CUSTOM_KEY); } catch (e) {}
+    C = conf(); drawSettings(); drawNow(true);
+  };
+
+  /* ---------- Pages ---------- */
+  let page = 'play';
+  function showPage(){
+    const want = (location.hash || '#play').slice(1);
+    page = ['play', 'rules', 'settings'].includes(want) ? want : 'play';
+    document.querySelectorAll('.page').forEach(p => { p.hidden = p.id !== 'page-' + page; });
+    document.querySelectorAll('[data-page]').forEach(a => a.setAttribute('aria-current', a.dataset.page === page ? 'page' : 'false'));
+    if (page === 'settings'){ drawSettings(); drawVoiceSettings(); }
+    drawNow();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', showPage);
+
+  drawSetup();
+  if (startedAt) keepAwake(true);
+  showPage();
+  drawNow(true);
+  fillDays();
+  drawVoiceBtn();
+  checkKickoff();
+  setInterval(() => {
+    checkKickoff();
+    // Keep the screen on only in the last 30 minutes before a kickoff.
+    if (canKick() && kickoffAt && kickoffAt - Date.now() < 30 * 60000 && !wake) keepAwake(true);
+    if (startedAt || kickoffAt) drawNow();
+  }, 250);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && startedAt) keepAwake(true); });
+})();
+</script>
+</body>
+</html>
