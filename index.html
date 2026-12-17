@@ -163,6 +163,11 @@
     padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
   .sheet-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:700; font-size:18px; }
   .sheet-head button{ min-height:48px; }
+  .keys-box{ max-height:85dvh; overflow:auto; }
+  .keys-table td:first-child{ white-space:nowrap; }
+  kbd{ display:inline-block; min-width:1.6em; padding:2px 7px; border:1px solid var(--line); border-bottom-width:3px; border-radius:6px;
+    background:var(--surface2); font:inherit; font-size:.9em; font-weight:700; text-align:center; }
+  @media (hover:none) and (pointer:coarse){ .kbd-only{ display:none !important; } }   /* phones: no keyboard */
   /* Wide or sideways: ring on the left, the events always showing on the right. */
   @media (min-width:900px), (orientation:landscape) and (max-height:600px){
     .mv-main{ justify-content:space-evenly; }
@@ -171,6 +176,55 @@
     .mv-events button{ min-height:clamp(60px, 14dvh, 110px); }
     .mv-bar{ max-width:760px; margin:0 auto; width:100%; }
     #mv-ev{ display:none; } .mv-bar{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* ---------- Live: the screen to stream ---------- */
+  .stream{ position:fixed; inset:0; z-index:7; background:var(--bg); overflow:auto; }
+  .stream[hidden]{ display:none; }
+  .st-stage{ min-height:100dvh; display:flex; flex-direction:column; padding:calc(12px + env(safe-area-inset-top)) 20px 14px; gap:10px; }
+  .st-top{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .st-clock span{ display:block; font-size:clamp(12px, 1.8vmin, 18px); letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+  .st-clock b{ font-size:clamp(40px, 8vmin, 96px); font-variant-numeric:tabular-nums; line-height:1; }
+  .st-score{ display:flex; align-items:center; gap:10px; background:var(--surface); border:2px solid var(--line); border-radius:14px; padding:8px 16px;
+    font-size:clamp(16px, 3vmin, 30px); font-weight:700; }
+  .st-score b{ font-size:clamp(28px, 6vmin, 64px); color:var(--gold); font-variant-numeric:tabular-nums; line-height:1; }
+  .st-score i{ font-style:normal; color:var(--muted); }
+  .st-mid{ flex:1; display:flex; align-items:center; justify-content:space-evenly; gap:24px; min-height:0; }
+  .st-ring{ width:min(46vw, 68dvh, 720px); }
+  .st-side{ width:min(40vw, 520px); display:flex; flex-direction:column; gap:12px; }
+  .st-pain-h{ font-size:clamp(13px, 2vmin, 20px); letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:700; }
+  .st-pain{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .st-pain div{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+  .st-pain b{ display:block; font-size:clamp(30px, 6.5vmin, 72px); line-height:1.05; font-variant-numeric:tabular-nums; }
+  .st-pain span{ font-size:clamp(12px, 1.8vmin, 18px); color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .st-feed{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .st-feed li{ background:var(--surface); border-left:5px solid var(--line); border-radius:10px; padding:8px 12px; font-size:clamp(14px, 2.3vmin, 24px); }
+  .st-feed li.gift{ border-left-color:var(--gold); } .st-feed li.yellow{ border-left-color:var(--yellow); } .st-feed li.red{ border-left-color:var(--red); }
+  .st-feed li small{ color:var(--muted); margin-right:6px; font-variant-numeric:tabular-nums; }
+  .st-feed li:first-child{ animation:pop .5s ease-out; }
+  @keyframes pop{ from{ transform:scale(1.06); background:#3a3420; } to{ transform:none; } }
+  .st-brand{ text-align:center; color:var(--muted); font-size:clamp(13px, 2vmin, 20px); letter-spacing:1px; }
+  .st-brand b{ color:var(--text); } .st-brand b span{ color:var(--gold); }
+  .st-ctrl{ max-width:980px; margin:0 auto; padding:14px 16px calc(24px + env(safe-area-inset-bottom)); border-top:2px solid var(--gold); background:var(--surface); display:flex; flex-direction:column; gap:10px; }
+  .st-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .st-row button, .st-exit{ min-height:48px; }
+  .st-exit{ color:var(--text); text-decoration:none; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin-left:auto; }
+  .st-row input, .st-row select{ font:inherit; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--surface2); color:var(--text); min-height:48px; }
+  .st-score-ed input{ width:130px; } .st-score-ed button{ width:48px; font-size:22px; padding:0; }
+  .st-lbl{ font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+  .st-tiles button{ min-height:72px; }
+  .st-tiles .gift{ border:2px solid var(--gold) !important; }
+  .st-show{ position:fixed; right:10px; bottom:10px; z-index:8; width:44px; height:44px; padding:0; border-radius:50%; opacity:.35; }
+  .st-show:hover, .st-show:focus{ opacity:1; }
+  .st-show[hidden]{ display:none; }
+  body.clean .st-ctrl{ display:none; }
+  body.st-green .stream, body.st-green .st-stage{ background:#00b140; }
+  body.st-clear, body.st-clear .stream, body.st-clear .st-stage{ background:transparent; }
+  @media (orientation:portrait){
+    .st-mid{ flex-direction:column; justify-content:center; }
+    .st-ring{ width:min(86vw, 46dvh); }
+    .st-side{ width:100%; }
+    .st-feed li:nth-child(n+4){ display:none; }
   }
 
   /* The hold timer fills the phone, with Done at the bottom. */
@@ -192,6 +246,7 @@
       <a href="#play" data-page="play">Play</a>
       <a href="#rules" data-page="rules">Rules</a>
       <a href="#settings" data-page="settings">Settings</a>
+      <a href="#live" data-page="live">🔴 Live</a>
     </nav>
   </div>
 </header>
@@ -221,6 +276,7 @@
         <button type="button" id="ht">Half-time</button>
         <button type="button" id="reset">Reset</button>
         <button type="button" id="voice-btn" aria-pressed="false">🔈 Voice off</button>
+        <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
       </div>
     </div>
     <div class="sync" id="ko-row">Kickoff
@@ -331,6 +387,14 @@
       <li><b>Keeper leg save:</b> leg drops or dead bugs</li>
     </ul>
   </div>
+
+  <h2 id="keys-help">Keyboard shortcuts</h2>
+  <div class="card">
+    <p style="margin-top:0"><b>How to use them:</b> on a computer, open the game in the browser and click once on an empty part of the page
+      (not in a text box). Then press the keys below. "Shift+Y" means hold <kbd>Shift</kbd> and tap <kbd>Y</kbd>.
+      Press <kbd>?</kbd> any time to see this list over the game. They don't work while you're typing a name or a score.</p>
+    <table class="keys-table" id="rules-keys"></table>
+  </div>
 </section>
 
 <!-- ============ SETTINGS ============ -->
@@ -360,6 +424,71 @@
 
   <h2>Exercises</h2>
   <div class="card" id="set-moves"></div>
+</section>
+
+<!-- ============ LIVE (stream screen) ============ -->
+<section class="page stream" id="page-live" hidden>
+  <div class="st-stage">
+    <div class="st-top">
+      <div class="st-clock"><span id="s-half">Ready</span><b id="s-clock">00:00</b></div>
+      <div class="st-score"><span id="s-home">Home</span><b id="s-h">0</b><i>–</i><b id="s-a">0</b><span id="s-away">Away</span></div>
+    </div>
+    <div class="st-mid">
+      <div class="ring st-ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="92"></circle><circle class="arc" id="s-ring-arc" cx="100" cy="100" r="92"></circle></svg>
+        <div class="ring-in">
+          <div class="ring-label" id="s-ring-label"></div>
+          <div class="ring-move" id="s-ring-move"></div>
+          <div class="ring-dose" id="s-ring-dose"></div>
+          <div class="ring-count" id="s-ring-count"></div>
+          <div class="ring-sub" id="s-ring-sub"></div>
+        </div>
+      </div>
+      <div class="st-side">
+        <div class="st-pain-h">Tonight's pain</div>
+        <div class="st-pain">
+          <div><b id="s-reps">0</b><span>reps</span></div>
+          <div><b id="s-burp">0</b><span>burpees</span></div>
+          <div><b id="s-held">0:00</b><span>held</span></div>
+        </div>
+        <ol class="st-feed" id="s-feed"></ol>
+      </div>
+    </div>
+    <div class="st-brand"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
+  </div>
+
+  <div class="st-ctrl" id="s-ctrl">
+    <div class="st-row">
+      <button type="button" class="primary" id="s-go">Kick off</button>
+      <button type="button" id="s-ht" hidden>Half-time</button>
+      <button type="button" id="s-voice">🔈 Voice off</button>
+      <button type="button" id="s-hide">🎥 Hide controls</button>
+      <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
+      <a class="st-exit" href="#play">✕ Exit</a>
+    </div>
+    <div class="st-row st-score-ed">
+      <input id="s-home-in" aria-label="Home team" placeholder="Home">
+      <button type="button" data-goal="h" data-d="-1" aria-label="Home goal minus">−</button>
+      <button type="button" data-goal="h" data-d="1" aria-label="Home goal plus">+</button>
+      <span class="muted">v</span>
+      <button type="button" data-goal="a" data-d="-1" aria-label="Away goal minus">−</button>
+      <button type="button" data-goal="a" data-d="1" aria-label="Away goal plus">+</button>
+      <input id="s-away-in" aria-label="Away team" placeholder="Away">
+    </div>
+    <div class="st-lbl">Match events</div>
+    <div class="ev-tiles st-tiles" id="s-events"></div>
+    <div class="st-lbl">🎁 Viewer cards: a gift or Super Chat adds one</div>
+    <div class="st-row">
+      <input id="s-from" placeholder="From (name, optional)" aria-label="Viewer name" style="flex:1;min-width:160px">
+    </div>
+    <div class="ev-tiles st-tiles" id="s-cards"></div>
+    <div class="st-row">
+      <label class="small muted">Background
+        <select id="s-bg"><option value="dark">Dark</option><option value="green">Green screen</option><option value="clear">See-through (OBS)</option></select></label>
+      <button type="button" id="s-clear">Clear tonight's pain</button>
+    </div>
+  </div>
+  <button type="button" class="st-show" id="s-show" hidden aria-label="Show controls">⚙</button>
 </section>
 
 <footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>
@@ -401,6 +530,13 @@
   <div class="sheet-box" role="dialog" aria-modal="true" aria-label="Events">
     <div class="sheet-head">Something happened? Tap it. <button type="button" id="sheet-x">Close</button></div>
     <div class="ev-tiles" id="sheet-events"></div>
+  </div>
+</div>
+<div class="sheet" id="keys" hidden>
+  <div class="sheet-box keys-box" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="sheet-head">⌨ Keyboard shortcuts <button type="button" id="keys-x">Close</button></div>
+    <p class="small muted" style="margin-top:0">Click an empty part of the page first (not a text box), then press a key. <kbd>?</kbd> opens and closes this list.</p>
+    <table class="keys-table" id="sheet-keys"></table>
   </div>
 </div>
 <button type="button" class="primary back-match" id="back-match" hidden>⚽ Back to the match</button>
@@ -629,7 +765,7 @@
   function checkKickoff(){
     if (!canKick() || !kickoffAt || Date.now() < kickoffAt) return;
     half = 'first'; base = 0; startedAt = kickoffAt; lastMin = -1; peek = false;
-    rollKickoff();
+    rollKickoff(); newMatchStats(); countSet(0);
     keepAwake(true); beep();
     const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
     say('Kick off! ');
@@ -697,7 +833,7 @@
       ? 'Next: ' + nb.name + ' at ' + nb.from + ':00' : '';
     if (startedAt && min !== lastMin){
       if (lastMin !== -1){
-        if (set) beep();
+        if (set){ beep(); countSet(min); }
         sayMinute(min, i, set, blockAt(lastMin) !== i);
         // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
         const end = half === 'first' ? 45 : 90;
@@ -738,8 +874,8 @@
   $('go').onclick = () => {
     // Phones only allow sound that starts from a tap, so make it here.
     if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); sayMinute(0, 0, true, true); }
-    else if (half === 'ht'){ half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); sayMinute(45, 3, true, true); }
+    if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); newMatchStats(); countSet(0); sayMinute(0, 0, true, true); }
+    else if (half === 'ht'){ half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); countSet(45); sayMinute(45, 3, true, true); }
     else { run(!startedAt); say(startedAt ? 'Back on.' : 'Paused.'); }
     drawNow(true);
   };
@@ -865,16 +1001,28 @@
   $('events').innerHTML = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}"><b>${e.label}</b><span>${e.kind === 'hold' ? 'Hold' : 'Set'}</span></button>`).join('');
   // Big tiles for the match view: in the bottom sheet on phones, beside the ring on wide screens.
   const tiles = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}" aria-label="${e.label}"><i aria-hidden="true">${ICON[e.id][0]}</i>${ICON[e.id][1]}</button>`).join('');
-  $('sheet-events').innerHTML = $('mv-events').innerHTML = tiles;
+  $('sheet-events').innerHTML = $('mv-events').innerHTML = $('s-events').innerHTML = tiles;
   document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('sheet').hidden = true; openEvent(b.dataset.ev); });
-  function openEvent(id){
-    const e = EVENTS.find(x => x.id === id), min = Math.floor(secs() / 60);
-    $('ov-event').textContent = e.label + (half === 'first' || half === 'second' ? ' · ' + min + "'" : '');
-    $('ov-do').textContent = eventDo(e, min);
-    const cap = C.holdCap[setup.tier];
+  let ovHold = null;   // the hold in the overlay, counted on Done
+  function openEvent(id, card){
+    const e = card || EVENTS.find(x => x.id === id), min = Math.floor(secs() / 60), live = isLive();
+    $('ov-event').textContent = (card ? '🎁 Viewer card' + (card.from ? ' from ' + card.from : '') : e.label) + (live ? ' · ' + min + "'" : '');
+    $('ov-do').textContent = card ? card.what : eventDo(e, min);
+    const cap = card ? card.cap : C.holdCap[setup.tier];
+    // Tonight's pain: sets count now, holds when you tap Done.
+    if (live || card){
+      if (e.kind === 'set'){
+        if (card){ stats.burpees += card.burpees || 0; stats.reps += card.reps || 0; }
+        else if (e.id === 'red') stats.burpees += Math.min(Math.max(1, 90 - min), C.burpees[setup.tier]);
+        else stats.reps += firstNum($('ov-do').textContent);
+      }
+      logFeed({ min: live ? min : null, text: (card ? '🎁 ' + (card.from ? card.from + ': ' : '') : e.label + ': ') + $('ov-do').textContent,
+        cls: card ? 'gift' : e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : '' });
+    }
     $('ov-until').textContent = e.kind === 'hold' ? 'Hold ' + e.until + (e.capped ? ' (cap ' + cap + ' s)' : '') : 'Then back to the block next minute';
     say(e.label + '! ' + $('ov-do').textContent + (e.kind === 'hold' ? ', ' + e.until + '.' : '.'));
     const t0 = Date.now(), el = $('ov-timer');
+    ovHold = e.kind === 'hold' && (live || card) ? { t0, cap: e.capped ? cap : 0 } : null;
     clearInterval(ovTimer);
     el.hidden = e.kind !== 'hold';
     el.classList.remove('capped');
@@ -889,37 +1037,166 @@
     $('overlay').hidden = false;
     $('ov-done').focus();
   }
-  $('ov-done').onclick = () => { clearInterval(ovTimer); $('overlay').hidden = true; };
+  $('ov-done').onclick = () => {
+    clearInterval(ovTimer); $('overlay').hidden = true;
+    if (ovHold){ let s = Math.floor((Date.now() - ovHold.t0) / 1000); if (ovHold.cap) s = Math.min(s, ovHold.cap); stats.held += s; ovHold = null; saveStats(); }
+  };
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || !$('keys').hidden) return;   // Esc with the shortcut list open just closes the list
     if (!$('overlay').hidden) $('ov-done').click(); else if (!$('sheet').hidden) $('sheet').hidden = true;
   });
+  // Keyboard shortcuts (computer / stream). One list: it drives the keys, the ⌨ Keys sheet and the Rules table.
+  const goalLog = [];
+  const scoreGoal = k => { score[k]++; goalLog.push(k); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
+  const KEYS = [
+    ['Space', 'Kick off · pause / play · start the second half', () => $('go').click()],
+    ['Shift+W', 'Whistle: half-time, then full time', () => $('ht').click()],
+    ['Shift+E', 'Open the events list', () => { $('sheet').hidden = false; }],
+    ['Shift+Y', 'Yellow card', 'yellow'],
+    ['Shift+R', 'Red card', 'red'],
+    ['Shift+H', 'Handball', 'hand'],
+    ['Shift+G', 'Headed goal', 'header'],
+    ['Shift+T', 'Free kick: tugging', 'tug'],
+    ['Shift+L', 'Free kick: leg foul', 'legfoul'],
+    ['Shift+S', 'Keeper save: hands', 'handsave'],
+    ['Shift+K', 'Keeper save: legs', 'legsave'],
+    ['Shift+1', 'Goal for the home team (Live score)', () => scoreGoal('h')],
+    ['Shift+2', 'Goal for the away team (Live score)', () => scoreGoal('a')],
+    ['Shift+Z', 'Undo the last goal', () => { const k = goalLog.pop(); if (k && score[k] > 0){ score[k]--; saveScore(); } }],
+    ['Shift+V', 'Voice on / off', () => $('voice-btn').click()],
+    ['Shift+F', 'Full screen on / off', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }],
+    ['H', 'Live page: hide / show the controls (for the stream)', null],
+    ['Esc', 'Done (hold timer) · close a list', null],
+    ['?', 'Show / hide this list', () => { $('keys').hidden = !$('keys').hidden; }]
+  ];
+  const kbdHtml = k => k.split('+').map(x => '<kbd>' + esc(x) + '</kbd>').join(' + ');
+  $('sheet-keys').innerHTML = $('rules-keys').innerHTML = KEYS.map(([k, what]) => `<tr><td>${kbdHtml(k)}</td><td>${esc(what)}</td></tr>`).join('');
+  document.querySelectorAll('[data-keys]').forEach(b => b.onclick = () => { $('keys').hidden = false; });
+  $('keys-x').onclick = () => { $('keys').hidden = true; };
+  $('keys').onclick = e => { if (e.target === $('keys')) $('keys').hidden = true; };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    const el = document.activeElement;
+    if (el && (/INPUT|SELECT|TEXTAREA/.test(el.tagName) || el.isContentEditable)) return;
+    if (e.key === 'Escape' && !$('keys').hidden){ $('keys').hidden = true; return; }
+    let name = e.key === '?' ? '?' : e.key === ' ' && !e.shiftKey ? 'Space' : null;
+    if (!name && e.shiftKey){
+      const d = /^Digit(\d)$/.exec(e.code), l = /^Key([A-Z])$/.exec(e.code);
+      name = 'Shift+' + (d ? d[1] : l ? l[1] : e.key.toUpperCase());
+    }
+    const hit = name && KEYS.find(x => x[0] === name && x[2]);
+    if (!hit) return;
+    if (name === 'Space' && !$('overlay').hidden) return;   // Space on the hold timer = its focused Done button
+    e.preventDefault();
+    if (name !== '?') $('keys').hidden = true;
+    if (typeof hit[2] === 'string'){
+      if (!$('overlay').hidden) $('ov-done').click();       // finish the hold on screen first, so its seconds count
+      $('sheet').hidden = true;
+      openEvent(hit[2]);
+    } else hit[2]();
+  });
+
+  /* ---------- Live: tonight's pain, the score and viewer cards ---------- */
+  let page = 'play';
+  const STATS_KEY = 'fwg-stats-v1', SCORE_KEY = 'fwg-score-v1';
+  let stats = { reps: 0, burpees: 0, held: 0, feed: [] };
+  try { Object.assign(stats, JSON.parse(localStorage.getItem(STATS_KEY) || '{}')); } catch (e) {}
+  let score = { home: 'Home', away: 'Away', h: 0, a: 0 };
+  try { Object.assign(score, JSON.parse(localStorage.getItem(SCORE_KEY) || '{}')); } catch (e) {}
+  const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} drawLive(); };
+  const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} drawLive(); };
+  function newMatchStats(){ stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = 0; saveScore(); saveStats(); }
+  const firstNum = v => parseInt(String(v), 10) || 0;   // "3–5" counts as 3: the least you did
+  function countSet(min){ const i = blockAt(min); if (isSetMinute(min, i)){ stats.reps += firstNum(C.reps[setup.tier][i]); saveStats(); } }
+  function logFeed(item){ stats.feed.unshift(item); stats.feed = stats.feed.slice(0, 20); saveStats(); }
+  const mmss = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+  // Viewer cards: what a gift or Super Chat adds.
+  const CARDS = [
+    { id: 'v-burp', icon: '🔥', short: '10 burpees', label: 'Viewer card', kind: 'set', what: '10 burpees', burpees: 10 },
+    { id: 'v-squat', icon: '🦵', short: '20 squats', label: 'Viewer card', kind: 'set', what: '20 squats', reps: 20 },
+    { id: 'v-wall', icon: '🧱', short: '30 s wall sit', label: 'Viewer card', kind: 'hold', what: 'Wall sit', until: 'for 30 seconds', capped: true, cap: 30 },
+    { id: 'v-plank', icon: '🪵', short: '45 s plank', label: 'Viewer card', kind: 'hold', what: 'Plank', until: 'for 45 seconds', capped: true, cap: 45 }
+  ];
+  function drawLive(){
+    if (page !== 'live') return;
+    $('s-home').textContent = score.home || 'Home'; $('s-away').textContent = score.away || 'Away';
+    $('s-h').textContent = score.h; $('s-a').textContent = score.a;
+    $('s-reps').textContent = stats.reps; $('s-burp').textContent = stats.burpees; $('s-held').textContent = mmss(stats.held);
+    $('s-feed').innerHTML = stats.feed.slice(0, 6).map(f =>
+      `<li class="${f.cls || ''}"><small>${f.min != null ? f.min + "'" : ''}</small>${esc(f.text)}</li>`).join('') ||
+      '<li class="muted">Cards, fouls and saves land here. Viewers: send a gift to add a viewer card.</li>';
+  }
+  $('s-home-in').value = score.home === 'Home' ? '' : score.home; $('s-away-in').value = score.away === 'Away' ? '' : score.away;
+  $('s-home-in').oninput = () => { score.home = $('s-home-in').value.trim() || 'Home'; saveScore(); };
+  $('s-away-in').oninput = () => { score.away = $('s-away-in').value.trim() || 'Away'; saveScore(); };
+  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { const k = b.dataset.goal; score[k] = Math.max(0, score[k] + +b.dataset.d); saveScore(); });
+  $('s-cards').innerHTML = CARDS.map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${c.short}</button>`).join('');
+  document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
+    const c = CARDS.find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
+    openEvent(null, Object.assign({}, c, { from }));
+    $('s-from').value = '';
+  });
+  $('s-go').onclick = () => $('go').click();
+  $('s-ht').onclick = () => $('ht').click();
+  $('s-voice').onclick = () => $('voice-btn').click();
+  function setClean(on){ document.body.classList.toggle('clean', on); $('s-show').hidden = !on; }
+  $('s-hide').onclick = () => setClean(true);
+  $('s-show').onclick = () => setClean(false);
+  document.addEventListener('keydown', e => { if (page === 'live' && e.key === 'h' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !/INPUT|SELECT/.test(document.activeElement.tagName)) setClean(!document.body.classList.contains('clean')); });
+  $('s-bg').onchange = () => { document.body.classList.toggle('st-green', $('s-bg').value === 'green'); document.body.classList.toggle('st-clear', $('s-bg').value === 'clear'); };
+  $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [] }; saveStats(); };
 
   /* ---------- Match view: the ring, and every button in thumb reach ---------- */
   const RING = 2 * Math.PI * 92;
-  $('ring-arc').style.strokeDasharray = RING;
+  $('ring-arc').style.strokeDasharray = RING; $('s-ring-arc').style.strokeDasharray = RING;
   const stoppage = min => (half === 'first' && min >= 45) || (half === 'second' && min >= 90);
+  // Paint a ring (ids with prefix p: '' for the match view, 's-' for Live).
+  function paintRing(p, t, min){
+    if (!isLive()){
+      const k = kickoffAt && kickoffAt - Date.now();
+      $(p + 'ring-arc').style.strokeDashoffset = RING; 
+      $(p + 'ring-label').textContent = half === 'ht' ? 'Half-time' : half === 'full' ? 'Full time' : 'Before kickoff';
+      $(p + 'ring-label').classList.remove('stop');
+      $(p + 'ring-move').textContent = half === 'ht' ? 'Stretch and recover' : half === 'full' ? 'Well played' : movement(0);
+      $(p + 'ring-dose').textContent = half === 'pre' ? 'Kickoff' : '';
+      $(p + 'ring-dose').style.color = 'var(--gold)';
+      $(p + 'ring-count').textContent = half === 'pre' && k > 0 ? fmt(k / 1000 % 3600) : '';
+      $(p + 'ring-sub').textContent = half === 'pre' ? (k > 0 ? 'starts by itself ' + whenText(kickoffAt) : 'when the referee blows') : '';
+      return;
+    }
+    const i = blockAt(min), set = isSetMinute(min, i), left = 60 - (t % 60);
+    const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
+    const color = set ? 'var(--pitch)' : setNext && left <= 10 ? 'var(--gold)' : 'var(--muted)';
+    const arc = $(p + 'ring-arc');
+    arc.style.stroke = color;
+    arc.style.strokeDashoffset = RING * (1 - left / 60);
+    $(p + 'ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
+    $(p + 'ring-label').classList.toggle('stop', stoppage(min));
+    $(p + 'ring-move').textContent = movement(i);
+    $(p + 'ring-dose').textContent = set ? C.reps[setup.tier][i] + ' reps' : 'Rest';
+    $(p + 'ring-dose').style.color = color;
+    $(p + 'ring-count').textContent = Math.min(60, Math.max(1, Math.ceil(left)));
+    $(p + 'ring-sub').textContent = !startedAt ? 'Paused' : set ? 'then rest' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
+  }
+  function drawLiveClock(t, min){
+    if (page !== 'live') return;
+    $('s-half').textContent = $('half').textContent;
+    $('s-clock').textContent = fmt(t);
+    paintRing('s-', t, min);
+    $('s-go').textContent = $('go').textContent; $('s-go').hidden = $('go').hidden;
+    $('s-ht').textContent = (stoppage(min) ? '🔔 ' : '') + $('ht').textContent; $('s-ht').hidden = $('ht').hidden;
+    $('s-voice').textContent = $('voice-btn').textContent;
+  }
   function drawMatchView(t, min){
-    const live = isLive(), show = live && !peek;
+    drawLiveClock(t, min);
+    const live = isLive(), show = live && !peek && page !== 'live';
     $('mv').hidden = !show;
     $('back-match').hidden = !(live && peek);
     document.body.style.overflow = show ? 'hidden' : '';
     if (!show) return;
     $('mv-half').textContent = (half === 'first' ? 'First half' : 'Second half') + (stoppage(min) ? ' · stoppage' : '') + (startedAt ? '' : ' · paused');
     $('mv-clock').textContent = fmt(t);
-    const i = blockAt(min), set = isSetMinute(min, i), left = 60 - (t % 60);
-    const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
-    const color = set ? 'var(--pitch)' : setNext && left <= 10 ? 'var(--gold)' : 'var(--muted)';
-    const arc = $('ring-arc');
-    arc.style.stroke = color;
-    arc.style.strokeDashoffset = RING * (1 - left / 60);
-    $('ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
-    $('ring-label').classList.toggle('stop', stoppage(min));
-    $('ring-move').textContent = movement(i);
-    $('ring-dose').textContent = set ? C.reps[setup.tier][i] + ' reps' : 'Rest';
-    $('ring-dose').style.color = color;
-    $('ring-count').textContent = Math.min(60, Math.max(1, Math.ceil(left)));
-    $('ring-sub').textContent = !startedAt ? 'Paused' : set ? 'then rest' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
+    paintRing('', t, min);
     $('mv-pause').textContent = startedAt ? 'Pause' : 'Resume';
     const w = $('mv-whistle');
     w.textContent = (stoppage(min) ? '🔔 ' : '') + (half === 'second' ? 'Full time' : 'Half-time');
@@ -941,7 +1218,7 @@
   };
   // The ring glides between the quarter-second redraws.
   (function frame(){
-    if (startedAt && !$('mv').hidden){ const t = secs(); drawMatchView(t, Math.floor(t / 60)); }
+    if (startedAt && (!$('mv').hidden || page === 'live')){ const t = secs(); drawMatchView(t, Math.floor(t / 60)); }
     requestAnimationFrame(frame);
   })();
 
@@ -1000,14 +1277,14 @@
   };
 
   /* ---------- Pages ---------- */
-  let page = 'play';
   function showPage(){
     const want = (location.hash || '#play').slice(1);
-    page = ['play', 'rules', 'settings'].includes(want) ? want : 'play';
+    page = ['play', 'rules', 'settings', 'live'].includes(want) ? want : 'play';
+    if (page !== 'live'){ document.body.classList.remove('clean', 'st-green', 'st-clear'); $('s-bg').value = 'dark'; }
     document.querySelectorAll('.page').forEach(p => { p.hidden = p.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(a => a.setAttribute('aria-current', a.dataset.page === page ? 'page' : 'false'));
     if (page === 'settings'){ drawSettings(); drawVoiceSettings(); }
-    drawNow();
+    drawNow(); drawLive();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showPage);
