@@ -69,6 +69,7 @@
   .ov-until{ font-size:17px; }
   .ov-timer{ font-size:54px; font-weight:800; font-variant-numeric:tabular-nums; margin:12px 0; color:var(--gold); }
   .ov-timer.capped{ color:var(--pitch); }
+  .ov-timer.waiting{ color:var(--muted); }
 
   /* Rules */
   table{ border-collapse:collapse; width:100%; font-size:15px; }
@@ -274,6 +275,8 @@
       <div class="controls">
         <button type="button" class="primary" id="go">Kick off</button>
         <button type="button" id="ht">Half-time</button>
+        <button type="button" data-nudge="-10" title="Clock back 10 s (←)">⏪ 10 s</button>
+        <button type="button" data-nudge="10" title="Clock forward 10 s (→)">10 s ⏩</button>
         <button type="button" id="reset">Reset</button>
         <button type="button" id="voice-btn" aria-pressed="false">🔈 Voice off</button>
         <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
@@ -304,7 +307,7 @@
 
   <h3>Something happened? Tap it.</h3>
   <div class="events" id="events"></div>
-  <p class="small muted">An event replaces this minute's set with one hold or one set. The clock keeps running and the block carries on next minute. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
+  <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
 </section>
 
@@ -331,7 +334,7 @@
 
   <h2>Events</h2>
   <div class="card">
-    <p style="margin-top:0">An event fires in the minute it happens and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on next minute.</p>
+    <p style="margin-top:0">Finish the minute you're in: an event starts at the top of the next minute and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on the minute after.</p>
     <h3>Holds: the match tells you when to stop</h3>
     <table>
       <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
@@ -461,6 +464,8 @@
     <div class="st-row">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
+      <button type="button" data-nudge="-10" title="Clock back 10 s (←)">⏪ 10 s</button>
+      <button type="button" data-nudge="10" title="Clock forward 10 s (→)">10 s ⏩</button>
       <button type="button" id="s-voice">🔈 Voice off</button>
       <button type="button" id="s-hide">🎥 Hide controls</button>
       <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
@@ -499,6 +504,8 @@
   <div class="mv-top">
     <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
     <div class="mv-tools">
+      <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">⏪</button>
+      <button type="button" data-nudge="10" aria-label="Clock forward 10 seconds" title="Forward 10 s (→)">⏩</button>
       <button type="button" id="mv-voice" aria-label="Voice">🔈</button>
       <button type="button" id="mv-full" aria-label="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button type="button" id="mv-more">⋯ More</button>
@@ -809,6 +816,7 @@
     $('go').hidden = half === 'full';
     $('ht').textContent = half === 'second' ? 'Full time' : 'Half-time';
     $('ht').hidden = !live;
+    document.querySelectorAll('[data-nudge]').forEach(b => { b.hidden = !live; });
     $('custom-note').hidden = !isCustom();
     const now = $('now');
     if (half === 'ht' || half === 'full'){
@@ -832,21 +840,22 @@
     $('now-next').textContent = half === 'pre' ? (kickoffAt ? 'Starts by itself in ' + (left >= 86400 ? Math.floor(left / 86400) + 'd ' : '') + (left >= 3600 ? Math.floor(left % 86400 / 3600) + 'h ' : '') + fmt(left % 3600) + '. Keep this page open, or add the alarm to your calendar.' : 'Press Kick off when the referee blows, or set the kickoff time.') : nb && !(half === 'first' && i === 2)
       ? 'Next: ' + nb.name + ' at ' + nb.from + ':00' : '';
     if (startedAt && min !== lastMin){
+      const replaced = replacedMin === min || (pendingEv && pendingEv.min === min);
       if (lastMin !== -1){
-        if (set){ beep(); countSet(min); }
-        sayMinute(min, i, set, blockAt(lastMin) !== i);
+        if (!replaced){ if (set){ beep(); countSet(min); } sayMinute(min, i, set, blockAt(lastMin) !== i); }
         // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
         const end = half === 'first' ? 45 : 90;
         if (min === end || min === end + 5)
           say((min === end ? 'Stoppage time.' : 'Still playing?') + ' Tap ' + (end === 45 ? 'half-time' : 'full time') + ' when the whistle goes.', false, true);
       }
       lastMin = min;
+      if (min !== replacedMin) replacedMin = -1;   // the event's minute is over
     }
     if (force) lastMin = min;
     // "Ten seconds" before the next set minute.
     if (startedAt && voice.warn !== false && t % 60 >= 50 && warnedMin !== min){
       const nm = min + 1, ni = blockAt(nm);
-      if (isSetMinute(nm, ni)){ warnedMin = min; say('Ten seconds.'); }
+      if (isSetMinute(nm, ni) && !(pendingEv && pendingEv.min === nm)){ warnedMin = min; say('Ten seconds.'); }
     }
   }
 
@@ -919,6 +928,14 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
+  // ⏪ / ⏩: nudge the clock to stay in step with the TV (never before the half's start).
+  function nudge(d){
+    if (half !== 'first' && half !== 'second') return;
+    const t = Math.max(half === 'first' ? 0 : 45 * 60, secs() + d);
+    if (startedAt) startedAt = Date.now() - (t - base) * 1000; else base = t;
+    drawNow(true);   // force: no set calls or beeps for the minutes skipped over
+  }
+  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => nudge(+b.dataset.nudge));
   $('sync').onclick = () => {
     const m = parseInt($('sync-min').value, 10);
     if (isNaN(m) || m < 0) return;
@@ -1004,8 +1021,33 @@
   $('sheet-events').innerHTML = $('mv-events').innerHTML = $('s-events').innerHTML = tiles;
   document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('sheet').hidden = true; openEvent(b.dataset.ev); });
   let ovHold = null;   // the hold in the overlay, counted on Done
+  // A match event waits for the top of the next minute, then replaces that minute's set.
+  let pendingEv = null, replacedMin = -1;
   function openEvent(id, card){
-    const e = card || EVENTS.find(x => x.id === id), min = Math.floor(secs() / 60), live = isLive();
+    const e = card || EVENTS.find(x => x.id === id);
+    $('ov-done').textContent = 'Done';
+    if (card || !isLive()) return startEvent(e, Math.floor(secs() / 60), card);
+    const at = Math.floor(secs() / 60) + 1;
+    pendingEv = { id: e.id, min: at };
+    $('ov-event').textContent = e.label + ' · ' + at + "'";
+    $('ov-do').textContent = eventDo(e, at);
+    $('ov-until').textContent = 'Finish this minute. It starts at ' + at + ':00' + (e.kind === 'hold' ? ', then hold ' + e.until : '') + '.';
+    say(e.label + ', next minute. ' + $('ov-do').textContent + '.');
+    ovHold = null; clearInterval(ovTimer);
+    const el = $('ov-timer'); el.hidden = false; el.classList.remove('capped'); el.classList.add('waiting');
+    $('ov-done').textContent = 'Cancel';
+    const wait = () => {
+      const left = at * 60 - secs();
+      if (left <= 0 || !pendingEv){ clearInterval(ovTimer); if (pendingEv){ pendingEv = null; replacedMin = at; beep(); startEvent(e, at); } return; }
+      el.textContent = 'in ' + Math.ceil(left) + ' s' + (startedAt ? '' : ' (paused)');
+    };
+    wait(); ovTimer = setInterval(wait, 250);
+    $('overlay').hidden = false;
+    $('ov-done').focus();
+  }
+  function startEvent(e, min, card){
+    const live = isLive();
+    $('ov-done').textContent = 'Done'; $('ov-timer').classList.remove('waiting');
     $('ov-event').textContent = (card ? '🎁 Viewer card' + (card.from ? ' from ' + card.from : '') : e.label) + (live ? ' · ' + min + "'" : '');
     $('ov-do').textContent = card ? card.what : eventDo(e, min);
     const cap = card ? card.cap : C.holdCap[setup.tier];
@@ -1038,7 +1080,7 @@
     $('ov-done').focus();
   }
   $('ov-done').onclick = () => {
-    clearInterval(ovTimer); $('overlay').hidden = true;
+    clearInterval(ovTimer); $('overlay').hidden = true; pendingEv = null;   // while waiting, Done is Cancel
     if (ovHold){ let s = Math.floor((Date.now() - ovHold.t0) / 1000); if (ovHold.cap) s = Math.min(s, ovHold.cap); stats.held += s; ovHold = null; saveStats(); }
   };
   document.addEventListener('keydown', e => {
@@ -1049,8 +1091,12 @@
   const goalLog = [];
   const scoreGoal = k => { score[k]++; goalLog.push(k); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
   const KEYS = [
-    ['Space', 'Kick off · pause / play · start the second half', () => $('go').click()],
+    ['Space', 'Kick off · pause / play · start the second half (Done on a hold)', () => $('go').click()],
     ['Shift+W', 'Whistle: half-time, then full time', () => $('ht').click()],
+    ['←', 'Clock back 10 seconds', () => nudge(-10)],
+    ['→', 'Clock forward 10 seconds', () => nudge(10)],
+    ['Shift+←', 'Clock back 1 minute', () => nudge(-60)],
+    ['Shift+→', 'Clock forward 1 minute', () => nudge(60)],
     ['Shift+E', 'Open the events list', () => { $('sheet').hidden = false; }],
     ['Shift+Y', 'Yellow card', 'yellow'],
     ['Shift+R', 'Red card', 'red'],
@@ -1079,14 +1125,18 @@
     const el = document.activeElement;
     if (el && (/INPUT|SELECT|TEXTAREA/.test(el.tagName) || el.isContentEditable)) return;
     if (e.key === 'Escape' && !$('keys').hidden){ $('keys').hidden = true; return; }
-    let name = e.key === '?' ? '?' : e.key === ' ' && !e.shiftKey ? 'Space' : null;
-    if (!name && e.shiftKey){
+    const arrow = { ArrowLeft: '←', ArrowRight: '→' }[e.key];
+    let name = e.key === '?' ? '?' : e.key === ' ' && !e.shiftKey ? 'Space' : arrow ? (e.shiftKey ? 'Shift+' : '') + arrow : null;
+    if (!name && e.shiftKey){   // Shift+letter / Shift+digit
       const d = /^Digit(\d)$/.exec(e.code), l = /^Key([A-Z])$/.exec(e.code);
       name = 'Shift+' + (d ? d[1] : l ? l[1] : e.key.toUpperCase());
     }
     const hit = name && KEYS.find(x => x[0] === name && x[2]);
     if (!hit) return;
-    if (name === 'Space' && !$('overlay').hidden) return;   // Space on the hold timer = its focused Done button
+    if (name === 'Space' && !$('overlay').hidden){   // Space = Done on a hold; on a waiting event, pause / play (never cancel)
+      if (pendingEv){ e.preventDefault(); $('go').click(); }
+      return;
+    }
     e.preventDefault();
     if (name !== '?') $('keys').hidden = true;
     if (typeof hit[2] === 'string'){
