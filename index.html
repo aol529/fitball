@@ -265,6 +265,9 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 .fixture{display:block;text-decoration:none;color:white;padding:19px 20px;border-radius:20px;background:repeating-linear-gradient(120deg,transparent 0 37px,#fff1 38px 40px),linear-gradient(115deg,#a40023,#df1036 70%,#ae0022);margin-bottom:18px}
 .fixture h1{font-size:16px;letter-spacing:.15em}
 .fixture-wrap{position:relative}
+#cam-box{position:fixed;z-index:40;left:24px;bottom:24px;width:480px;height:270px;min-width:160px;min-height:90px;max-width:95vw;max-height:90vh;resize:both;overflow:hidden;background:#05080f;border:3px dashed var(--gold,#f3cf89);border-radius:14px;cursor:move;touch-action:none;display:grid;place-items:center;user-select:none}
+#cam-box[hidden]{display:none}
+#cam-box span{color:var(--gold,#f3cf89);font:600 15px oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center;pointer-events:none}
 .fixture-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:600 clamp(18px,4vw,29px)/1.15 oswald;overflow-wrap:anywhere;margin:14px 0}
 .fixture strong{font-size:clamp(25px,5vw,40px);background:#090f20;border-radius:12px;padding:10px 16px;white-space:nowrap}
 .fixture small{display:block;text-align:center;font-weight:600}
@@ -560,6 +563,17 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   <section class="card"><div id="club-list" role="group" aria-labelledby="club-label"></div>
   <p id="club-status" class="small muted" role="status"></p>
   <small>Arsenal is the founding theme. Change team names separately on the live scoreboard.</small></section>
+  <h2>Streaming</h2>
+  <section class="card" id="cam-set">
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Show a camera box (Shift+C)</label>
+    <p class="small muted" style="margin:6px 0">An empty frame on every page. Drag it where you want it and pull its corner to resize; it stays put next time. In OBS, lay your camera exactly over it.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" data-cam-shape="16:9">Landscape 16:9</button>
+      <button type="button" data-cam-shape="9:16">Portrait 9:16</button>
+      <button type="button" data-cam-shape="1:1">Square</button>
+      <button type="button" id="cam-reset">Back to the corner</button>
+    </div>
+  </section>
   <div class="card set-note">
     <span class="small muted" id="set-status">Using the standard rules.</span>
     <button type="button" id="set-reset">Back to the standard rules</button>
@@ -654,6 +668,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 
 <footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>
 </main>
+<div id="cam-box" hidden aria-hidden="true"><span>📷 Camera<br><small id="cam-size"></small></span></div>
 
 <!-- ============ MATCH VIEW (during a half) ============ -->
 <div class="mv" id="mv" hidden>
@@ -1329,6 +1344,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     ['Shift+2', 'Goal for the away team (Live score)', () => scoreGoal('a')],
     ['Shift+Z', 'Undo the last goal', () => { const k = goalLog.pop(); if (k && score[k] > 0){ score[k]--; saveScore(); } }],
     ['Shift+V', 'Voice on / off', () => $('voice-btn').click()],
+    ['Shift+C', 'Camera box on / off (for the stream)', () => { $('cam-on').click(); }],
     ['Shift+F', 'Full screen on / off', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }],
     ['H', 'Live page: hide / show the controls (for the stream)', null],
     ['Esc', 'Done (hold timer) · close a list', null],
@@ -1730,5 +1746,39 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   }
 </script>
 <script src="providers.js"></script>
+<script>
+/* Camera box (Settings > Streaming): an empty frame to lay the OBS camera over. Kept in this browser. */
+(function(){
+  const box=document.getElementById('cam-box'), on=document.getElementById('cam-on'), KEY='fitball-cam-box-v1';
+  let s={on:false,x:24,y:null,w:480,h:270};
+  try{ Object.assign(s, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+  function place(){
+    const W=innerWidth, H=innerHeight;
+    s.w=Math.max(160,Math.min(s.w,W*0.95)); s.h=Math.max(90,Math.min(s.h,H*0.9));
+    if(s.y==null) s.y=H-s.h-24;
+    s.x=Math.max(0,Math.min(s.x,W-s.w)); s.y=Math.max(0,Math.min(s.y,H-s.h));
+    Object.assign(box.style,{left:s.x+'px',top:s.y+'px',bottom:'auto',width:s.w+'px',height:s.h+'px'});
+    document.getElementById('cam-size').textContent=Math.round(s.w)+' × '+Math.round(s.h);
+    box.hidden=!s.on; on.checked=s.on;
+  }
+  on.onchange=()=>{ s.on=on.checked; save(); place(); };
+  document.querySelectorAll('[data-cam-shape]').forEach(b=>b.onclick=()=>{
+    const [a,c]=b.dataset.camShape.split(':').map(Number); s.h=Math.round(s.w*c/a); s.on=true; save(); place();
+  });
+  document.getElementById('cam-reset').onclick=()=>{ s.x=24; s.y=null; s.w=480; s.h=270; save(); place(); };
+  // Drag from anywhere except the resize corner.
+  let drag=null;
+  box.addEventListener('pointerdown',e=>{
+    const r=box.getBoundingClientRect(); if(e.clientX>r.right-22 && e.clientY>r.bottom-22) return;
+    drag={dx:e.clientX-r.left, dy:e.clientY-r.top}; box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove',e=>{ if(!drag) return; s.x=e.clientX-drag.dx; s.y=e.clientY-drag.dy; place(); });
+  box.addEventListener('pointerup',()=>{ if(drag){ drag=null; save(); } });
+  new ResizeObserver(()=>{ if(box.hidden) return; const w=box.offsetWidth,h=box.offsetHeight; if(Math.abs(w-s.w)>1||Math.abs(h-s.h)>1){ s.w=w; s.h=h; save(); document.getElementById('cam-size').textContent=Math.round(w)+' × '+Math.round(h); } }).observe(box);
+  addEventListener('resize',place);
+  place();
+})();
+</script>
 </body>
 </html>
