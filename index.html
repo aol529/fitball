@@ -141,13 +141,13 @@
     padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); gap:8px; }
   .mv[hidden]{ display:none; }
   .mv-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .mv-clock{ font-size:clamp(34px, 9vw, 64px); font-weight:800; font-variant-numeric:tabular-nums; line-height:1; letter-spacing:1px; }
+  .mv-clock{ font-size:clamp(34px, calc(var(--avail) * 0.09), 64px); font-weight:800; font-variant-numeric:tabular-nums; line-height:1; letter-spacing:1px; }
   .mv-tools{ display:flex; gap:6px; }
   .mv-tools button{ min-width:52px; min-height:48px; padding:8px 12px; font-size:17px;; white-space:nowrap; }
   .mv-top .half{ white-space:nowrap; }
   .mv-top > div:first-child{ min-width:0; }
   .mv-main{ display:flex; align-items:center; justify-content:center; gap:20px; min-height:0; }
-  .ring{ position:relative; width:min(88vw, calc(100dvh - 290px), 620px); aspect-ratio:1; flex:none; }
+  .ring{ position:relative; width:min(calc(var(--avail) * 0.88), calc(100dvh - 290px), 620px); aspect-ratio:1; flex:none; }
   .ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
   .ring .track{ fill:none; stroke:var(--surface2); stroke-width:10; }
   .ring .arc{ fill:none; stroke-width:10; stroke-linecap:round; }
@@ -159,7 +159,7 @@
   .ring-count{ font-size:clamp(56px, 17vmin, 140px); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
   .ring-sub{ font-size:clamp(13px, 3vmin, 20px); color:var(--muted); }
   .mv-bar{ display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:8px; }
-  .mv-bar button{ min-height:68px; font-size:clamp(15px, 4.2vw, 22px); font-weight:700; border-radius:16px; padding:10px 6px; white-space:nowrap; }
+  .mv-bar button{ min-height:68px; font-size:clamp(15px, calc(var(--avail) * 0.042), 22px); font-weight:700; border-radius:16px; padding:10px 6px; white-space:nowrap; }
   .mv-bar button.whistle{ background:var(--gold); color:#111; border-color:var(--gold); }
   .ev-tiles{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
   .ev-tiles button{ min-height:88px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:14px; border-radius:14px; }
@@ -180,8 +180,8 @@
   /* Wide or sideways: ring on the left, the events always showing on the right. */
   @media (min-width:900px), (orientation:landscape) and (max-height:600px){
     .mv-main{ justify-content:space-evenly; }
-    .ring{ width:min(46vw, calc(100dvh - 200px), 620px); }
-    .mv-events{ display:grid; grid-template-columns:repeat(2, 1fr); align-content:center; width:min(44vw, 460px); }
+    .ring{ width:min(calc(var(--avail) * 0.46), calc(100dvh - 200px), 620px); }
+    .mv-events{ display:grid; grid-template-columns:repeat(2, 1fr); align-content:center; width:min(calc(var(--avail) * 0.44), 460px); }
     .mv-events button{ min-height:clamp(60px, 14dvh, 110px); }
     .mv-bar{ max-width:760px; margin:0 auto; width:100%; }
     #mv-ev{ display:none; } .mv-bar{ grid-template-columns:1fr 1fr; }
@@ -199,8 +199,8 @@
   .st-score b{ font-size:clamp(28px, 6vmin, 64px); color:var(--gold); font-variant-numeric:tabular-nums; line-height:1; }
   .st-score i{ font-style:normal; color:var(--muted); }
   .st-mid{ flex:1; display:flex; align-items:center; justify-content:space-evenly; gap:24px; min-height:0; }
-  .st-ring{ width:min(46vw, 68dvh, 720px); }
-  .st-side{ width:min(40vw, 520px); display:flex; flex-direction:column; gap:12px; }
+  .st-ring{ width:min(calc(var(--avail) * 0.46), 68dvh, 720px); }
+  .st-side{ width:min(calc(var(--avail) * 0.4), 520px); display:flex; flex-direction:column; gap:12px; }
   .st-pain-h{ font-size:clamp(13px, 2vmin, 20px); letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:700; }
   .st-pain{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
   .st-pain div{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
@@ -231,7 +231,7 @@
   body.st-clear, body.st-clear .stream, body.st-clear .st-stage{ background:transparent; }
   @media (orientation:portrait){
     .st-mid{ flex-direction:column; justify-content:center; }
-    .st-ring{ width:min(86vw, 46dvh); }
+    .st-ring{ width:min(calc(var(--avail) * 0.86), 46dvh); }
     .st-side{ width:100%; }
     .st-feed li:nth-child(n+4){ display:none; }
   }
@@ -242,8 +242,8 @@
     .ov-box{ max-width:none; border-radius:0; border:0; display:flex; flex-direction:column; justify-content:center;
       padding:24px 20px calc(20px + env(safe-area-inset-bottom)); }
     .ov-box #ov-done{ margin-top:auto; min-height:68px; font-size:20px; border-radius:16px; }
-    .ov-do{ font-size:clamp(28px, 8vw, 44px); }
-    .ov-timer{ font-size:clamp(72px, 26vw, 160px); margin:auto 0 0; }
+    .ov-do{ font-size:clamp(28px, calc(var(--avail) * 0.08), 44px); }
+    .ov-timer{ font-size:clamp(72px, calc(var(--avail) * 0.26), 160px); margin:auto 0 0; }
   }
 @font-face{font-family:oswald;src:url(fonts/oswald_600.ttf);font-weight:600;font-display:swap}
 @font-face{font-family:plex_sans;src:url(fonts/plex_sans_400.ttf);font-weight:400;font-display:swap}
@@ -253,7 +253,7 @@
 @font-face{font-family:plex_sans;src:url(fonts/plex_sans_500.ttf);font-weight:500;font-display:swap}
 
 :root{--bg:#090f20;--surface:#121d34;--surface2:#1c2c49;--text:#fff;--muted:#b7c4db;--line:#334565;--gold:#f3cf89;--red:#ff5265;--pitch:#38be91}
-body{font-family:plex_sans,system-ui,sans-serif}
+body{font-family:plex_sans,system-ui,sans-serif;--avail:calc(100vw - var(--cam-w, 0px))}
 .topbar{background:#090f20fa;border-top:4px solid #db1237}
 .brand,h1,h2,.clock,.st-score,.fixture strong,.move,.ring-move{font-family:oswald,sans-serif;font-weight:700}
 .brand{font-size:22px;font-style:italic;letter-spacing:.04em}
@@ -265,11 +265,22 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 .fixture{display:block;text-decoration:none;color:white;padding:19px 20px;border-radius:20px;background:repeating-linear-gradient(120deg,transparent 0 37px,#fff1 38px 40px),linear-gradient(115deg,#a40023,#df1036 70%,#ae0022);margin-bottom:18px}
 .fixture h1{font-size:16px;letter-spacing:.15em}
 .fixture-wrap{position:relative}
-#cam-box{position:fixed;z-index:40;left:24px;bottom:24px;width:480px;height:270px;min-width:160px;min-height:90px;max-width:95vw;max-height:90vh;resize:both;overflow:hidden;background:#05080f;border:3px dashed var(--gold,#f3cf89);border-radius:14px;cursor:move;touch-action:none;display:grid;place-items:center;user-select:none}
-#cam-box[hidden]{display:none}
-#cam-box span{color:var(--gold,#f3cf89);font:600 15px oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center;pointer-events:none}
-.fixture-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:600 clamp(18px,4vw,29px)/1.15 oswald;overflow-wrap:anywhere;margin:14px 0}
-.fixture strong{font-size:clamp(25px,5vw,40px);background:#090f20;border-radius:12px;padding:10px 16px;white-space:nowrap}
+/* Camera dock (Settings > Streaming): a column of its own at the side; the whole site moves over, so nothing is covered. */
+#cam-dock{position:fixed;top:0;bottom:0;width:var(--cam-w);z-index:45;background:#05080f;display:flex;flex-direction:column;padding:16px;gap:10px;box-sizing:border-box}
+#cam-dock[hidden]{display:none}
+.cam-opts button[aria-pressed=true]{background:var(--shirt);color:#fff;border-color:var(--trim);font-weight:700}
+body.cam-right #cam-dock{right:0;border-left:1px solid var(--line)}
+body.cam-left #cam-dock{left:0;border-right:1px solid var(--line)}
+#cam-dock.at-middle{justify-content:center}#cam-dock.at-bottom{justify-content:flex-end}
+#cam-box{flex:none;width:100%;border:3px dashed var(--gold,#f3cf89);border-radius:14px;box-sizing:border-box;display:grid;place-items:center;background:#000}
+#cam-box span{color:var(--gold,#f3cf89);font:600 15px oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+#cam-dock .cam-brand{color:var(--muted);font:600 12px oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+body.cam-right{padding-right:var(--cam-w)} body.cam-left{padding-left:var(--cam-w)}
+body.cam-right :is(.overlay,.sheet,.stream,.mv){right:var(--cam-w)} body.cam-left :is(.overlay,.sheet,.stream,.mv){left:var(--cam-w)}
+body.cam-right .st-show{right:calc(var(--cam-w) + 10px)}
+body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #goal-pop{left:calc(var(--cam-w) + (100% - var(--cam-w)) / 2)}
+.fixture-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:600 clamp(18px,calc(var(--avail) * 0.04),29px)/1.15 oswald;overflow-wrap:anywhere;margin:14px 0}
+.fixture strong{font-size:clamp(25px,calc(var(--avail) * 0.05),40px);background:#090f20;border-radius:12px;padding:10px 16px;white-space:nowrap}
 .fixture small{display:block;text-align:center;font-weight:600}
 .formline{display:flex;gap:5px;margin:14px 0 8px}
 .formline i{height:6px;flex:1;background:var(--line);border-radius:6px}
@@ -565,13 +576,13 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   <small>Arsenal is the founding theme. Change team names separately on the live scoreboard.</small></section>
   <h2>Streaming</h2>
   <section class="card" id="cam-set">
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Show a camera box (Shift+C)</label>
-    <p class="small muted" style="margin:6px 0">An empty frame on every page. Drag it where you want it and pull its corner to resize; it stays put next time. In OBS, lay your camera exactly over it.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button type="button" data-cam-shape="16:9">Landscape 16:9</button>
-      <button type="button" data-cam-shape="9:16">Portrait 9:16</button>
-      <button type="button" data-cam-shape="1:1">Square</button>
-      <button type="button" id="cam-reset">Back to the corner</button>
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Make room for my camera (Shift+C)</label>
+    <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame (its size and place are written inside it).</p>
+    <div class="cam-opts" style="display:grid;gap:8px">
+      <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button></div>
+      <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
+      <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
+      <div><span class="small muted">Place</span> <button type="button" data-cam="at:top">Top</button> <button type="button" data-cam="at:middle">Middle</button> <button type="button" data-cam="at:bottom">Bottom</button></div>
     </div>
   </section>
   <div class="card set-note">
@@ -668,7 +679,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 
 <footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>
 </main>
-<div id="cam-box" hidden aria-hidden="true"><span>📷 Camera<br><small id="cam-size"></small></span></div>
+<aside id="cam-dock" hidden aria-hidden="true"><div id="cam-box"><span>📷 Camera<br><small id="cam-size"></small></span></div><div class="cam-brand">Fitball · Matchday</div></aside>
 
 <!-- ============ MATCH VIEW (during a half) ============ -->
 <div class="mv" id="mv" hidden>
@@ -1747,35 +1758,28 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 </script>
 <script src="providers.js"></script>
 <script>
-/* Camera box (Settings > Streaming): an empty frame to lay the OBS camera over. Kept in this browser. */
+/* Camera dock (Settings > Streaming): makes room for the OBS camera at the side. Kept in this browser. */
 (function(){
-  const box=document.getElementById('cam-box'), on=document.getElementById('cam-on'), KEY='fitball-cam-box-v1';
-  let s={on:false,x:24,y:null,w:480,h:270};
+  const dock=document.getElementById('cam-dock'), box=document.getElementById('cam-box'), on=document.getElementById('cam-on'), KEY='fitball-cam-dock-v1';
+  let s={on:false,side:'right',size:420,shape:'16:9',at:'top'};
   try{ Object.assign(s, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
   function place(){
-    const W=innerWidth, H=innerHeight;
-    s.w=Math.max(160,Math.min(s.w,W*0.95)); s.h=Math.max(90,Math.min(s.h,H*0.9));
-    if(s.y==null) s.y=H-s.h-24;
-    s.x=Math.max(0,Math.min(s.x,W-s.w)); s.y=Math.max(0,Math.min(s.y,H-s.h));
-    Object.assign(box.style,{left:s.x+'px',top:s.y+'px',bottom:'auto',width:s.w+'px',height:s.h+'px'});
-    document.getElementById('cam-size').textContent=Math.round(s.w)+' × '+Math.round(s.h);
-    box.hidden=!s.on; on.checked=s.on;
+    const b=document.body;
+    b.classList.toggle('cam-right', s.on && s.side==='right'); b.classList.toggle('cam-left', s.on && s.side==='left');
+    dock.hidden=!s.on; on.checked=s.on;
+    // Never more than 45% of the screen, so Fitball keeps room to work.
+    const w=Math.round(Math.min(s.size, innerWidth*0.45));
+    b.style.setProperty('--cam-w', w+'px');
+    const [a,c]=s.shape.split(':').map(Number), inner=w-32;
+    let h=Math.round(inner*c/a); const maxH=innerHeight-80; if(h>maxH){ h=maxH; }
+    box.style.height=h+'px'; box.style.width=(h===maxH? Math.round(h*a/c) : inner)+'px'; box.style.alignSelf='center';
+    dock.classList.toggle('at-middle', s.at==='middle'); dock.classList.toggle('at-bottom', s.at==='bottom');
+    document.querySelectorAll('[data-cam]').forEach(x=>{ const [k,...v]=x.dataset.cam.split(':'); x.setAttribute('aria-pressed', String(String(s[k])===v.join(':'))); });
+    requestAnimationFrame(()=>{ const r=box.getBoundingClientRect(); document.getElementById('cam-size').textContent=Math.round(r.width)+' × '+Math.round(r.height)+' at '+Math.round(r.left)+', '+Math.round(r.top); });
   }
   on.onchange=()=>{ s.on=on.checked; save(); place(); };
-  document.querySelectorAll('[data-cam-shape]').forEach(b=>b.onclick=()=>{
-    const [a,c]=b.dataset.camShape.split(':').map(Number); s.h=Math.round(s.w*c/a); s.on=true; save(); place();
-  });
-  document.getElementById('cam-reset').onclick=()=>{ s.x=24; s.y=null; s.w=480; s.h=270; save(); place(); };
-  // Drag from anywhere except the resize corner.
-  let drag=null;
-  box.addEventListener('pointerdown',e=>{
-    const r=box.getBoundingClientRect(); if(e.clientX>r.right-22 && e.clientY>r.bottom-22) return;
-    drag={dx:e.clientX-r.left, dy:e.clientY-r.top}; box.setPointerCapture(e.pointerId);
-  });
-  box.addEventListener('pointermove',e=>{ if(!drag) return; s.x=e.clientX-drag.dx; s.y=e.clientY-drag.dy; place(); });
-  box.addEventListener('pointerup',()=>{ if(drag){ drag=null; save(); } });
-  new ResizeObserver(()=>{ if(box.hidden) return; const w=box.offsetWidth,h=box.offsetHeight; if(Math.abs(w-s.w)>1||Math.abs(h-s.h)>1){ s.w=w; s.h=h; save(); document.getElementById('cam-size').textContent=Math.round(w)+' × '+Math.round(h); } }).observe(box);
+  document.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{ const [k,...v]=x.dataset.cam.split(':'); s[k]=k==='size'? Number(v[0]) : v.join(':'); s.on=true; save(); place(); });
   addEventListener('resize',place);
   place();
 })();
