@@ -265,8 +265,6 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 .fixture{display:block;text-decoration:none;color:white;padding:19px 20px;border-radius:20px;background:repeating-linear-gradient(120deg,transparent 0 37px,#fff1 38px 40px),linear-gradient(115deg,#a40023,#df1036 70%,#ae0022);margin-bottom:18px}
 .fixture h1{font-size:16px;letter-spacing:.15em}
 .fixture-wrap{position:relative}
-.fixture-share{position:absolute;top:14px;right:16px;background:transparent;color:white;border:1px solid #fff9;border-radius:999px;padding:6px 14px;font:600 13px inherit;cursor:pointer}
-.fixture-share:hover{background:#fff2}
 .fixture-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:600 clamp(18px,4vw,29px)/1.15 oswald;overflow-wrap:anywhere;margin:14px 0}
 .fixture strong{font-size:clamp(25px,5vw,40px);background:#090f20;border-radius:12px;padding:10px 16px;white-space:nowrap}
 .fixture small{display:block;text-align:center;font-weight:600}
@@ -360,7 +358,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   <div class="fixture-wrap"><a class="fixture" href="#live"><h1>Matchday</h1>
   <div class="fixture-row"><span id="md-home"></span><strong id="md-score"></strong><span id="md-away"></span></div>
   <small>Open live scoreboard · Edit teams and goals ↗</small></a>
-  <button class="fixture-share" id="md-share" type="button">Share ↗</button></div>
+  </div>
   <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
   <section class="card" id="report" hidden><h2 id="report-stage"></h2><strong id="report-score"></strong><p id="report-stats"></p><button id="report-send" type="button">Share report</button> <button id="save-card">Save PNG card</button></section>
 
@@ -1504,13 +1502,6 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     $('md-home').textContent=score.home;
     $('md-away').textContent=score.away;
     $('md-score').textContent=score.h+' – '+score.a;
-    // The score and the links, to WhatsApp or anywhere; copied when the browser can't share.
-    $('md-share').onclick=async()=>{
-      const text=(score.home||'Home')+' '+score.h+' – '+score.a+' '+(score.away||'Away')+' ⚽ Training through the match with Fitball. Android app: https://github.com/aol529/fitball/releases/latest/download/Fitball.apk';
-      const url='https://aol529.github.io/fitball/';
-      try{ if(navigator.share){ await navigator.share({title:'Fitball',text,url}); return; } }catch(e){ if(e.name==='AbortError')return; }
-      try{ await navigator.clipboard.writeText(text+'  ·  Website: '+url); $('md-share').textContent='Copied ✓'; setTimeout(()=>$('md-share').textContent='Share ↗',2000); }catch(e){}
-    };
   }
   renderFixture();
   function drawLive(){
