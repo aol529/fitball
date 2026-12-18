@@ -289,10 +289,17 @@ body.cam-right :is(.overlay,.sheet,.stream,.mv){right:var(--cam-w)} body.cam-lef
 body.cam-right .st-show{right:calc(var(--cam-w) + 10px)}
 /* Centre camera (Live page): rules | camera | action, scoreboard across the top. */
 .st-rules,.st-cam{display:none}
-body.cam-centre .st-top{justify-content:center;flex-wrap:nowrap}
-body.cam-centre .st-top .st-clock{order:2;text-align:center} body.cam-centre .st-top .st-score{order:1}
+body.cam-centre .st-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+body.cam-centre .st-top .st-score{grid-column:2;grid-row:1} body.cam-centre .st-top .st-clock{grid-column:3;grid-row:1;justify-self:end;text-align:right}
+body.cam-centre .st-top .st-clock b{font-size:clamp(34px,6vmin,72px)}
+.st-ticker{display:none}
+body.cam-centre .st-ticker{display:block;overflow:hidden;white-space:nowrap;background:var(--surface);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:8px 0;margin:0 -20px}
+.st-tick-run{display:inline-block;animation:tick 60s linear infinite;font-size:clamp(15px,2.2vmin,24px)}
+.st-tick-run span{margin-right:48px} .st-tick-run b{font-family:oswald,sans-serif;color:var(--gold)} .st-tick-run small{color:var(--muted);font-size:1em}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.st-tick-run{animation-duration:120s}}
 body.cam-centre .st-mid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"rules cam ring" "rules cam side";align-items:center;gap:10px 20px}
-body.cam-centre .st-rules{display:flex;grid-area:rules;flex-direction:column;gap:4px;align-self:stretch;justify-content:center;min-width:0}
+body.cam-centre .st-rules{display:flex;grid-area:rules;flex-direction:column;gap:8px;align-self:stretch;justify-content:center;min-width:0}
 body.cam-centre .st-cam{display:grid;grid-area:cam;place-items:center;border:3px dashed var(--gold);border-radius:14px;background:#000;box-sizing:border-box}
 .st-cam span{color:var(--gold);font:600 15px oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center}
 body.cam-centre .st-ring{grid-area:ring;width:min(22vw,34dvh);justify-self:center}
@@ -300,10 +307,10 @@ body.cam-centre .st-side{grid-area:side;width:100%}
 body.cam-centre .st-pain b{font-size:clamp(22px,3.6vmin,44px)}
 body.cam-centre .st-feed li{font-size:clamp(13px,1.8vmin,20px)} body.cam-centre .st-feed li:nth-child(n+4){display:none}
 .st-rules h3{margin:4px 0 0;font:700 clamp(13px,1.9vmin,20px) oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
-.st-rules div{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:3px 10px;font-size:clamp(11px,1.5vmin,17px);line-height:1.2}
+.st-rules div{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:8px 14px;font-size:clamp(14px,2vmin,22px);line-height:1.25}
 .st-rules div b{font-family:oswald,sans-serif} .st-rules div small{display:block;color:var(--muted)}
 .st-rules div.on{border-left-color:var(--pitch);background:var(--surface2)}
-.st-rules div.yellow{border-left-color:var(--yellow)} .st-rules div.red{border-left-color:var(--red)}
+
 body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #goal-pop{left:calc(var(--cam-w) + (100% - var(--cam-w)) / 2)}
 .fixture-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font:600 clamp(18px,calc(var(--avail) * 0.04),29px)/1.15 oswald;overflow-wrap:anywhere;margin:14px 0}
 .fixture strong{font-size:clamp(25px,calc(var(--avail) * 0.05),40px);background:#090f20;border-radius:12px;padding:10px 16px;white-space:nowrap}
@@ -667,6 +674,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
         <ol class="st-feed" id="s-feed"></ol>
       </div>
     </div>
+    <div class="st-ticker" id="s-ticker" aria-label="Match events"><div class="st-tick-run" id="s-tick-run"></div></div>
     <div class="st-brand"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
   </div>
 
@@ -1582,9 +1590,10 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   function drawLiveRules(){
     const r = $('s-rules'), t = startedAt || half !== 'pre' ? secs() : 0, min = Math.floor(t / 60);
     r.innerHTML = '<h3>Rules · ' + esc(everyText()) + '</h3>' + BLOCKS.map((b, i) =>
-      `<div data-blk="${i}"><b>${i + 1} · ${String(b.from).padStart(2, '0')}'</b> ${esc(movement(i))} <small>${C.reps[setup.tier][i]} reps · ${esc(b.name)}</small></div>`).join('') +
-      '<h3>Match events</h3>' + EVENTS.map(e =>
-      `<div class="${e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : ''}"><b>${esc(e.label)}</b> <small>${esc(eventDo(e, min))}${e.kind === 'hold' ? ' · hold ' + esc(e.until) : ''}</small></div>`).join('');
+      `<div data-blk="${i}"><b>${i + 1} · ${String(b.from).padStart(2, '0')}'</b> ${esc(movement(i))} <small>${C.reps[setup.tier][i]} reps · ${esc(b.name)}</small></div>`).join('');
+    // Match events run along the bottom as a ticker.
+    const ev = EVENTS.map(e => `<span>${e.id === 'yellow' ? '🟨 ' : e.id === 'red' ? '🟥 ' : '⚽ '}<b>${esc(e.label)}</b> ${esc(eventDo(e, min))}${e.kind === 'hold' ? ' <small>· hold ' + esc(e.until) + '</small>' : ''}</span>`).join('');
+    if ($('s-tick-run').dataset.v !== ev){ $('s-tick-run').dataset.v = ev; $('s-tick-run').innerHTML = ev + ev; }
     markLiveRules(min, true);
   }
   let rulesOn = -2;
