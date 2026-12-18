@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitball-shell-v6';
+const CACHE_NAME = 'fitball-shell-v11';
 const APP_SHELL = [
   './',
   './fonts/oswald_600.ttf',
@@ -9,6 +9,8 @@ const APP_SHELL = [
   './fonts/plex_sans_500.ttf',
 
   './index.html',
+  './progress.js',
+  './providers.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

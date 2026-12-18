@@ -293,10 +293,56 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 #club-list button:before{content:"";width:26px;height:26px;flex:none;border-radius:50%;background:linear-gradient(115deg,var(--kit) 55%,var(--edge) 55%);border:1px solid #ffffff59}
 #club-list button[aria-pressed=true]{background:var(--shirt);border-color:var(--trim);font-weight:700}
 #club-list button[aria-pressed=true]:after{content:"✓";margin-left:auto}
+
+.ring:before{content:"";position:absolute;inset:-1%;border-radius:50%;background:repeating-conic-gradient(var(--trim) 0 1deg, transparent 1deg 6deg);mask:radial-gradient(closest-side,transparent 97%,black 97%);opacity:.68}
+.mv{background:radial-gradient(ellipse at 50% 30%,var(--surface2),var(--bg) 70%);overflow:auto}
+.mv-clock,.st-clock b{font-family:oswald,sans-serif}
+.formline{position:relative;gap:1px;background:#fff8;border:1px solid #fff9;border-radius:7px;overflow:hidden}
+.formline i{height:30px;border-radius:0;background:#103e34;color:white;display:grid;place-items:center;font:600 14px oswald}
+.formline .played{background:#19664f}.formline .active{background:var(--shirt);box-shadow:inset 0 -4px var(--trim)}
+.formline:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19px;height:19px;border:1px solid #fffa;border-radius:50%}
+#mv-pitch{margin:6px 0 0}#mv-pitch i{height:21px;font-size:12px}
+#report{border-top:4px solid var(--trim);scroll-margin-top:120px}
+#report h2{margin:0 0 4px}#report strong{font:600 24px oswald;overflow-wrap:anywhere}
+#goal-pop{position:fixed;z-index:40;top:12%;left:50%;transform:translateX(-50%);pointer-events:none;padding:14px 26px;border-radius:14px;background:var(--shirt);border:2px solid var(--trim);max-width:90%;overflow-wrap:anywhere;font:700 25px oswald;color:white}
+@media(prefers-reduced-motion:no-preference){#goal-pop:not([hidden]){animation:goal-in .28s ease-out}@keyframes goal-in{from{opacity:0;transform:translate(-50%,-18px)}}}
+.result button{display:block;margin-top:8px}
+#providers summary{cursor:pointer;font-weight:700;color:var(--gold)}
+#providers label{display:block;margin:10px 0}
+#candidate-fields input,#candidate-fields textarea{display:block;width:100%;padding:10px;background:var(--bg);color:var(--text);font:inherit;border:1px solid var(--line);border-radius:9px}
+#providers input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#providers button{margin:4px 4px 4px 0;overflow-wrap:anywhere}
+#candidate-list button{display:block;text-align:left;width:100%}
+#candidate-list button:disabled{opacity:.7}
+.history-tools{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-top:16px}
+.history-tools label{flex:1;min-width:125px;color:var(--muted)}
+.history-tools select{display:block;width:100%;min-height:46px;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px}
+#history-export{min-height:46px;color:var(--trim)}
+#history-export:disabled{opacity:.5}
+#history-summary{font-weight:600;line-height:1.7}
+.result button{display:inline-block;margin-right:6px}
+#fp{border-top:4px solid var(--trim)}
+#fp-totals,#fp-week{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px}
+#fp-totals div{background:var(--surface2);border-radius:12px;padding:10px 2px;min-width:0;overflow-wrap:anywhere}
+#fp-totals strong{display:block;font:600 26px oswald;color:var(--trim)}
+#fp-week{grid-template-columns:repeat(7,1fr);gap:4px}
+#fp-week span,#fp-sessions span{display:flex;align-items:end;background:var(--surface2);border-radius:5px;overflow:hidden}
+#fp-week span{height:68px;margin:4px auto;width:70%}
+#fp i{display:block;background:var(--pitch);width:100%;height:100%}
+#fp-streak,#fp-best{color:var(--gold);font-weight:bold;margin:14px 0 4px}
+#fp-month{table-layout:fixed;width:100%;min-width:0}
+#fp-month td,#fp-month th{padding:7px 4px;text-align:right;font-size:14px;overflow-wrap:anywhere}
+#fp-month th:first-child{text-align:left}
+#fp-metric{padding:8px;color:var(--text);background:var(--surface2);border-radius:8px;max-width:100%}
+#fp-sessions div{display:grid;grid-template-columns:minmax(72px,1fr) 2fr auto;gap:9px;align-items:center;margin:8px 0}
+#fp-sessions small{overflow-wrap:anywhere}
+#fp-sessions span{height:10px}
+#fp-sessions i{background:var(--trim)}
+@media(max-width:420px){#fp-totals{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header class="topbar">
+<div id="goal-pop" role="status" hidden></div><header class="topbar">
   <div class="topbar-in">
     <div class="brand">Fitball<span class="mini-clock" id="mini-clock" hidden></span></div>
     <nav class="pages" aria-label="Pages">
@@ -316,6 +362,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   <small>Open live scoreboard · Edit teams and goals ↗</small></a>
   <button class="fixture-share" id="md-share" type="button">Share ↗</button></div>
   <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
+  <section class="card" id="report" hidden><h2 id="report-stage"></h2><strong id="report-score"></strong><p id="report-stats"></p><button id="report-send" type="button">Share report</button> <button id="save-card">Save PNG card</button></section>
 
   <details class="welcome" id="how-to-play" open>
     <summary>New to Fitball? How to play</summary>
@@ -378,7 +425,23 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   <div class="events" id="events"></div>
   <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
-<h2>Match history</h2><div class="card"><p id="md-total"></p><div id="md-results"></div><small class="muted">Last 20 matches on this browser. Reps are estimates from the clock.</small></div>
+<h2>My progress</h2>
+<section class="card" id="fp"><p class="small muted" id="fp-note"></p>
+<div id="fp-body" hidden>
+<div id="fp-totals"></div>
+<h3>This week · Completed matches</h3><div id="fp-week"></div>
+<p id="fp-streak"></p><small class="muted">One finish per day keeps your streak going. Today is still open.</small>
+<h3>Month to date</h3><table id="fp-month"></table>
+<h3>Personal bests · Single match</h3><p id="fp-best"></p>
+<label>Recent finishes <select id="fp-metric"><option value="0">Estimated reps</option><option value="1">Burpees</option><option value="2">Hold time</option></select></label>
+<div id="fp-sessions"></div><small class="muted">Latest eight finishes, oldest first · ★ Personal best</small>
+</div></section>
+<h2>Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
+<div class="history-tools">
+<label>Result<select id="history-status"><option>All</option><option>Completed</option><option>Stopped</option></select></label>
+<label>Period<select id="history-period"><option value="0">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
+<button type="button" id="history-export">Export CSV</button></div>
+<p id="history-summary" role="status"></p><div id="md-results"></div><small class="muted">Last 20 matches on this browser. Reps are estimates from the clock.</small></div>
   <p class="small muted">The founding red and white theme celebrates an Arsenal supporter on the Fitball team.</p>
 </section>
 
@@ -476,6 +539,25 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Play.</p>
+  <details class="card" id="providers">
+    <summary>Live football · Provider shortlist</summary>
+    <p class="small muted">Planning only · Manual play is active. Save candidates here for a future connection. This list stays in this browser.</p>
+    <div id="candidate-list"></div>
+    <button id="candidate-add" type="button">+ Add provider</button>
+    <form id="candidate-editor" hidden>
+      <p>Public information only. Keep API keys, tokens and passwords out of these fields.</p>
+      <div id="candidate-fields"></div>
+      <h3>Confirmed coverage</h3>
+      <p class="small muted">Leave unverified features unchecked.</p>
+      <div id="candidate-checks"></div>
+      <label><input type="checkbox" id="candidate-choice"> Preferred provider</label>
+      <button class="primary">Save provider</button>
+      <button type="button" id="candidate-cancel">Cancel</button>
+      <button type="button" id="candidate-delete">Delete</button>
+    </form>
+    <p id="candidate-status" class="small muted" role="status"></p>
+    <p class="small muted">After choosing a provider, connect it through a server. Test broadcast delay, reminders and manual override before enabling automatic events.</p>
+  </details>
   <h2 id="club-label">Club colours</h2>
   <section class="card"><div id="club-list" role="group" aria-labelledby="club-label"></div>
   <p id="club-status" class="small muted" role="status"></p>
@@ -524,7 +606,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
         </div>
       </div>
       <div class="st-side">
-        <div class="st-pain-h">Tonight's pain</div>
+        <div class="st-pain-h">Match totals</div>
         <div class="st-pain">
           <div><b id="s-reps">0</b><span>reps</span></div>
           <div><b id="s-burp">0</b><span>burpees</span></div>
@@ -545,7 +627,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
       <button type="button" id="s-voice">🔈 Voice off</button>
       <button type="button" id="s-hide">🎥 Hide controls</button>
       <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
-      <a class="st-exit" href="#play">✕ Exit</a>
+      <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
     </div>
     <div class="st-row st-score-ed">
       <input id="s-home-in" aria-label="Home team" placeholder="Home">
@@ -577,7 +659,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 
 <!-- ============ MATCH VIEW (during a half) ============ -->
 <div class="mv" id="mv" hidden>
-  <div class="mv-top">
+  <div><div class="mv-top">
     <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
     <div class="mv-tools">
       <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">⏪</button>
@@ -587,7 +669,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
       <button type="button" id="mv-more">⋯ More</button>
     </div>
   </div>
-  <div class="mv-main">
+  <div class="formline" id="mv-pitch" aria-hidden="true"></div></div><div class="mv-main">
     <div class="ring">
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <circle class="track" cx="100" cy="100" r="92"></circle>
@@ -634,6 +716,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   </div>
 </div>
 
+<script src="progress.js"></script>
 <script>
 (() => {
   const kits = [["arsenal", "Arsenal", "CC1031", "FFFFFF", "090F20"], ["chelsea", "Chelsea", "1046A6", "FFDC63", "06132C"], ["liverpool", "Liverpool", "A10F29", "74E5CF", "190B13"], ["city", "Manchester City", "22678C", "A0E2FF", "071B2A"], ["united", "Manchester United", "AF171C", "FFCA52", "150F10"], ["newcastle", "Newcastle United", "303644", "FFFFFF", "0D0E11"], ["gor", "Gor Mahia", "03643D", "A3FFD1", "041E18"], ["leopards", "AFC Leopards", "153984", "C9DBFF", "080E26"]];
@@ -891,7 +974,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     if (now > kickoffAt + 3 * 3600 * 1000){ rollKickoff(now); return; }
     if (!canKick() || now < kickoffAt) return;
     half = 'first'; base = 0; startedAt = kickoffAt; lastMin = -1; peek = false;
-    rollKickoff(now); newMatchStats(); countSet(0);
+    rollKickoff(now); newMatchStats(); countSet(Math.floor(secs()/60));
     keepAwake(true); beep();
     const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
     say('Kick off! ');
@@ -942,8 +1025,10 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     const key=half+step;
     if(rail.dataset.key!==key){
       rail.dataset.key=key;
-      rail.innerHTML=BLOCKS.map((_,i)=>'<i class="'+(i<step?'played':i===step&&half!=='ht'?'active':'')+'"></i>').join('');
+      rail.innerHTML=BLOCKS.map((_,i)=>'<i class="'+(i<step?'played':i===step&&half!=='ht'?'active':'')+'">'+(i+1)+'</i>').join('');
+      $('mv-pitch').innerHTML=rail.innerHTML;
     }
+    if(force || !$('report').hidden || half==='ht'||half==='full') showReport();
     $('go').hidden = half === 'full';
     $('ht').textContent = half === 'second' ? 'Full time' : 'Half-time';
     $('ht').hidden = !live;
@@ -1025,6 +1110,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     if (half === 'first'){ half = 'ht'; say('Half-time. Stretch and recover. Drink some water.'); }
     else if (half === 'second'){ half = 'full'; archiveResult('Completed'); say('Full time. Well played.'); }
     drawNow(true);
+    if(page==='play') $('report').scrollIntoView({block:'center'});
   };
   $('reset').onclick = () => { if (isLive() || half === 'ht') archiveResult('Stopped'); run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
   $('ko-set').onclick = () => {
@@ -1071,9 +1157,13 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     const m = parseInt($('sync-min').value, 10);
     if (isNaN(m) || m < 0) return;
     run(false);
+    const fresh = half === 'pre' || half === 'full';
+    if (fresh) newMatchStats();
     if (half === 'pre' || half === 'ht' || half === 'full') half = m >= 45 ? 'second' : 'first';
     rollKickoff();
     base = m * 60;
+    lastMin=m;
+    if(fresh) countSet(m);
     run(true);
     $('sync-min').value = '';
     drawNow(true);
@@ -1182,7 +1272,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     $('ov-event').textContent = (card ? '🎁 Viewer card' + (card.from ? ' from ' + card.from : '') : e.label) + (live ? ' · ' + min + "'" : '');
     $('ov-do').textContent = card ? card.what : eventDo(e, min);
     const cap = card ? card.cap : C.holdCap[setup.tier];
-    // Tonight's pain: sets count now, holds when you tap Done.
+    // Match totals: sets count now, holds when you tap Done.
     if (live || card){
       if (e.kind === 'set'){
         if (card){ stats.burpees += card.burpees || 0; stats.reps += card.reps || 0; }
@@ -1288,7 +1378,12 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} renderFixture(); drawLive(); };
   function newMatchStats(){ stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = 0; saveScore(); saveStats(); }
   const firstNum = v => parseInt(String(v), 10) || 0;   // "3–5" counts as 3: the least you did
-  function countSet(min){ const i = blockAt(min); if (isSetMinute(min, i)){ stats.reps += firstNum(C.reps[setup.tier][i]); saveStats(); } }
+  function countSet(min){
+    const stamp=half+'-'+min;
+    if(stats.counted?.includes(stamp))return;
+    const i = blockAt(min); if (isSetMinute(min, i)){
+      (stats.counted ||= []).push(stamp);
+      stats.reps += firstNum(C.reps[setup.tier][i]); saveStats(); } }
   function logFeed(item){ stats.feed.unshift(item); stats.feed = stats.feed.slice(0, 20); saveStats(); }
   const mmss = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
   // Viewer cards: what a gift or Super Chat adds.
@@ -1298,32 +1393,114 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     { id: 'v-wall', icon: '🧱', short: '30 s wall sit', label: 'Viewer card', kind: 'hold', what: 'Wall sit', until: 'for 30 seconds', capped: true, cap: 30 },
     { id: 'v-plank', icon: '🪵', short: '45 s plank', label: 'Viewer card', kind: 'hold', what: 'Plank', until: 'for 45 seconds', capped: true, cap: 45 }
   ];
+  function milestones(rows){
+    const n=rows.length;
+    const badge=n>=10?'Matchday veteran':n>=5?'Five finishes':'First full time';
+    return badge+' · Best estimated reps '+Math.max(...rows.map(r=>r.reps))+' · Longest total hold '+mmss(Math.max(...rows.map(r=>r.held)));
+  }
+  function reportLine(r){return r.reps+' estimated reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';}
+  function fixtureLine(r){return r.home+' '+r.h+' – '+r.a+' '+r.away;}
+  async function shareResult(r){
+    const text=['Fitball · '+r.status+' · '+r.date,fixtureLine(r),reportLine(r)].join('\n');
+    if(navigator.share)try{await navigator.share({text});return;}catch(e){if(e.name==='AbortError')return;}
+    window.prompt('Copy your match report',text);
+  }
+  function saveCard(r){
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;
+    const c=canvas.getContext('2d'),style=getComputedStyle(document.documentElement);
+    c.fillStyle=style.getPropertyValue('--bg').trim();c.fillRect(0,0,1080,1080);
+    c.fillStyle=style.getPropertyValue('--shirt').trim();c.fillRect(0,196,1080,450);
+    c.textAlign='center';c.fillStyle='white';
+    function line(t,y,size){c.font='700 '+size+'px oswald, sans-serif';c.fillText(t,540,y,970)}
+    line('FITBALL   /   '+r.status.toUpperCase(),122,58);
+    line(r.home+'   v   '+r.away,311,62);line(r.h+' – '+r.a,555,206);
+    line(reportLine(r),795,45);line(r.date,958,38);
+    const a=document.createElement('a');a.download='Fitball-match.png';a.href=canvas.toDataURL();a.click();
+  }
+  function showReport(){
+    const full=half==='full', visible=full||half==='ht';
+    $('report').hidden=!visible;
+    if(!visible)return;
+    const r=full&&results[0]?.status==='Completed'?results[0]:
+      {...score,status:full?'Full time':'Half-time',date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held};
+    $('report-stage').textContent=full?'Full time':'Half-time';
+    $('report-score').textContent=fixtureLine(r);
+    $('report-stats').textContent=reportLine(r);
+    $('report-send').onclick=()=>shareResult(r);$('save-card').onclick=()=>saveCard(r);
+  }
   const resultKey = 'fitball-results-v1';
   let results = [];
   try {
     const data = JSON.parse(localStorage.getItem(resultKey));
     if (Array.isArray(data)) results = data.filter(r => r && Number.isFinite(r.reps)).slice(0,20);
   } catch {}
+  function selectedHistory(){
+    const status=$('history-status').value||'All';
+    const days=Number($('history-period').value)||0;
+    const today=new Date(), start=new Date(today);
+    start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);
+    return results.filter(r=>(status==='All'||status===r.status)&&
+      (!days||(Number.isFinite(r.at)&&r.at>=start.getTime()&&r.at<=today.getTime())));
+  }
+  function historyCSV(rows){
+    const quote=v=>{
+      let text=String(v??'').replace(/[\r\n\t]/g,' ');
+      if(/^\s*[=+@-]/.test(text))text="'"+text;
+      return '"'+text.replace(/"/g,'""')+'"';
+    };
+    return '\uFEFFFinished UTC,Local date,Result,Score,Estimated reps,Burpees,Hold seconds\r\n'+rows.map(r=>{
+      const date=new Date(r.at);
+      const known=Number.isFinite(r.at)&&Number.isFinite(date.getTime());
+      return [known?date.toISOString().slice(0,19)+'Z':'',known?
+        [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'):r.date,
+        r.status,fixtureLine(r),r.reps,r.burpees,r.held].map(quote).join(',');
+    }).join('\r\n');
+  }
+  $('history-status').onchange=$('history-period').onchange=renderResults;
+  $('history-export').onclick=()=>{
+    const rows=selectedHistory();
+    if(!rows.length){renderResults();return}
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([historyCSV(rows)],{type:'text/csv;charset=utf-8'}));
+    link.download='Fitball-history.csv';document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  };
   function renderResults(){
+    if(typeof renderFitballProgress==='function')renderFitballProgress(results);
     $('md-total').textContent = results.length ?
       results.length+' matches · '+results.reduce((n,r)=>n+r.reps,0)+' reps · '+results.filter(r=>r.status==='Completed').length+' completed' :
       'Your first match will appear here after full time or reset.';
-    $('md-results').replaceChildren(...results.map(r=>{
+    const complete=results.filter(r=>r.status==='Completed');
+    if(complete.length) $('md-total').textContent+=' · '+milestones(complete);
+    const today=new Date(),q=Math.floor(today.getMonth()/3);
+    const count=complete.filter(r=>{const d=new Date(r.at);return d.getFullYear()===today.getFullYear()&&Math.floor(d.getMonth()/3)===q}).length;
+    $('md-total').textContent+=' · Q'+(q+1)+' finishes '+count+' · '+(count>=10?'🏆 Gold':count>=5?'Silver':count>=1?'Bronze':'First trophy at 1 finish');
+    const shown=selectedHistory();
+    const total=k=>shown.reduce((sum,r)=>sum+(Number(r[k])||0),0);
+    $('history-export').disabled=!shown.length;
+    $('history-summary').textContent=shown.length?
+      shown.length+' of '+results.length+' matches · '+total('reps')+' estimated reps · '+total('burpees')+' burpees · '+mmss(total('held'))+' held':
+      results.length?'No matches for these filters. Try All dates.':'No saved matches yet.';
+    $('md-results').replaceChildren(...shown.map(r=>{
       const row=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');
       row.className='result';
       title.textContent=r.home+' '+r.h+' – '+r.a+' '+r.away;
       detail.textContent=r.date+' · '+r.status+' · '+r.reps+' reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';
-      row.append(title,detail);return row;
+      row.append(title,detail);
+      const send=document.createElement('button');send.type='button';send.textContent='Share report';
+      send.onclick=()=>shareResult(r);row.append(send);
+      const png=document.createElement('button');png.textContent='Save PNG card';png.onclick=()=>saveCard(r);row.append(png);return row;
     }));
   }
   function archiveResult(status){
-    results.unshift({...score,status,date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held});
+    results.unshift({...score,status,at:Date.now(),date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held});
     results=results.slice(0,20);
     renderResults();
     try {localStorage.setItem(resultKey,JSON.stringify(results))} catch { $('md-total').textContent+=' · Unable to save on this device'; }
   }
   renderResults();
   function renderFixture(){
+    showReport();
     $('md-home').textContent=score.home;
     $('md-away').textContent=score.away;
     $('md-score').textContent=score.h+' – '+score.a;
@@ -1348,7 +1525,12 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   $('s-home-in').value = score.home === 'Home' ? '' : score.home; $('s-away-in').value = score.away === 'Away' ? '' : score.away;
   $('s-home-in').oninput = () => { score.home = $('s-home-in').value.trim() || 'Home'; saveScore(); };
   $('s-away-in').oninput = () => { score.away = $('s-away-in').value.trim() || 'Away'; saveScore(); };
-  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { const k = b.dataset.goal; score[k] = Math.max(0, score[k] + +b.dataset.d); saveScore(); });
+  let goalTimer;
+  function celebrateGoal(team){
+    const pop=$('goal-pop');pop.textContent='GOAL · '+team+' · '+score.h+' – '+score.a;
+    pop.hidden=false;clearTimeout(goalTimer);goalTimer=setTimeout(()=>pop.hidden=true,1800);
+  }
+  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { const k = b.dataset.goal; score[k] = Math.max(0, score[k] + +b.dataset.d); saveScore(); if(+b.dataset.d>0)celebrateGoal(k==='h'?score.home:score.away);else $('goal-pop').hidden=true; });
   $('s-cards').innerHTML = CARDS.map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${c.short}</button>`).join('');
   document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
     const c = CARDS.find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
@@ -1388,6 +1570,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
     const color = set ? 'var(--pitch)' : setNext && left <= 10 ? 'var(--gold)' : 'var(--muted)';
     const arc = $(p + 'ring-arc');
+    arc.style.transition = left>59.5 || !startedAt || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'stroke-dashoffset .24s linear';
     arc.style.stroke = color;
     arc.style.strokeDashoffset = RING * (1 - left / 60);
     $(p + 'ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
@@ -1401,6 +1584,7 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
   function drawLiveClock(t, min){
     if (page !== 'live') return;
     $('s-half').textContent = $('half').textContent;
+    $('s-report-link').hidden=half!=='ht'&&half!=='full';
     $('s-clock').textContent = fmt(t);
     paintRing('s-', t, min);
     $('s-go').textContent = $('go').textContent; $('s-go').hidden = $('go').hidden;
@@ -1511,11 +1695,13 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     if (page !== 'live'){ document.body.classList.remove('clean', 'st-green', 'st-clear'); $('s-bg').value = 'dark'; }
     document.querySelectorAll('.page').forEach(p => { p.hidden = p.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(a => a.setAttribute('aria-current', a.dataset.page === page ? 'page' : 'false'));
+    if(page==='play')renderResults();
     if (page === 'settings'){ drawSettings(); drawVoiceSettings(); }
     drawNow(); drawLive();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showPage);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&page==='play')renderResults()});
 
   drawSetup();
   if (startedAt) keepAwake(true);
@@ -1552,5 +1738,6 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
     });
   }
 </script>
+<script src="providers.js"></script>
 </body>
 </html>
