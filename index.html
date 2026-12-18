@@ -268,6 +268,15 @@ button.primary,#go,.pages a[aria-current=page]{background:#cc1031;color:white;bo
 /* Camera dock (Settings > Streaming): a column of its own at the side; the whole site moves over, so nothing is covered. */
 #cam-dock{position:fixed;top:0;bottom:0;width:var(--cam-w);z-index:45;background:#05080f;display:flex;flex-direction:column;padding:16px;gap:10px;box-sizing:border-box}
 #cam-dock[hidden]{display:none}
+/* Cards on the scoreboard: a small card per colour with the count inside. */
+.tcards{display:inline-flex;gap:4px;margin:0 6px;vertical-align:middle}
+.tcards i{display:inline-grid;place-items:center;width:1.15em;height:1.55em;border-radius:4px;font:700 .8em/1 oswald,sans-serif;font-style:normal;box-shadow:0 1px 3px #0008}
+.tcards .yc{background:#ffd21f;color:#111}
+.st-score .tcards i{width:clamp(20px,3.4vmin,36px);height:clamp(28px,4.8vmin,50px);font-size:clamp(15px,2.6vmin,26px)}.tcards .rc{background:#e2101f;color:#fff}
+.ov-team{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.ov-team[hidden]{display:none}
+.ov-team p{width:100%;margin:0;color:var(--muted);font-size:14px}
+.st-cards-ed button{width:auto;font-size:15px;padding:0 10px}
 .cam-opts button[aria-pressed=true]{background:var(--shirt);color:#fff;border-color:var(--trim);font-weight:700}
 body.cam-right #cam-dock{right:0;border-left:1px solid var(--line)}
 body.cam-left #cam-dock{left:0;border-right:1px solid var(--line)}
@@ -661,6 +670,14 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       <button type="button" data-goal="a" data-d="1" aria-label="Away goal plus">+</button>
       <input id="s-away-in" aria-label="Away team" placeholder="Away">
     </div>
+    <div class="st-row st-score-ed st-cards-ed">
+      <span class="muted">Cards</span>
+      <button type="button" data-cardk="yh" data-d="-1" aria-label="Home yellow minus">🟨−</button><button type="button" data-cardk="yh" data-d="1" aria-label="Home yellow plus">🟨+</button>
+      <button type="button" data-cardk="rh" data-d="-1" aria-label="Home red minus">🟥−</button><button type="button" data-cardk="rh" data-d="1" aria-label="Home red plus">🟥+</button>
+      <span class="muted">v</span>
+      <button type="button" data-cardk="ya" data-d="-1" aria-label="Away yellow minus">🟨−</button><button type="button" data-cardk="ya" data-d="1" aria-label="Away yellow plus">🟨+</button>
+      <button type="button" data-cardk="ra" data-d="-1" aria-label="Away red minus">🟥−</button><button type="button" data-cardk="ra" data-d="1" aria-label="Away red plus">🟥+</button>
+    </div>
     <div class="st-lbl">Match events</div>
     <div class="ev-tiles st-tiles" id="s-events"></div>
     <div class="st-lbl">Viewer cards · Select a challenge to review</div>
@@ -736,6 +753,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     <div class="ov-do" id="ov-do"></div>
     <div class="ov-until" id="ov-until"></div>
     <div class="ov-timer" id="ov-timer"></div>
+    <div class="ov-team" id="ov-team" hidden><p>Whose card? Press 1 or 2</p><button type="button" data-team="h" id="ov-team-h">1 · Home</button><button type="button" data-team="a" id="ov-team-a">2 · Away</button></div>
     <button type="button" class="primary" id="ov-done">Done</button>
   </div>
 </div>
@@ -1270,6 +1288,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   let pendingEv = null, replacedMin = -1;
   function openEvent(id, card){
     const e = card || EVENTS.find(x => x.id === id);
+    teamFor = null; $('ov-team').hidden = true;
+    if (!card && (e.id === 'yellow' || e.id === 'red')) setTimeout(() => askTeam(e.id === 'yellow' ? 'y' : 'r'));
     $('ov-done').textContent = 'Done';
     if (card || !isLive()) return startEvent(e, Math.floor(secs() / 60), card);
     const at = Math.floor(secs() / 60) + 1;
@@ -1353,7 +1373,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     ['Shift+K', 'Keeper save: legs', 'legsave'],
     ['Shift+1', 'Goal for the home team (Live score)', () => scoreGoal('h')],
     ['Shift+2', 'Goal for the away team (Live score)', () => scoreGoal('a')],
-    ['Shift+Z', 'Undo the last goal', () => { const k = goalLog.pop(); if (k && score[k] > 0){ score[k]--; saveScore(); } }],
+    ['Shift+Z', 'Undo the last goal or card', () => { const k = goalLog.pop(); if (k && score[k] > 0){ score[k]--; saveScore(); } }],
     ['Shift+V', 'Voice on / off', () => $('voice-btn').click()],
     ['Shift+C', 'Camera box on / off (for the stream)', () => { $('cam-on').click(); }],
     ['Shift+F', 'Full screen on / off', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }],
@@ -1397,11 +1417,11 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   const STATS_KEY = 'fwg-stats-v1', SCORE_KEY = 'fwg-score-v1';
   let stats = { reps: 0, burpees: 0, held: 0, feed: [] };
   try { Object.assign(stats, JSON.parse(localStorage.getItem(STATS_KEY) || '{}')); } catch (e) {}
-  let score = { home: 'Arsenal', away: 'Away', h: 0, a: 0 };
+  let score = { home: 'Arsenal', away: 'Away', h: 0, a: 0, yh: 0, ya: 0, rh: 0, ra: 0 };
   try { Object.assign(score, JSON.parse(localStorage.getItem(SCORE_KEY) || '{}')); } catch (e) {}
   const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} drawLive(); };
   const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} renderFixture(); drawLive(); };
-  function newMatchStats(){ stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = 0; saveScore(); saveStats(); }
+  function newMatchStats(){ stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = score.yh = score.ya = score.rh = score.ra = 0; goalLog.length = 0; saveScore(); saveStats(); }
   const firstNum = v => parseInt(String(v), 10) || 0;   // "3–5" counts as 3: the least you did
   function countSet(min){
     const stamp=half+'-'+min;
@@ -1524,16 +1544,23 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     try {localStorage.setItem(resultKey,JSON.stringify(results))} catch { $('md-total').textContent+=' · Unable to save on this device'; }
   }
   renderResults();
+  // Yellow and red cards beside a team, the count inside; nothing until the first card.
+  function cardsHtml(k){
+    const y = score['y' + k] || 0, r = score['r' + k] || 0;
+    if (!y && !r) return '';
+    return '<span class="tcards" aria-label="' + y + ' yellow, ' + r + ' red">' + (y ? '<i class="yc">' + y + '</i>' : '') + (r ? '<i class="rc">' + r + '</i>' : '') + '</span>';
+  }
+  function giveCard(kind, k){ score[kind + k] = (score[kind + k] || 0) + 1; goalLog.push(kind + k); saveScore(); }
   function renderFixture(){
     showReport();
-    $('md-home').textContent=score.home;
-    $('md-away').textContent=score.away;
+    $('md-home').innerHTML=esc(score.home)+cardsHtml('h');
+    $('md-away').innerHTML=cardsHtml('a')+esc(score.away);
     $('md-score').textContent=score.h+' – '+score.a;
   }
   renderFixture();
   function drawLive(){
     if (page !== 'live') return;
-    $('s-home').textContent = score.home || 'Home'; $('s-away').textContent = score.away || 'Away';
+    $('s-home').innerHTML = esc(score.home || 'Home') + cardsHtml('h'); $('s-away').innerHTML = cardsHtml('a') + esc(score.away || 'Away');
     $('s-h').textContent = score.h; $('s-a').textContent = score.a;
     $('s-reps').textContent = stats.reps; $('s-burp').textContent = stats.burpees; $('s-held').textContent = mmss(stats.held);
     $('s-feed').innerHTML = stats.feed.slice(0, 6).map(f =>
@@ -1549,6 +1576,20 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     pop.hidden=false;clearTimeout(goalTimer);goalTimer=setTimeout(()=>pop.hidden=true,1800);
   }
   document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { const k = b.dataset.goal; score[k] = Math.max(0, score[k] + +b.dataset.d); saveScore(); if(+b.dataset.d>0)celebrateGoal(k==='h'?score.home:score.away);else $('goal-pop').hidden=true; });
+  document.querySelectorAll('[data-cardk]').forEach(b => b.onclick = () => { const k = b.dataset.cardk; score[k] = Math.max(0, (score[k] || 0) + +b.dataset.d); saveScore(); });
+  // Yellow / red: the card pop-up asks whose card it was (1 = home, 2 = away). Skipping it still runs the workout.
+  let teamFor = null;
+  function askTeam(kind){
+    teamFor = kind;
+    $('ov-team-h').textContent = '1 · ' + (score.home || 'Home'); $('ov-team-a').textContent = '2 · ' + (score.away || 'Away');
+    $('ov-team').hidden = false;
+  }
+  function pickTeam(k){ if (!teamFor) return; giveCard(teamFor, k); teamFor = null; $('ov-team').hidden = true; }
+  document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => pickTeam(b.dataset.team));
+  document.addEventListener('keydown', e => {
+    if (!teamFor || $('overlay').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === '1' || e.key === '2'){ e.preventDefault(); pickTeam(e.key === '1' ? 'h' : 'a'); }
+  });
   $('s-cards').innerHTML = CARDS.map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${c.short}</button>`).join('');
   document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
     const c = CARDS.find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
