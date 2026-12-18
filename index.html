@@ -297,6 +297,11 @@ body.cam-centre .st-top .st-clock b{font-size:clamp(34px,6vmin,72px)}
 .ticker[hidden]{display:none}
 .st-ticker{margin:0 -20px} .mv-ticker{margin:0 -16px;padding:6px 0;min-width:0}
 .mv{grid-template-columns:minmax(0,1fr)}
+[hidden]{display:none!important}
+#page-play .jump{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.jump button{min-height:44px;flex:1;padding:6px 10px;font-size:14px}
+#progress-title,#history-title,#clock-title{scroll-margin-top:135px}
+@media(max-width:560px){.sheet-box{max-height:90dvh;overflow:auto}.st-score{min-width:0;max-width:100%;flex-wrap:wrap}.pages{flex-wrap:wrap}}
 @media (max-width:460px){.mv-tools{gap:4px}.mv-tools button{min-width:40px;padding:6px 8px;font-size:15px}}
 .tick-run{display:inline-block;animation:tick 60s linear infinite;font-size:clamp(15px,2.2vmin,24px)}
 .mv-ticker .tick-run{font-size:clamp(14px,calc(var(--avail) * 0.04),19px)}
@@ -412,6 +417,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   <div class="fixture-row"><span id="md-home"></span><strong id="md-score"></strong><span id="md-away"></span></div>
   <small>Open live scoreboard · Edit teams and goals ↗</small></a>
   </div>
+  <nav class="jump" aria-label="Play shortcuts"><button type="button" data-target="clock-title">Clock</button><button type="button" data-target="progress-title">Progress</button><button type="button" data-target="history-title">History</button></nav>
   <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
   <section class="card" id="report" hidden><h2 id="report-stage"></h2><strong id="report-score"></strong><p id="report-stats"></p><button id="report-send" type="button">Share report</button> <button id="save-card">Save PNG card</button></section>
 
@@ -435,7 +441,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     <div><label>Keeper leg save</label><div class="seg" data-pick="leg"></div></div>
   </div>
 
-  <h2>The match</h2>
+  <h2 id="clock-title" tabindex="-1">The match</h2>
   <div class="card">
     <div class="formline" id="md-line" aria-hidden="true"></div><div class="clock-row">
       <div><div class="half" id="half">Ready</div><div class="clock" id="clock">00:00</div></div>
@@ -476,7 +482,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   <div class="events" id="events"></div>
   <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
-<h2>My progress</h2>
+<h2 id="progress-title" tabindex="-1">My progress</h2>
 <section class="card" id="fp"><p class="small muted" id="fp-note"></p>
 <div id="fp-body" hidden>
 <div id="fp-totals"></div>
@@ -487,7 +493,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
 <label>Recent finishes <select id="fp-metric"><option value="0">Estimated reps</option><option value="1">Burpees</option><option value="2">Hold time</option></select></label>
 <div id="fp-sessions"></div><small class="muted">Latest eight finishes, oldest first · ★ Personal best</small>
 </div></section>
-<h2>Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
+<h2 id="history-title" tabindex="-1">Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
 <div class="history-tools">
 <label>Result<select id="history-status"><option>All</option><option>Completed</option><option>Stopped</option></select></label>
 <label>Period<select id="history-period"><option value="0">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
@@ -1096,7 +1102,6 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       });
     }
     const t = secs(), min = Math.floor(t / 60);
-    drawMatchView(t, min);
     $('clock').textContent = fmt(t);
     const live = half === 'first' || half === 'second';
     $('mini-clock').hidden = !live || page === 'play';
@@ -1104,6 +1109,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     drawKickoff();
     $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half' + (min >= 45 ? ' · stoppage' : ''), ht: 'Half-time',
       second: 'Second half' + (min >= 90 ? ' · stoppage' : ''), full: 'Full time' }[half];
+    drawMatchView(t, min);
     $('go').textContent = half === 'pre' ? 'Kick off' : half === 'ht' ? 'Second half' : startedAt ? 'Pause' : 'Resume';
     const rail=$('md-line'), step=half==='pre'?-1:half==='full'?6:half==='ht'?3:blockAt(min);
     const key=half+step;
@@ -1189,6 +1195,9 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     drawNow(true);
   };
   $('ht').onclick = () => {
+    if (!isLive()) return;
+    if (!$('overlay').hidden) $('ov-done').click();
+    $('sheet').hidden = true;
     run(false);
     peek = false;
     if (half === 'first'){ half = 'ht'; say('Half-time. Stretch and recover. Drink some water.'); }
@@ -1196,7 +1205,13 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     drawNow(true);
     if(page==='play') $('report').scrollIntoView({block:'center'});
   };
-  $('reset').onclick = () => { if (isLive() || half === 'ht') archiveResult('Stopped'); run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
+  $('reset').onclick = () => {
+    if (isLive() || half === 'ht'){
+      if (!window.confirm('Stop this match and save it in history?')) return;
+      if (!$('overlay').hidden) $('ov-done').click();
+      archiveResult('Stopped');
+    }
+    run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
   $('ko-set').onclick = () => {
     const v = $('ko-time').value;
     if (!/^\d{2}:\d{2}$/.test(v)) { $('ko-time').focus(); return; }
@@ -1396,7 +1411,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   });
   // Keyboard shortcuts (computer / stream). One list: it drives the keys, the ⌨ Keys sheet and the Rules table.
   const goalLog = [];
-  const scoreGoal = k => { score[k]++; goalLog.push(k); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
+  const scoreGoal = k => { if (score[k] >= 99) return; score[k]++; goalLog.push(k); celebrateGoal(k === 'h' ? score.home : score.away); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
   const KEYS = [
     ['Space', 'Kick off · pause / play · start the second half (Done on a hold)', () => $('go').click()],
     ['Shift+W', 'Whistle: half-time, then full time', () => $('ht').click()],
@@ -1432,6 +1447,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const el = document.activeElement;
     if (el && (/INPUT|SELECT|TEXTAREA/.test(el.tagName) || el.isContentEditable)) return;
+    if (e.key === ' ' && el && (el.tagName === 'SUMMARY' || el.closest?.('#providers,#club-list,.jump,#md-results'))) return;
+    if (page !== 'play' && page !== 'live' && e.key !== '?' && e.key !== 'Escape') return;
     if (e.key === 'Escape' && !$('keys').hidden){ $('keys').hidden = true; return; }
     const arrow = { ArrowLeft: '←', ArrowRight: '→' }[e.key];
     let name = e.key === '?' ? '?' : e.key === ' ' && !e.shiftKey ? 'Space' : arrow ? (e.shiftKey ? 'Shift+' : '') + arrow : null;
@@ -1463,7 +1480,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   try { Object.assign(score, JSON.parse(localStorage.getItem(SCORE_KEY) || '{}')); } catch (e) {}
   const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} drawLive(); };
   const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} renderFixture(); drawLive(); };
-  function newMatchStats(){ stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = score.yh = score.ya = score.rh = score.ra = 0; goalLog.length = 0; saveScore(); saveStats(); }
+  function newMatchStats(){ goalLog.length = 0; stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = score.yh = score.ya = score.rh = score.ra = 0; goalLog.length = 0; saveScore(); saveStats(); }
   const firstNum = v => parseInt(String(v), 10) || 0;   // "3–5" counts as 3: the least you did
   function countSet(min){
     const stamp=half+'-'+min;
@@ -1680,7 +1697,11 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     tickNews('⚽ GOAL · '+team+' · '+(score.home||'Home')+' '+score.h+' – '+score.a+' '+(score.away||'Away'));
     pop.hidden=false;clearTimeout(goalTimer);goalTimer=setTimeout(()=>pop.hidden=true,1800);
   }
-  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { const k = b.dataset.goal; score[k] = Math.max(0, score[k] + +b.dataset.d); saveScore(); if(+b.dataset.d>0)celebrateGoal(k==='h'?score.home:score.away);else $('goal-pop').hidden=true; });
+  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
+    const k = b.dataset.goal;
+    if (+b.dataset.d > 0) return scoreGoal(k);
+    if (score[k] > 0){ score[k]--; const i = goalLog.lastIndexOf(k); if (i >= 0) goalLog.splice(i, 1); saveScore(); $('goal-pop').hidden = true; }
+  });
   document.querySelectorAll('[data-cardk]').forEach(b => b.onclick = () => { const k = b.dataset.cardk; score[k] = Math.max(0, (score[k] || 0) + +b.dataset.d); saveScore(); });
   // Yellow / red: the card pop-up asks whose card it was (1 = home, 2 = away). Skipping it still runs the workout.
   let teamFor = null;
@@ -1758,9 +1779,9 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   }
   function drawMatchView(t, min){
     drawLiveClock(t, min);
-    const live = isLive(), show = live && !peek && page !== 'live';
+    const live = isLive(), show = live && !peek && page === 'play';
     $('mv').hidden = !show;
-    $('back-match').hidden = !(live && peek);
+    $('back-match').hidden = !(live && page !== 'live' && !show);
     document.body.style.overflow = show ? 'hidden' : '';
     if (!show) return;
     $('mv-half').textContent = (half === 'first' ? 'First half' : 'Second half') + (stoppage(min) ? ' · stoppage' : '') + (startedAt ? '' : ' · paused');
@@ -1790,6 +1811,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     if (startedAt && (!$('mv').hidden || page === 'live')){ const t = secs(); drawMatchView(t, Math.floor(t / 60)); }
     requestAnimationFrame(frame);
   })();
+
+  document.querySelectorAll('.jump [data-target]').forEach(b => b.onclick = () => { const t = $(b.dataset.target); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'start' }); });
 
   /* ---------- Settings page ---------- */
   function drawStatus(){
@@ -1895,7 +1918,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
 </script>
 <script>
   // Offline app shell. Service workers require HTTPS or localhost.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {
         // The app remains fully usable online if offline support cannot be installed.

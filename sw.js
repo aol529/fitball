@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitball-shell-v18';
+const CACHE_NAME = 'fitball-shell-v19';
 const APP_SHELL = [
   './',
   './fonts/oswald_600.ttf',
@@ -42,6 +42,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
 
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Only Fitball's own page is kept as the offline copy; other pages (a PDF, a write-up) pass straight through.
+  const root = new URL('./', self.registration.scope);
+  if (request.mode === 'navigate' && url.pathname !== root.pathname && url.pathname !== root.pathname + 'index.html') return;
 
   // Keep navigation fresh when online; fall back to the cached app shell offline.
   if (request.mode === 'navigate') {

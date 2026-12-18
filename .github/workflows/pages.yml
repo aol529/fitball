@@ -26,7 +26,10 @@ jobs:
       - name: Build site
         run: |
           mkdir -p _site
-          cp index.html manifest.webmanifest icon-192.png icon-512.png icon-maskable.png apple-touch-icon.png _site/
+          cp index.html sw.js progress.js providers.js manifest.webmanifest icon-192.png icon-512.png icon-maskable.png apple-touch-icon.png _site/
+          cp -r fonts _site/
+          # Every file the offline copy (sw.js) needs must be here, or the page can't install offline.
+          for f in $(grep -o "'\./[^']*'" sw.js | tr -d "'" | sed 's|^\./||' | grep .); do test -e "_site/$f" || { echo "missing $f"; exit 1; }; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
