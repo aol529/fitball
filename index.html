@@ -335,6 +335,7 @@
   <h2>Events</h2>
   <div class="card">
     <p style="margin-top:0">Finish the minute you're in: an event starts at the top of the next minute and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on the minute after.</p>
+    <p class="small muted">Choose a version you can perform with control. Stop if you feel pain, dizziness or unusual discomfort; you can skip any event. Do a handstand or headstand only against a wall and only if you already can; hang only from something solid.</p>
     <h3>Holds: the match tells you when to stop</h3>
     <table>
       <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
@@ -637,7 +638,7 @@
   function conf(){
     const c = clone(DEFAULTS);
     TIERS.forEach(t => {
-      ['every', 'holdCap', 'burpees'].forEach(k => { const v = custom[k] && custom[k][t]; if (v != null && v !== '') c[k][t] = Number(v); });
+      ['every', 'holdCap', 'burpees'].forEach(k => { const v = custom[k] && custom[k][t]; if (v != null && v !== '') { const n = Number(v); const bounds = k === 'every' ? [1, 5] : k === 'holdCap' ? [5, 120] : [1, 90]; if (Number.isFinite(n)) c[k][t] = Math.max(bounds[0], Math.min(bounds[1], Math.trunc(n))); } });
       const r = (custom.reps && custom.reps[t]) || {};
       Object.keys(r).forEach(i => { const v = r[i]; if (v != null && String(v).trim() !== '' && c.reps[t][i] != null) c.reps[t][i] = String(v).trim(); });
     });
@@ -737,9 +738,9 @@
       weekly ? localStorage.setItem(WEEKLY_KEY, '1') : localStorage.removeItem(WEEKLY_KEY);
     } catch (e) {}
   }
-  function rollKickoff(){
+  function rollKickoff(now = Date.now()){
     if (!weekly || !kickoffAt){ kickoffAt = null; saveKickoff(); return; }
-    while (kickoffAt <= Date.now()) kickoffAt += 7 * 86400000;
+    while (kickoffAt <= now) kickoffAt += 7 * 86400000;
     saveKickoff();
   }
   if (kickoffAt && Date.now() > kickoffAt + 3 * 3600 * 1000) rollKickoff();   // an old match
@@ -769,10 +770,14 @@
     }).join('');
     if (keep) sel.value = keep;
   }
-  function checkKickoff(){
-    if (!canKick() || !kickoffAt || Date.now() < kickoffAt) return;
+  function checkKickoff(now = Date.now()){
+    if (!kickoffAt) return;
+    // Expire a missed kickoff even if another match is still marked live.
+    // Otherwise it could unexpectedly start hours later when that match ends.
+    if (now > kickoffAt + 3 * 3600 * 1000){ rollKickoff(now); return; }
+    if (!canKick() || now < kickoffAt) return;
     half = 'first'; base = 0; startedAt = kickoffAt; lastMin = -1; peek = false;
-    rollKickoff(); newMatchStats(); countSet(0);
+    rollKickoff(now); newMatchStats(); countSet(0);
     keepAwake(true); beep();
     const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
     say('Kick off! ');
@@ -1310,7 +1315,15 @@
       inp.oninput = () => {
         mark(inp, std);
         const n = parseInt(inp.value, 10);
-        setCustom([k, t], isNaN(n) || n === std ? '' : Math.max(+inp.min, Math.min(+inp.max, n)));
+        if (isNaN(n)) { setCustom([k, t], ''); return; }
+        const safe = Math.max(+inp.min, Math.min(+inp.max, n));
+        setCustom([k, t], safe === std ? '' : safe);
+      };
+      inp.onblur = () => {
+        if (inp.value.trim() === '') { inp.value = String(std); setCustom([k, t], ''); return; }
+        const n = parseInt(inp.value, 10);
+        const safe = Math.max(+inp.min, Math.min(+inp.max, Number.isFinite(n) ? n : std));
+        inp.value = String(safe); mark(inp, std);
       };
     });
     $('page-settings').querySelectorAll('[data-move]').forEach(inp => {
