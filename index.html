@@ -29,6 +29,14 @@
   button:focus-visible, input:focus-visible, select:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
   button.primary{ background:var(--gold); color:#111; border-color:var(--gold); font-weight:700; }
 
+  /* First-run guidance */
+  .welcome{ margin:0 0 18px; border:1px solid var(--line); border-left:5px solid var(--gold); border-radius:12px; background:var(--surface); padding:14px 16px; }
+  .welcome summary{ cursor:pointer; color:var(--gold); font-weight:800; }
+  .welcome summary:focus-visible{ outline:3px solid var(--gold); outline-offset:4px; }
+  .welcome ol{ margin:10px 0 8px; padding-left:22px; }
+  .welcome li{ margin:6px 0; }
+  .welcome .safety{ border-top:1px solid var(--line); margin:12px 0 0; padding-top:10px; }
+
   /* Setup */
   .setup{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; }
   .setup label{ display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
@@ -258,6 +266,17 @@
   <h1>Football <span>Workout</span> Game</h1>
   <p class="tag">The match timer is the metronome. You obey the clock.</p>
   <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
+
+  <details class="welcome" id="how-to-play" open>
+    <summary>New to Fitball? How to play</summary>
+    <ol>
+      <li><strong>Choose your tier and equipment</strong> below. Set your preferred movement options before kickoff.</li>
+      <li><strong>Start the match clock</strong> when the football match begins. Fitball assigns the workout block from the match minute.</li>
+      <li><strong>Tap a match event</strong> when it happens. It starts at the top of the next minute and replaces that minute's set; the match clock keeps running.</li>
+    </ol>
+    <p class="small muted" style="margin:0">You work during the set, then rest for the remainder of the minute. Pause whenever you need to. Choose movements and doses you can perform safely, and stop if you feel pain, dizziness or unusual shortness of breath.</p>
+    <p class="small muted safety">Tip: If your TV or stream is ahead of the app, use the clock sync control. Install the Android app if you want match timing to continue with the screen off.</p>
+  </details>
 
   <h2>Before kickoff</h2>
   <div class="card setup" id="setup">
@@ -1367,6 +1386,16 @@
   }, 250);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && startedAt) keepAwake(true); });
 })();
+</script>
+<script>
+  // Offline app shell. Service workers require HTTPS or localhost.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // The app remains fully usable online if offline support cannot be installed.
+      });
+    });
+  }
 </script>
 </body>
 </html>
