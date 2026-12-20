@@ -449,6 +449,18 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
   body.cam-centre .stream .st-top{grid-template-columns:auto auto;justify-content:space-between}
   body.cam-centre .stream .st-top .st-score{grid-column:1} body.cam-centre .stream .st-top .st-clock{grid-column:2}
 }
+
+/* Pictures in Fitball (Live controls): a webcam or a shared window in the camera frame and/or a picture box. */
+.stream .st-stage{position:relative}
+.slot-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;border-radius:inherit}
+.slot-video.contain{object-fit:contain}
+#s-cam,#cam-box{position:relative;overflow:hidden}
+#s-cam.live,#cam-box.live{border-style:solid;border-color:transparent}
+#s-cam.live>span,#cam-box.live>span,.st-pic.live>span{display:none}
+.st-pic{position:absolute;z-index:3;width:var(--pic-w,36%);aspect-ratio:16/9;background:#000;border:2px solid var(--gold);border-radius:12px;overflow:hidden;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 24px #0009}
+.st-pic span{color:var(--gold);font:600 clamp(11px,1.6cqmin,15px) oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.st-pic.pic-tl{top:12px;left:12px} .st-pic.pic-tr{top:12px;right:12px} .st-pic.pic-bl{bottom:64px;left:12px} .st-pic.pic-br{bottom:64px;right:12px}
+@container (orientation:portrait){ .st-pic{width:calc(var(--pic-w,36%) * 1.6)} }
 </style>
 </head>
 <body>
@@ -751,6 +763,7 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
     </div>
     <div class="ticker st-ticker" aria-label="Ticker"><div class="tick-run"></div></div>
     <div class="st-brand"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
+    <div class="st-pic pic-tr" id="s-pic" hidden><span>🖥 Picture box<br><small>Click to choose what it shows</small></span></div>
   </div></div>
 
   <div class="st-ctrl" id="s-ctrl">
@@ -770,6 +783,20 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
       <button type="button" id="s-sync">Set clock</button>
       <span class="small muted">Starting in the second half? Tap Half-time, then set the clock (e.g. 46) when it kicks off.</span>
     </div>
+    <div class="st-lbl">Pictures in Fitball · only on this computer, for your stream</div>
+    <div class="st-row">
+      <label class="small muted">Camera frame
+        <select id="pic-cam" data-slot="cam"><option value="none">Empty frame</option><option value="webcam">A webcam</option><option value="window">A window or screen…</option></select></label>
+      <label class="small muted">Picture box
+        <select id="pic-box" data-slot="box"><option value="none">Off</option><option value="window">A window or screen…</option><option value="webcam">A webcam</option></select></label>
+      <label class="small muted">Corner
+        <select id="pic-corner"><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></label>
+      <label class="small muted">Size
+        <select id="pic-size"><option value="26">Small</option><option value="36">Medium</option><option value="48">Large</option></select></label>
+      <label class="small muted" id="pic-dev-l" hidden>Webcam
+        <select id="pic-dev"></select></label>
+    </div>
+    <p class="small muted" id="pic-note" style="margin:0">Chrome asks which window or screen to show each time the page opens. For the phone camera run <b>fitcam webcam</b> and pick "Fitball cam".</p>
     <div class="st-row st-score-ed">
       <input id="s-home-in" aria-label="Home team" placeholder="Home">
       <button type="button" data-goal="h" data-d="-1" aria-label="Home goal minus">−</button>
@@ -2070,6 +2097,92 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
   ratioSel.onchange=()=>{ s.ratio=ratioSel.value; save(); place(); };
   addEventListener('resize',place); addEventListener('hashchange',()=>setTimeout(place,0));
   place();
+})();
+</script>
+<script>
+/* Pictures in Fitball: the camera frame and the picture box can each show a webcam (the phone through
+   "fitcam webcam" shows up as "Fitball cam") or a window/screen shared through Chrome's picker.
+   Only on this computer: nothing is sent anywhere. Kept: what each one shows, the webcam, corner and size. */
+(function(){
+  const KEY='fitball-pictures-v1', $=id=>document.getElementById(id);
+  let st={cam:'none',box:'none',dev:'',corner:'tr',size:36};
+  try{ Object.assign(st, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+  const streams={cam:null,box:null}, pic=$('s-pic');
+  const frames=slot=>slot==='cam'? [$('s-cam'),$('cam-box')] : [pic];
+  const sel=slot=>slot==='cam'? $('pic-cam') : $('pic-box');
+  const can=!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function show(slot, stream, kind){
+    streams[slot]=stream;
+    frames(slot).forEach(f=>{
+      let v=f.querySelector('video.slot-video');
+      if(!stream){ if(v){ v.srcObject=null; v.remove(); } f.classList.remove('live'); return; }
+      if(!v){ v=document.createElement('video'); v.className='slot-video'; v.muted=true; v.autoplay=true; v.playsInline=true; f.prepend(v); }
+      v.classList.toggle('contain', kind==='window');
+      v.srcObject=stream; v.play().catch(()=>{});
+      f.classList.add('live');
+    });
+  }
+  function stop(slot){
+    const old=streams[slot]; show(slot, null);
+    // A stream used in both places is only stopped when neither uses it.
+    if(old && old!==streams.cam && old!==streams.box) old.getTracks().forEach(t=>t.stop());
+  }
+  async function listDevs(){
+    if(!can) return [];
+    const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    $('pic-dev').innerHTML=all.map((d,i)=>'<option value="'+d.deviceId+'">'+(d.label||'Camera '+(i+1)).replace(/</g,'&lt;')+'</option>').join('');
+    if(st.dev && all.some(d=>d.deviceId===st.dev)) $('pic-dev').value=st.dev;
+    $('pic-dev-l').hidden=!(st.cam==='webcam'||st.box==='webcam') || !all.length;
+    return all;
+  }
+  async function start(slot, kind, fromTap){
+    stop(slot);
+    if(kind==='none'){ st[slot]='none'; save(); listDevs(); if(slot==='box') pic.hidden=true; return; }
+    if(slot==='cam' && !$('cam-on').checked) $('cam-on').click();   // the camera frame has to be on to be seen
+    if(slot==='box') pic.hidden=false;
+    st[slot]=kind; save();
+    try{
+      let stream;
+      if(kind==='window'){
+        if(!fromTap){ note('Click "'+(slot==='cam'?'Camera frame':'Picture box')+'" again, or click the box, to show the window: Chrome only shares one after a click.'); return; }
+        stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30}, audio:false, selfBrowserSurface:'exclude', surfaceSwitching:'include'});
+      } else {
+        // Prefer the chosen webcam, then one called "Fitball cam" (the phone through fitcam webcam).
+        let id=st.dev;
+        if(!id){ const d=(await listDevs()).find(x=>/fitball cam/i.test(x.label)); if(d) id=d.deviceId; }
+        stream=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{}), width:{ideal:1280}, height:{ideal:720}}, audio:false});
+        const t=stream.getVideoTracks()[0], set=t && t.getSettings && t.getSettings();
+        if(set && set.deviceId){ st.dev=set.deviceId; save(); }
+      }
+      if(st[slot]!==kind){ stream.getTracks().forEach(t=>t.stop()); return; }   // changed meanwhile
+      stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{ if(streams[slot]===stream){ stop(slot); note('The '+(kind==='window'?'shared window':'webcam')+' stopped. Choose it again to bring it back.'); } }));
+      show(slot, stream, kind); note('');
+      listDevs();
+    }catch(e){
+      const why = e && e.name==='NotAllowedError' ? 'Chrome was not allowed (or you cancelled).' : e && e.name==='NotFoundError' ? 'No webcam found. For the phone, run fitcam webcam first.' : e && e.name==='OverconstrainedError' ? 'That webcam is gone. Pick another.' : 'It could not start' + (e && e.message ? ': ' + e.message : '.');
+      if(e && e.name==='OverconstrainedError'){ st.dev=''; save(); }
+      note(why);
+    }
+    draw();
+  }
+  function note(t){ $('pic-note').textContent = t || 'Chrome asks which window or screen to show each time the page opens. For the phone camera run fitcam webcam and pick "Fitball cam".'; }
+  function draw(){
+    $('pic-cam').value=st.cam; $('pic-box').value=st.box; $('pic-corner').value=st.corner; $('pic-size').value=String(st.size);
+    pic.className='st-pic pic-'+st.corner+(streams.box?' live':''); pic.style.setProperty('--pic-w', st.size+'%'); pic.hidden=st.box==='none';
+  }
+  ['cam','box'].forEach(slot=>{
+    sel(slot).onchange=()=>start(slot, sel(slot).value, true);
+    // Clicking an empty frame (a window that needs choosing again) starts it.
+    frames(slot).forEach(f=>f.addEventListener('click',()=>{ if(!streams[slot] && st[slot]!=='none') start(slot, st[slot], true); }));
+  });
+  $('pic-corner').onchange=()=>{ st.corner=$('pic-corner').value; save(); draw(); };
+  $('pic-size').onchange=()=>{ st.size=+$('pic-size').value; save(); draw(); };
+  $('pic-dev').onchange=()=>{ st.dev=$('pic-dev').value; save(); ['cam','box'].forEach(slot=>{ if(st[slot]==='webcam') start(slot,'webcam',true); }); };
+  if(!can){ ['pic-cam','pic-box'].forEach(id=>$(id).disabled=true); note('This browser cannot show webcams or windows.'); }
+  draw();
+  // Webcams come back by themselves after a reload; a window needs a click (Chrome's rule).
+  if(can) ['cam','box'].forEach(slot=>{ if(st[slot]==='webcam') start(slot,'webcam',false); else if(st[slot]==='window') note('Click the camera frame or picture box to show the window again.'); });
 })();
 </script>
 </body>
