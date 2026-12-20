@@ -464,8 +464,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       <button type="button" id="ko-cal" hidden>📅 Add an alarm to my calendar</button>
       <button type="button" id="ko-cancel" hidden>Cancel</button>
     </div>
-    <div class="sync">Clock out of step with the TV? Set it to minute
-      <input type="number" id="sync-min" min="0" max="130" inputmode="numeric" aria-label="Match minute">
+    <div class="sync">Clock out of step with the TV, or starting in the second half? Set it to
+      <input id="sync-min" placeholder="46 or 47:30" size="8" style="width:auto" aria-label="Match clock, minutes or minutes:seconds">
       <button type="button" id="sync">Set</button>
     </div>
   </div>
@@ -627,7 +627,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
       <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
       <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
-      <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
+      <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:4:3">A bit wide 4:3</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
       <div><span class="small muted">Place</span> <button type="button" data-cam="at:top">Top</button> <button type="button" data-cam="at:middle">Middle</button> <button type="button" data-cam="at:bottom">Bottom</button></div>
     </div>
   </section>
@@ -707,6 +707,12 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       <button type="button" id="s-hide">🎥 Hide controls</button>
       <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
       <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
+    </div>
+    <div class="st-row">
+      <span class="muted">Clock</span>
+      <input id="s-sync-min" placeholder="46 or 47:30" size="8" style="width:130px" aria-label="Match clock, minutes or minutes:seconds">
+      <button type="button" id="s-sync">Set clock</button>
+      <span class="small muted">Starting in the second half? Tap Half-time, then set the clock (e.g. 46) when it kicks off.</span>
     </div>
     <div class="st-row st-score-ed">
       <input id="s-home-in" aria-label="Home team" placeholder="Home">
@@ -1121,7 +1127,9 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     if(force || !$('report').hidden || half==='ht'||half==='full') showReport();
     $('go').hidden = half === 'full';
     $('ht').textContent = half === 'second' ? 'Full time' : 'Half-time';
-    $('ht').hidden = !live;
+    $('ht').hidden = !live && half !== 'pre';   // before kickoff it starts Fitball at half-time
+    $('ht').title = half === 'pre' ? 'Joining at the break? Start Fitball at half-time' : '';
+    drawLiveClock(t, min);   // the Live page copies these buttons: refresh it now, not on the next tick
     document.querySelectorAll('[data-nudge]').forEach(b => { b.hidden = !live; });
     $('custom-note').hidden = !isCustom();
     const now = $('now');
@@ -1195,6 +1203,12 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     drawNow(true);
   };
   $('ht').onclick = () => {
+    if (half === 'pre'){
+      // Joining a match at the break: straight to half-time; "Second half" (or Set clock) starts it.
+      if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+      run(false); newMatchStats(); half = 'ht'; base = 45 * 60; lastMin = -1; peek = false; rollKickoff();
+      say('Half-time. Stretch and recover. Tap second half when it kicks off.'); drawNow(true); return;
+    }
     if (!isLive()) return;
     if (!$('overlay').hidden) $('ov-done').click();
     $('sheet').hidden = true;
@@ -1252,15 +1266,23 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     drawNow(true);   // force: no set calls or beeps for the minutes skipped over
   }
   document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => nudge(+b.dataset.nudge));
+  // Set clock: "46" or "47:30". At half-time (or before kickoff) 45 and over starts the second half there.
+  function parseClock(v){
+    const x = String(v).trim().match(/^(\d{1,3})(?:[:.](\d{1,2}))?$/);
+    if (!x || +(x[2] || 0) > 59) return NaN;
+    const t = +x[1] * 60 + +(x[2] || 0);
+    return t <= 130 * 60 ? t : NaN;
+  }
   $('sync').onclick = () => {
-    const m = parseInt($('sync-min').value, 10);
-    if (isNaN(m) || m < 0) return;
+    const t = parseClock($('sync-min').value), m = Math.floor(t / 60);
+    if (isNaN(t)) { $('sync-min').focus(); return; }
+    if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     run(false);
     const fresh = half === 'pre' || half === 'full';
     if (fresh) newMatchStats();
     if (half === 'pre' || half === 'ht' || half === 'full') half = m >= 45 ? 'second' : 'first';
     rollKickoff();
-    base = m * 60;
+    base = t;
     lastMin=m;
     if(fresh) countSet(m);
     run(true);
@@ -1725,6 +1747,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   });
   $('s-go').onclick = () => $('go').click();
   $('s-ht').onclick = () => $('ht').click();
+  $('s-sync').onclick = () => { $('sync-min').value = $('s-sync-min').value; $('sync').click(); if (isNaN(parseClock($('s-sync-min').value))) $('s-sync-min').focus(); else $('s-sync-min').value = ''; };
+  $('s-sync-min').onkeydown = e => { if (e.key === 'Enter') $('s-sync').click(); };
   $('s-voice').onclick = () => $('voice-btn').click();
   function setClean(on){ document.body.classList.toggle('clean', on); $('s-show').hidden = !on; }
   $('s-hide').onclick = () => setClean(true);
