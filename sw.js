@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitball-shell-v22';
+const CACHE_NAME = 'fitball-shell-v23';
 const APP_SHELL = [
   './',
   './fonts/oswald_600.ttf',
@@ -15,7 +15,8 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './logo-ball.png'
 ];
 
 self.addEventListener('install', event => {

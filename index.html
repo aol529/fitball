@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="https://aol529.github.io/fitball/logo.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -463,6 +464,10 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
 .st-pic span{color:var(--gold);font:600 clamp(11px,1.6cqmin,15px) oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center}
 .st-pic.pic-tl{top:12px;left:12px} .st-pic.pic-tr{top:12px;right:12px} .st-pic.pic-bl{bottom:64px;left:12px} .st-pic.pic-br{bottom:64px;right:12px}
 @container (orientation:portrait){ .st-pic{width:calc(var(--pic-w,36%) * 1.6)} }
+
+/* The Fitball logo (the ball of exercises) in the header and on the Live page. */
+.brand:before{width:32px;height:32px;transform:none;box-shadow:none;background:url(logo-ball.png) center/contain no-repeat;vertical-align:middle;margin:-4px 10px 0 0}
+.st-logo{height:1.6em;width:auto;vertical-align:middle;margin-right:.45em}
 </style>
 </head>
 <body>
@@ -764,7 +769,7 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
       </div>
     </div>
     <div class="ticker st-ticker" aria-label="Ticker"><div class="tick-run"></div></div>
-    <div class="st-brand"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
+    <div class="st-brand"><img src="logo-ball.png" alt="" class="st-logo"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
     <div class="st-pic pic-tr" id="s-pic" hidden><span>🖥 Picture box<br><small>Click to choose what it shows</small></span></div>
   </div></div>
 
