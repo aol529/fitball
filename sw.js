@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitball-shell-v19';
+const CACHE_NAME = 'fitball-shell-v20';
 const APP_SHELL = [
   './',
   './fonts/oswald_600.ttf',

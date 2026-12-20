@@ -395,6 +395,60 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
 #fp-sessions span{height:10px}
 #fp-sessions i{background:var(--trim)}
 @media(max-width:420px){#fp-totals{grid-template-columns:repeat(2,1fr)}}
+
+/* Stream screen (Settings > Streaming, or the Live controls): the Live page can be laid out as 16:9, 4:3, square or
+   9:16, with black round it. Everything on it is sized from the stage (container units), not the window. */
+.st-frame{container-type:size;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stream .st-stage{container-type:size;width:100%;height:100%;min-height:0;overflow:auto;--avail:100cqw;box-sizing:border-box}
+body.st-ratio .st-frame{background:#000}
+body.st-ratio .stream .st-stage{width:min(100cqw,calc(100cqh * var(--st-r)));height:auto;aspect-ratio:var(--st-r);overflow:hidden;background:var(--bg)}
+body.st-ratio.st-green .stream .st-stage{background:#00b140} body.st-ratio.st-clear .st-frame,body.st-ratio.st-clear .stream .st-stage{background:transparent}
+.stream .st-clock span{font-size:clamp(12px,1.8cqmin,18px)} .stream .st-clock b{font-size:clamp(40px,8cqmin,96px)}
+.stream .st-score{font-size:clamp(16px,3cqmin,30px)} .stream .st-score b{font-size:clamp(28px,6cqmin,64px)}
+.stream .st-score .tcards i{width:clamp(20px,3.4cqmin,36px);height:clamp(28px,4.8cqmin,50px);font-size:clamp(15px,2.6cqmin,26px)}
+.stream .st-mid{flex-direction:row;justify-content:space-evenly}
+.stream .st-ring{width:min(46cqw,68cqh,720px)} .stream .st-side{width:min(40cqw,520px)}
+.stream .st-pain-h{font-size:clamp(13px,2cqmin,20px)} .stream .st-pain b{font-size:clamp(30px,6.5cqmin,72px)} .stream .st-pain span{font-size:clamp(12px,1.8cqmin,18px)}
+.stream .st-feed li{font-size:clamp(14px,2.3cqmin,24px)} .stream .st-feed li:nth-child(n+4){display:block}
+.stream .st-brand{font-size:clamp(13px,2cqmin,20px)} .stream .tick-run{font-size:clamp(15px,2.2cqmin,24px)}
+/* The ring's words are sized from the ring itself, so a small ring (centre camera, square, 9:16) never spills over. */
+.stream .st-ring{container-type:inline-size}
+.stream .ring-label{font-size:clamp(9px,5cqw,16px)} .stream .ring-move{font-size:clamp(12px,8cqw,34px)} .stream .ring-dose{font-size:clamp(14px,11cqw,64px)}
+.stream .ring-count{font-size:clamp(26px,22cqw,140px)} .stream .ring-sub{font-size:clamp(10px,6.5cqw,20px)}
+.stream .st-rules h3{font-size:clamp(13px,1.9cqmin,20px)} .stream .st-rules div{font-size:clamp(14px,2cqmin,22px)}
+body.cam-centre .stream .st-top .st-clock b{font-size:clamp(34px,6cqmin,72px)}
+body.cam-centre .stream .st-ring{width:min(22cqw,34cqh)}
+body.cam-centre .stream .st-pain b{font-size:clamp(22px,3.6cqmin,44px)}
+body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.cam-centre .stream .st-feed li:nth-child(n+4){display:none}
+/* Small stages (a square or 4:3 in a small window) shrink the fixed minimums too. */
+@container (max-width:700px){
+  .stream .st-clock b{font-size:clamp(26px,8cqmin,96px)} .stream .st-score b{font-size:clamp(20px,6cqmin,64px)} .stream .st-score{font-size:clamp(12px,3cqmin,30px)}
+  .stream .st-pain b{font-size:clamp(20px,6.5cqmin,72px)}
+  .stream .st-stage{padding-left:12px;padding-right:12px}
+}
+/* Tall stages (9:16, square, a phone held upright): one column. With the centre camera: camera on top,
+   ring and totals under it, the rules in two columns below. */
+@container (orientation:portrait){
+  .stream .st-mid{flex-direction:column;justify-content:center}
+  .stream .st-ring{width:min(86cqw,46cqh)} .stream .st-side{width:100%}
+  .stream .st-feed li:nth-child(n+4){display:none}
+  body.cam-centre .stream .st-mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cam cam" "ring side" "rules rules";align-content:center;justify-items:center}
+  body.cam-centre .stream .st-cam{justify-self:center}
+  body.cam-centre .stream .st-ring{width:min(44cqw,26cqh)}
+  body.cam-centre .stream .st-rules{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+  body.cam-centre .stream .st-rules h3{grid-column:1/-1}
+  body.cam-centre .stream .st-rules div{padding:6px 10px}
+  body.cam-centre .stream .st-feed{display:none}
+  body.cam-centre .stream .st-mid{gap:8px 10px}
+  body.cam-centre .stream .st-rules div{font-size:clamp(11px,3.2cqw,18px);padding:4px 8px;line-height:1.2}
+  body.cam-centre .stream .st-rules div small{display:none}
+  body.cam-centre .stream .st-rules div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.cam-centre .stream .st-pain{gap:4px} body.cam-centre .stream .st-pain div{padding:6px 2px}
+  body.cam-centre .stream .st-pain b{font-size:clamp(15px,6cqw,40px)} body.cam-centre .stream .st-pain span{font-size:clamp(9px,2.6cqw,16px);letter-spacing:0}
+  body.cam-centre .stream .st-pain-h{font-size:clamp(10px,3cqw,18px)}
+  body.cam-centre .stream .st-top{grid-template-columns:auto auto;justify-content:space-between}
+  body.cam-centre .stream .st-top .st-score{grid-column:1} body.cam-centre .stream .st-top .st-clock{grid-column:2}
+}
 </style>
 </head>
 <body>
@@ -628,6 +682,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
       <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
       <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:4:3">A bit wide 4:3</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
+      <div><span class="small muted">Stream screen</span> <button type="button" data-cam="ratio:fill">Fill the window</button> <button type="button" data-cam="ratio:16:9">16:9</button> <button type="button" data-cam="ratio:4:3">4:3</button> <button type="button" data-cam="ratio:1:1">Square</button> <button type="button" data-cam="ratio:9:16">9:16 vertical</button></div>
+      <p class="small muted" style="margin:0">Stream screen: lays the Live page out in that shape, with black round it. Set the same shape as OBS's canvas; the Live page tells you how to crop.</p>
       <div><span class="small muted">Place</span> <button type="button" data-cam="at:top">Top</button> <button type="button" data-cam="at:middle">Middle</button> <button type="button" data-cam="at:bottom">Bottom</button></div>
     </div>
   </section>
@@ -665,7 +721,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
 
 <!-- ============ LIVE (stream screen) ============ -->
 <section class="page stream" id="page-live" hidden>
-  <div class="st-stage">
+  <div class="st-frame"><div class="st-stage">
     <div class="st-top">
       <div class="st-clock"><span id="s-half">Ready</span><b id="s-clock">00:00</b></div>
       <div class="st-score"><span id="s-home">Home</span><b id="s-h">0</b><i>–</i><b id="s-a">0</b><span id="s-away">Away</span></div>
@@ -695,7 +751,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     </div>
     <div class="ticker st-ticker" aria-label="Ticker"><div class="tick-run"></div></div>
     <div class="st-brand"><b>FIT<span>BALL</span></b> · play along: aol529.github.io/fitball</div>
-  </div>
+  </div></div>
 
   <div class="st-ctrl" id="s-ctrl">
     <div class="st-row">
@@ -741,8 +797,11 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     <div class="st-row">
       <label class="small muted">Background
         <select id="s-bg"><option value="dark">Dark</option><option value="green">Green screen</option><option value="clear">See-through (OBS)</option></select></label>
+      <label class="small muted">Stream screen
+        <select id="s-ratio"><option value="fill">Fill the window</option><option value="16:9">16:9 landscape</option><option value="4:3">4:3 a bit wide</option><option value="1:1">1:1 square</option><option value="9:16">9:16 vertical (Shorts, TikTok)</option></select></label>
       <button type="button" id="s-clear">Clear tonight's pain</button>
     </div>
+    <p class="small muted" id="s-ratio-note" style="margin:0" hidden></p>
   </div>
   <button type="button" class="st-show" id="s-show" hidden aria-label="Show controls">⚙</button>
 </section>
@@ -1955,13 +2014,31 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
 /* Camera dock (Settings > Streaming): makes room for the OBS camera at the side. Kept in this browser. */
 (function(){
   const dock=document.getElementById('cam-dock'), box=document.getElementById('cam-box'), on=document.getElementById('cam-on'), KEY='fitball-cam-dock-v1';
-  let s={on:false,side:'right',size:420,shape:'16:9',at:'top'};
+  let s={on:false,side:'right',size:420,shape:'16:9',at:'top',ratio:'fill'};
+  // OBS canvas for each stream screen shape.
+  const CANVAS={'16:9':[1280,720],'4:3':[960,720],'1:1':[720,720],'9:16':[720,1280]};
+  const stage=document.querySelector('.st-stage'), ratioSel=document.getElementById('s-ratio'), note=document.getElementById('s-ratio-note');
   try{ Object.assign(s, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
-  // The frame's size and place in OBS pixels (1280 × 720 canvas, page filling it), ready for OBS's Edit Transform.
-  const obsSize=r=>{ const k=1280/innerWidth, n=v=>Math.round(v*k); return 'OBS: '+n(r.width)+' × '+n(r.height)+' at '+n(r.left)+', '+n(r.top); };
+  // The frame's size and place in OBS pixels, ready for OBS's Edit Transform: on a 1280 × 720 canvas filled by the
+  // page, or with a stream screen shape on that shape's canvas, measured from the stage.
+  const obsSize=r=>{
+    const c=CANVAS[s.ratio];
+    if(!c){ const k=1280/innerWidth, n=v=>Math.round(v*k); return 'OBS: '+n(r.width)+' × '+n(r.height)+' at '+n(r.left)+', '+n(r.top); }
+    const g=stage.getBoundingClientRect(), k=c[0]/g.width, n=v=>Math.round(v*k);
+    return 'OBS '+c[0]+' × '+c[1]+': '+n(r.width)+' × '+n(r.height)+' at '+n(r.left-g.left)+', '+n(r.top-g.top);
+  };
+  // How to crop the window capture down to the stage (physical pixels, Chrome in full screen).
+  function cropNote(){
+    const c=CANVAS[s.ratio]; note.hidden=!c || stage.offsetParent===null; if(note.hidden) return;
+    const g=stage.getBoundingClientRect(), d=devicePixelRatio||1, top=g.top+document.getElementById('page-live').scrollTop, n=v=>Math.max(0,Math.round(v*d));
+    note.textContent='OBS for '+s.ratio+': Settings › Video › Base canvas '+c[0]+'×'+c[1]+'. Put Chrome in full screen (F11), then on Fitball screen press Ctrl+E and crop left '+n(g.left)+', right '+n(innerWidth-g.right)+', top '+n(top)+', bottom '+n(innerHeight-g.bottom-(top-g.top))+', then Ctrl+F.';
+  }
   function place(){
-    const b=document.body;
+    const b=document.body, cv=CANVAS[s.ratio];
+    b.classList.toggle('st-ratio', !!cv); if(cv) b.style.setProperty('--st-r', cv[0]+' / '+cv[1]); else b.style.removeProperty('--st-r');
+    ratioSel.value=cv? s.ratio : 'fill';
+    requestAnimationFrame(cropNote);
     b.classList.toggle('cam-right', s.on && s.side==='right'); b.classList.toggle('cam-left', s.on && s.side==='left');
     b.classList.toggle('cam-centre', s.on && s.side==='centre');
     on.checked=s.on;
@@ -1970,7 +2047,9 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       // The camera takes the middle of the Live page; its width follows Size, kept under 62% of the height.
       dock.hidden=true; b.style.setProperty('--cam-w','0px');
       const cam=document.getElementById('s-cam'), [a,c]=s.shape.split(':').map(Number);
-      let w=Math.round(innerWidth*({320:0.34,420:0.42,540:0.5}[s.size]||0.42)), h=Math.round(w*c/a); const maxH=Math.round(innerHeight*0.62);
+      // Sized from the stage (it may be a 9:16 or square stream screen); upright stages put the camera on top, wider.
+      const g=stage.getBoundingClientRect(), W=g.width||innerWidth, H=g.height||innerHeight, tall=H>=W;
+      let w=Math.round(W*(tall? {320:0.7,420:0.8,540:0.92}[s.size]||0.8 : {320:0.34,420:0.42,540:0.5}[s.size]||0.42)), h=Math.round(w*c/a); const maxH=Math.round(H*(H>=W*1.4?0.4:tall?0.27:0.62));   // 9:16 / square / wide
       if(h>maxH){ h=maxH; w=Math.round(h*a/c); }
       cam.style.width=w+'px'; cam.style.height=h+'px';
       requestAnimationFrame(()=>{ const r=cam.getBoundingClientRect(); document.getElementById('s-cam-size').textContent=r.width? obsSize(r) : 'Open the Live page'; });
@@ -1987,7 +2066,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     requestAnimationFrame(()=>{ const r=box.getBoundingClientRect(); document.getElementById('cam-size').textContent=obsSize(r); });
   }
   on.onchange=()=>{ s.on=on.checked; save(); place(); };
-  document.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{ const [k,...v]=x.dataset.cam.split(':'); s[k]=k==='size'? Number(v[0]) : v.join(':'); s.on=true; save(); place(); });
+  document.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{ const [k,...v]=x.dataset.cam.split(':'); s[k]=k==='size'? Number(v[0]) : v.join(':'); if(k!=='ratio') s.on=true; save(); place(); });
+  ratioSel.onchange=()=>{ s.ratio=ratioSel.value; save(); place(); };
   addEventListener('resize',place); addEventListener('hashchange',()=>setTimeout(place,0));
   place();
 })();
