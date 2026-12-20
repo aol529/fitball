@@ -622,7 +622,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   <h2>Streaming</h2>
   <section class="card" id="cam-set">
     <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Make room for my camera (Shift+C)</label>
-    <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame (its size and place are written inside it).</p>
+    <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame: its size and place in OBS pixels (1280 × 720) are written inside it.</p>
     <div class="cam-opts" style="display:grid;gap:8px">
       <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
       <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
@@ -1934,6 +1934,8 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
   let s={on:false,side:'right',size:420,shape:'16:9',at:'top'};
   try{ Object.assign(s, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
   const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+  // The frame's size and place in OBS pixels (1280 × 720 canvas, page filling it), ready for OBS's Edit Transform.
+  const obsSize=r=>{ const k=1280/innerWidth, n=v=>Math.round(v*k); return 'OBS: '+n(r.width)+' × '+n(r.height)+' at '+n(r.left)+', '+n(r.top); };
   function place(){
     const b=document.body;
     b.classList.toggle('cam-right', s.on && s.side==='right'); b.classList.toggle('cam-left', s.on && s.side==='left');
@@ -1947,7 +1949,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
       let w=Math.round(innerWidth*({320:0.34,420:0.42,540:0.5}[s.size]||0.42)), h=Math.round(w*c/a); const maxH=Math.round(innerHeight*0.62);
       if(h>maxH){ h=maxH; w=Math.round(h*a/c); }
       cam.style.width=w+'px'; cam.style.height=h+'px';
-      requestAnimationFrame(()=>{ const r=cam.getBoundingClientRect(); document.getElementById('s-cam-size').textContent=r.width? Math.round(r.width)+' × '+Math.round(r.height)+' at '+Math.round(r.left)+', '+Math.round(r.top) : 'Open the Live page'; });
+      requestAnimationFrame(()=>{ const r=cam.getBoundingClientRect(); document.getElementById('s-cam-size').textContent=r.width? obsSize(r) : 'Open the Live page'; });
       return;
     }
     dock.hidden=!s.on;
@@ -1958,7 +1960,7 @@ body.cam-right #goal-pop{left:calc((100% - var(--cam-w)) / 2)} body.cam-left #go
     let h=Math.round(inner*c/a); const maxH=innerHeight-80; if(h>maxH){ h=maxH; }
     box.style.height=h+'px'; box.style.width=(h===maxH? Math.round(h*a/c) : inner)+'px'; box.style.alignSelf='center';
     dock.classList.toggle('at-middle', s.at==='middle'); dock.classList.toggle('at-bottom', s.at==='bottom');
-    requestAnimationFrame(()=>{ const r=box.getBoundingClientRect(); document.getElementById('cam-size').textContent=Math.round(r.width)+' × '+Math.round(r.height)+' at '+Math.round(r.left)+', '+Math.round(r.top); });
+    requestAnimationFrame(()=>{ const r=box.getBoundingClientRect(); document.getElementById('cam-size').textContent=obsSize(r); });
   }
   on.onchange=()=>{ s.on=on.checked; save(); place(); };
   document.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{ const [k,...v]=x.dataset.cam.split(':'); s[k]=k==='size'? Number(v[0]) : v.join(':'); s.on=true; save(); place(); });
