@@ -76,7 +76,7 @@
     rollKickoff(now); beginSession(now-kickoffAtSaved<60000); countSet(Math.floor(secs()/60));
     keepAwake(true); beep();
     const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
-    say('Kick off! ');
+    say(line('kickoff', lineVars()) + ' ');
     setTimeout(() => sayMinute(m0, i0, isSetMinute(m0, i0), true), 1200);
     drawNow(true);
   }

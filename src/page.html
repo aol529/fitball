@@ -277,10 +277,22 @@
 
   <h2>Voice</h2>
   <div class="card grid-in" id="set-voice">
-    <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Turn it on with ♪ on Play.</p>
+    <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Choose extra calls and a timer sound below, and change the words if you like. Turn it on with ♪ on Play.</p>
     <label class="small">Voice <select id="v-voice"></select></label>
     <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="v-warn" style="width:auto"> Say “ten seconds” before each set</label>
+    <fieldset class="v-group"><legend class="small">Warnings before each set (voice)</legend>
+      <label class="v-check"><input type="checkbox" data-warn="30"> 30 s</label><label class="v-check"><input type="checkbox" data-warn="20"> 20 s</label>
+      <label class="v-check"><input type="checkbox" data-warn="10"> 10 s</label><label class="v-check"><input type="checkbox" data-warn="5"> 5 s</label>
+      <label class="v-check"><input type="checkbox" id="v-count"> 3-2-1 countdown</label></fieldset>
+    <label class="v-check small"><input type="checkbox" id="v-half"> Halfway call between sets (e.g. “Halfway. 1 minute to the next set.”)</label>
+    <fieldset class="v-group"><legend class="small">Sound after each set starts (plays with the voice off too)</legend>
+      <label class="small">After <select id="v-sound" style="width:auto"><option value="0">Off</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option></select></label>
+      <label class="small">Sound <select id="v-sound-kind" style="width:auto"><option value="beep">Beep</option><option value="double">Double beep</option><option value="whistle">Whistle</option><option value="bell">Bell</option></select></label>
+      <button type="button" id="v-sound-test">▶ Play</button>
+      <p class="small muted" style="margin:4px 0 0">Use it to time your work, e.g. 40 s on, then rest. It only plays when it comes before the next set.</p></fieldset>
+    <details class="v-words"><summary>Your own words</summary>
+      <p class="small muted">Leave a line empty to use the default (shown faded). Fill-ins: <code id="v-fill"></code></p>
+      <div id="v-lines"></div></details>
     <div><button type="button" id="v-test">▶ Test the voice</button></div>
     <p class="small muted" style="margin:0" id="v-none" hidden>This browser can't speak. Try Chrome on Android, or Safari.</p>
   </div>

@@ -73,11 +73,32 @@
       if (min !== replacedMin) replacedMin = -1;   // the event's minute is over
     }
     if (force) lastMin = min;
-    // "Ten seconds" before the next set minute.
-    if (startedAt && voice.warn !== false && t % 60 >= 50 && warnedMin !== min){
-      const nm = min + 1, ni = blockAt(nm);
-      if (isSetMinute(nm, ni) && !(pendingEv && pendingEv.min === nm)){ warnedMin = min; say('Ten seconds.'); }
+    timedCues(t);
+  }
+
+  /* Timed cues between sets: the sound N seconds after a set starts, the halfway call,
+     warnings before the next set and a 3-2-1 count. Each fires once, as the clock passes it
+     (not when the clock is nudged past it). */
+  let cueT = -1;
+  function timedCues(t){
+    const live = startedAt && (half === 'first' || half === 'second');
+    // A gap of more than 8 s is a nudge (±10 s, ±1 min) or a long sleep: skip those cues rather than fire a burst.
+    if (!live || cueT < 0 || t < cueT || t - cueT > 8){ cueT = live ? t : -1; return; }
+    const prevT = cueT; cueT = t;
+    const min = Math.floor(t / 60);
+    let p = min; while (p > min - 4 && !isSetMinute(p, blockAt(p))) p--;
+    let n = min + 1; while (n < min + 5 && !isSetMinute(n, blockAt(n))) n++;
+    if (!isSetMinute(p, blockAt(p)) || !isSetMinute(n, blockAt(n))) return;
+    const gap = (n - p) * 60, start = p * 60, next = n * 60;
+    const evAt = m => (pendingEv && pendingEv.min === m) || replacedMin === m;
+    const hit = T => prevT < T && T <= t;
+    if (voice.sound > 0 && voice.sound < gap && !evAt(p) && hit(start + voice.sound)) cueSound(voice.soundKind);
+    if (evAt(n)) return;
+    if (voice.halfway && hit(start + gap / 2)){
+      say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })), false, true);
     }
+    for (const w of voice.warns) if (w < gap && hit(next - w)) say(line('warning', lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })));
+    if (voice.count) for (const c of [3, 2, 1]) if (hit(next - c)) say(String(c));
   }
 
   function beep(){

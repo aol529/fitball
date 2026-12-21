@@ -461,3 +461,14 @@ body.cam-centre .stream .st-feed li{font-size:clamp(13px,1.8cqmin,20px)} body.ca
 /* The Fitball logo (the ball of exercises) in the header and on the Live page. */
 .brand:before{width:32px;height:32px;transform:none;box-shadow:none;background:url(logo-ball.png) center/contain no-repeat;vertical-align:middle;margin:-4px 10px 0 0}
 .st-logo{height:1.6em;width:auto;vertical-align:middle;margin-right:.45em}
+
+/* Voice settings: warnings, timer sound, your own words */
+.v-group{ border:1px solid var(--line); border-radius:12px; padding:8px 12px 10px; margin:0; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; }
+.v-group legend{ padding:0 4px; }
+.v-check{ display:inline-flex; gap:6px; align-items:center; }
+.v-check input{ width:auto; }
+.v-words summary{ cursor:pointer; font-weight:700; }
+.v-line{ margin:8px 0; }
+.v-line-row{ display:flex; gap:6px; align-items:center; }
+.v-line-row input{ flex:1; min-width:0; }
+.v-line-row button{ flex:none; }

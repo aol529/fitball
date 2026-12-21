@@ -23,8 +23,8 @@
     $('sheet').hidden = true;
     run(false);
     peek = false;
-    if (half === 'first'){ half = 'ht'; say('Half-time. Stretch and recover. Drink some water.'); }
-    else if (half === 'second'){ half = 'full'; archiveResult(participation.fromKickoff===null?'Completed':participation.fromKickoff?'Full match':'Partial match'); say('Full time. Well played.'); }
+    if (half === 'first'){ half = 'ht'; say(line('halftime', lineVars())); }
+    else if (half === 'second'){ half = 'full'; archiveResult(participation.fromKickoff===null?'Completed':participation.fromKickoff?'Full match':'Partial match'); say(line('fulltime', lineVars())); }
     drawNow(true);
     if(page==='play') $('report').scrollIntoView({block:'center'});
   };
