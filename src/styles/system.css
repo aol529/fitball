@@ -197,3 +197,8 @@ body.st-ratio #page-live .st-stage{width:var(--st-w);height:var(--st-h);flex:non
 body[data-tk-pos=top] #page-live .st-stage>.st-ticker{order:0}
 body[data-tk-pos=score] #page-live .st-stage>.st-ticker{order:2}
 body[data-tk-pos=end] #page-live .st-stage>.st-ticker{order:6}
+/* A fixed stream shape that's narrower than the window: the sides show the stadium too (a little
+   darker) instead of black bands. OBS still crops to the picture itself. Green screen and
+   see-through keep their own backgrounds. */
+body.st-ratio:not(.st-green):not(.st-clear) #page-live .st-frame{
+background:linear-gradient(#07090bd9,#07090bf5),url(stadium.webp) center/cover}
