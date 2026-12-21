@@ -14,7 +14,7 @@
 (() => {
   const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   const relay = localStorage.getItem('fitball-relay') ||
-    (local ? 'ws://127.0.0.1:8790' : 'wss://fitball-relay.REPLACE_ME.workers.dev');
+    (local ? 'ws://127.0.0.1:8790' : 'wss://fitball-relay.fitball-relay.workers.dev');
   const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
   const enc = new TextEncoder();
 
