@@ -53,3 +53,9 @@
 #tiny-ball{width:54px}
 @media(max-height:570px){#tiny-ball{width:36px}.mv-strip{margin:0;padding:0}}
 @media(max-width:480px){#banner{padding:14px 3%;gap:5%}#ball-note{font-size:12px}#md-teams{padding:10px;gap:8px}#setup{padding:10px}#mv-step{letter-spacing:0}}
+
+/* Keyboard hint: computers only, before kickoff (after kickoff the Keys button takes over). */
+.kbd-hint{margin:10px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.kbd-hint button{background:none;border:0;padding:0;min-height:0;color:var(--gold);text-decoration:underline;font:inherit;cursor:pointer}
+#page-play:not([data-stage=pre]) .kbd-hint{display:none}
+@media (hover:none) and (pointer:coarse){.kbd-hint{display:none}}
