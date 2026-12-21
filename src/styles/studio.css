@@ -1,0 +1,62 @@
+.mode-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(194px,100%),1fr));gap:8px;margin:12px 0}
+.mode-list button{text-align:left;padding:12px;line-height:1.25;border-radius:14px}
+.mode-list b{font:600 19px oswald,sans-serif;display:block}
+.mode-list small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
+.mode-list button[aria-pressed=true]{background:var(--gold);color:#11192a;border-color:transparent}
+.mode-list button[aria-pressed=true] small{color:#11192a}
+#studio{margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+#studio h2{margin:0}
+#studio-status{color:var(--gold)}
+#studio .st-row button{margin:2px}
+#studio-stop{color:#ff9fa9}
+#studio-link{color:var(--gold)}
+#page-live .st-frame.preset{position:relative;height:100vh;height:100dvh;width:100%;display:block;overflow:hidden}
+#page-live .preset .st-stage{position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;padding:20px 30px;display:flex;flex-direction:column}
+.preset .st-top .st-clock,.preset .st-top .st-score{grid-column:auto!important;grid-row:auto!important}
+#page-live .preset .st-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;border-bottom:2px solid var(--line);padding-bottom:12px}
+#page-live .preset .st-clock b{font-size:60px}
+#page-live .preset .st-score{min-width:0;font-size:28px;max-width:77%}
+#page-live .preset .st-score>span{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#page-live .preset .st-score b{font-size:48px}
+#page-live .preset .st-mid{display:flex;align-items:center;justify-content:space-evenly;flex-direction:row;gap:16px}
+#page-live .preset .st-ring{width:430px;height:430px;flex:none}
+#page-live .preset .ring:before{display:none}
+#page-live .preset .ring-label{font-size:16px}
+#page-live .preset .ring-move{font-size:32px}
+#page-live .preset .ring-dose{font-size:46px}
+#page-live .preset .ring-count{font-size:98px}
+#page-live .preset .ring-sub{font-size:18px}
+#page-live .preset .st-brand{font-size:18px}
+#page-live .preset .st-ticker{margin:0 -30px}
+#page-live .preset .st-side{width:530px}
+#page-live .preset .st-feed li:nth-child(n+4){display:none}
+#page-live .preset .st-pain b{font-size:44px}
+#page-live .preset .st-pain span{font-size:16px}
+#page-live .preset .st-cam span{font-size:22px}
+#page-live .preset .st-rules{width:340px;align-self:center;gap:6px}
+#page-live .preset .st-rules div{font-size:17px;padding:7px 10px}
+#page-live .preset .st-rules h3{font-size:18px}
+body:not([data-broadcast=coach]) .preset .st-rules,
+body:not([data-broadcast=stadium]) .preset .st-feed,
+body[data-broadcast=coach] .preset .st-side,
+body[data-broadcast=creator] .preset .st-side,
+body[data-broadcast=minimal] .preset .st-side,
+body[data-broadcast=minimal] .preset .st-ticker,
+body[data-broadcast=audio] .preset .st-stage>*{display:none!important}
+body[data-broadcast=audio] #page-live .preset{background:#000}
+body[data-broadcast=audio] #page-live .preset .st-stage{background:#000}
+body[data-broadcast=vertical] #page-live .preset .st-mid{flex-direction:column}
+body[data-broadcast=vertical] #page-live .preset .st-ring{width:390px;height:390px}
+body[data-broadcast=vertical] #page-live .preset .st-score{font-size:21px;max-width:68%}
+body[data-broadcast=vertical] #page-live .preset .st-clock b{font-size:48px}
+body[data-broadcast=vertical] #page-live .preset .st-pain-h{display:none}
+body[data-broadcast=coach] #page-live .preset .st-ring{width:340px;height:340px}
+body[data-broadcast=coach] #page-live .preset .ring-count{font-size:64px}
+body[data-broadcast=coach] #page-live .preset .ring-move{font-size:24px}
+body[data-broadcast=coach] #page-live .preset .ring-dose{font-size:36px}
+body[data-broadcast=coach] #page-live .preset .ring-label{font-size:13px}
+body[data-broadcast=minimal] #page-live .preset .st-ring{height:490px;width:490px}
+#page-live .preset .st-pic{height:auto}
+#page-live .preset .st-pic:before{content:'';display:block;padding-top:56.25%;grid-area:1/1}
+#page-live .preset .st-pic span{grid-area:1/1}
+@media(max-width:550px){.mode-list{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-list button{padding:9px}#s-ctrl select{max-width:100%}}

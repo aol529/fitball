@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitball-shell-v23';
+const CACHE_NAME = 'fitball-shell-@@revision@@';
 const APP_SHELL = [
   './',
   './fonts/oswald_600.ttf',
@@ -9,14 +9,13 @@ const APP_SHELL = [
   './fonts/plex_sans_500.ttf',
 
   './index.html',
-  './progress.js',
-  './providers.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable.png',
   './apple-touch-icon.png',
-  './logo-ball.png'
+  './logo-ball.png',
+  './logo.png'
 ];
 
 self.addEventListener('install', event => {
@@ -52,10 +51,11 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then(response => {
-          if (response && response.ok) {
+        .then(async response => {
+          if (!response.ok) return (await caches.match('./index.html')) || response;
+          if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+            try { await (await caches.open(CACHE_NAME)).put('./index.html',copy); } catch {}
           }
           return response;
         })

@@ -1,0 +1,75 @@
+  // Centre camera layout: the rules on the left of the Live page.
+  function drawLiveRules(){
+    const r = $('s-rules'), t = startedAt || half !== 'pre' ? secs() : 0, min = Math.floor(t / 60);
+    r.innerHTML = '<h3>Rules · ' + esc(everyText()) + '</h3>' + BLOCKS.map((b, i) =>
+      `<div data-blk="${i}"><b>${i + 1} · ${String(b.from).padStart(2, '0')}'</b> ${esc(movement(i))} <small>${C.reps[setup.tier][i]} reps · ${esc(b.name)}</small></div>`).join('');
+    markLiveRules(min, true);
+  }
+  let rulesOn = -2;
+  function markLiveRules(min, force){
+    const i = isLive() ? blockAt(min) : -1;
+    if (i === rulesOn && !force) return;
+    rulesOn = i;
+    document.querySelectorAll('#s-rules [data-blk]').forEach(d => d.classList.toggle('on', +d.dataset.blk === i));
+  }
+  function drawLive(){
+    if (page !== 'live') return;
+    drawLiveRules();
+    $('s-home').innerHTML = esc(score.home || 'Home') + cardsHtml('h'); $('s-away').innerHTML = cardsHtml('a') + esc(score.away || 'Away');
+    $('s-h').textContent = score.h; $('s-a').textContent = score.a;
+    $('s-reps').textContent = stats.reps; $('s-burp').textContent = stats.burpees; $('s-held').textContent = mmss(stats.held);
+    $('s-feed').innerHTML = stats.feed.slice(0, 6).map(f =>
+      `<li class="${f.cls || ''}"><small>${f.min != null ? f.min + "'" : ''}</small>${esc(f.text)}</li>`).join('') ||
+      '<li class="muted">Cards, fouls and saves land here. Viewers: send a gift to add a viewer card.</li>';
+  }
+  $('s-home-in').value = score.home === 'Home' ? '' : score.home; $('s-away-in').value = score.away === 'Away' ? '' : score.away;
+  $('s-home-in').oninput = () => { score.home = $('s-home-in').value.trim() || 'Home'; saveScore(); };
+  $('s-away-in').oninput = () => { score.away = $('s-away-in').value.trim() || 'Away'; saveScore(); };
+  let goalTimer;
+  function celebrateGoal(team){
+    const pop=$('goal-pop');pop.textContent='GOAL · '+team+' · '+score.h+' – '+score.a;
+    tickNews('⚽ GOAL · '+team+' · '+(score.home||'Home')+' '+score.h+' – '+score.a+' '+(score.away||'Away'));
+    pop.hidden=false;clearTimeout(goalTimer);goalTimer=setTimeout(()=>pop.hidden=true,1800);
+  }
+  document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => {
+    const k = b.dataset.goal;
+    if (+b.dataset.d > 0) return scoreGoal(k);
+    if (score[k] > 0){ score[k]--; const i = goalLog.lastIndexOf(k); if (i >= 0) goalLog.splice(i, 1); saveScore(); $('goal-pop').hidden = true; }
+  });
+  document.querySelectorAll('[data-cardk]').forEach(b => b.onclick = () => { const k = b.dataset.cardk; score[k] = Math.max(0, (score[k] || 0) + +b.dataset.d); saveScore(); });
+  // Yellow / red: the card pop-up asks whose card it was (1 = home, 2 = away). Skipping it still runs the workout.
+  let teamFor = null;
+  function askTeam(kind){
+    teamFor = kind;
+    $('ov-team-h').textContent = '1 · ' + (score.home || 'Home'); $('ov-team-a').textContent = '2 · ' + (score.away || 'Away');
+    $('ov-team').hidden = false;
+  }
+  function pickTeam(k){ if (!teamFor) return; giveCard(teamFor, k); teamFor = null; $('ov-team').hidden = true; }
+  document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => pickTeam(b.dataset.team));
+  document.addEventListener('keydown', e => {
+    if (!teamFor || $('overlay').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === '1' || e.key === '2'){ e.preventDefault(); pickTeam(e.key === '1' ? 'h' : 'a'); }
+  });
+  $('s-cards').innerHTML = CARDS.map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${c.short}</button>`).join('');
+  document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
+    const c = CARDS.find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
+    if (!window.confirm((from ? from + ' · ' : '') + c.short + '\nStart this viewer card now?')) return;
+    openEvent(null, Object.assign({}, c, { from }));
+    $('s-from').value = '';
+  });
+  $('s-go').onclick = () => $('go').click();
+  $('s-ht').onclick = () => $('ht').click();
+  $('s-voice').onclick = () => $('voice-btn').click();
+  $('studio-open').onclick=()=>{ $('page-live').scrollTop=$('s-ctrl').offsetTop; $('studio-preview').focus({preventScroll:true}); };
+  $('studio-clean').onclick=()=>setClean(true);
+  function setClean(on){
+    document.body.classList.toggle('clean',on);
+    $('s-show').hidden=!on;
+    $('page-live').scrollTop=on?0:$('s-ctrl').offsetTop;
+    window.dispatchEvent(new Event('resize'));
+  }
+  $('s-hide').onclick = () => setClean(true);
+  $('s-show').onclick = () => setClean(false);
+  document.addEventListener('keydown', e => { if (!e.repeat && page === 'live' && e.key === 'h' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !/INPUT|SELECT/.test(document.activeElement.tagName)) setClean(!document.body.classList.contains('clean')); });
+  $('s-bg').onchange = () => { document.body.classList.toggle('st-green', $('s-bg').value === 'green'); document.body.classList.toggle('st-clear', $('s-bg').value === 'clear'); };
+  $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [] }; saveStats(); };

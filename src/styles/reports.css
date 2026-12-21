@@ -1,0 +1,16 @@
+#report{border-top:4px solid var(--gold);padding:18px;margin-top:14px}
+#report h2,#fp-mix{font:600 14px plex_sans,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}
+#report #report-score{display:block;font:700 32px/1.22 oswald,sans-serif;margin:10px 0 16px}
+.fb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fb-grid div{padding:12px;background:var(--surface2);border-radius:12px;overflow-wrap:anywhere}
+.fb-grid small,.fb-grid span{display:block;font:500 13px plex_sans,sans-serif;color:var(--muted)}
+.fb-grid b{display:block;font:600 30px oswald,sans-serif;color:white;margin:3px 0}
+.fb-grid em{display:inline-block;margin-top:6px;font:700 12px plex_sans,sans-serif;background:var(--gold);color:#131b2b;border-radius:5px;padding:3px 6px}
+#fp-best{margin-bottom:20px}
+#fp-totals{grid-template-columns:repeat(5,minmax(0,1fr))}
+#fp-week span{align-items:flex-end}
+.result details{margin:8px 0}
+.result summary{cursor:pointer;color:var(--gold);padding:8px 0}
+#report-send{background:var(--gold);color:var(--bg);font-weight:700}
+#report button{min-height:44px;margin:4px 0;font-size:15px}
+@media(max-width:600px){.fb-grid,#fp-totals{grid-template-columns:repeat(2,minmax(0,1fr))}#fp-totals div:last-child{grid-column:1/-1}#report #report-score{font-size:26px}}

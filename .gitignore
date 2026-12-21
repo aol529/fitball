@@ -1,3 +1,7 @@
 # Game notes and ideas stay on this computer; only the website is published.
 *.md
 *.pdf
+!RELEASE.md
+# Built by build.mjs (GitHub Actions builds its own)
+_site/
+*.zip

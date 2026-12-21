@@ -1,0 +1,84 @@
+#mv{grid-template-rows:auto minmax(min-content,1fr) auto auto}
+#mv .mv-main{padding:10px 0;justify-content:center;align-items:center}
+#mv .mv-top{flex-wrap:wrap}
+#mv .mv-tools{flex-wrap:wrap}
+#mv .mv-clock{font-size:34px}
+#mv-score{font-size:21px}
+#focus-toggle{min-height:44px;font-size:14px;padding:8px 12px;margin-left:8px}
+#focus-toggle[aria-pressed=true]{background:var(--gold);color:#101625}
+#mv.quiet .mv-ticker,#mv.quiet .mv-tools,#mv.quiet .mv-events{display:none!important}
+#mv.quiet #mv-ev{display:block}
+#mv.quiet .mv-bar{grid-template-columns:1fr 1.2fr 1fr}
+#mv .work-zone{width:100%;max-width:620px;min-width:0;text-align:center}
+#ring-label,.upcoming small{text-transform:uppercase;font-weight:700;letter-spacing:.14em;font-size:12px;color:var(--muted)}
+#mv #ring-move{display:block;font:700 42px/1.1 oswald,sans-serif;font-size:clamp(30px,7vmin,62px);margin:7px 0;overflow-wrap:anywhere}
+#mv #ring-dose{font-size:28px;font-weight:700}
+#mv .ring{width:185px!important;width:clamp(138px,25vh,250px)!important;margin:18px auto}
+#mv #ring-count{font-size:62px;font-size:clamp(40px,8vh,82px);font-family:oswald,sans-serif}
+#mv #ring-sub{font-size:14px;margin-top:5px}
+#mv .ring:before{display:none}
+.upcoming{padding:15px 18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:var(--surface);display:flex;align-items:center;text-align:left;justify-content:space-between}
+.upcoming strong{display:block;margin-top:3px;overflow-wrap:anywhere;font-size:18px}
+#up-time{font:600 30px oswald,sans-serif;margin-left:10px;font-variant-numeric:tabular-nums}
+#mv-events,#sheet-events{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mv-events button,#sheet-events button{height:auto;min-width:0;font-size:16px;line-height:1.18;padding:9px 6px;font-weight:700;overflow-wrap:anywhere}
+#mv-events button i,#sheet-events button i{font-size:19px;margin-bottom:4px}
+#mv-events small,#sheet-events small{display:block;font-size:13px;line-height:1.2;color:var(--muted);font-weight:500;margin-top:4px;max-width:100%;white-space:normal}
+#sheet .sheet-box{max-height:90vh;overflow:auto}
+#sheet .sheet-head{position:sticky;top:0;background:var(--surface);z-index:1}
+#mv .mv-bar{position:sticky;bottom:0;background:var(--bg);z-index:2;border-radius:16px;width:100%}
+#mv .mv-bar button{min-height:56px;font-size:16px}
+#mv-ev{background:var(--gold);color:#111827;border:0}
+@media(min-width:900px){
+ #mv .work-zone{width:49%}
+ #mv #mv-events{width:43%;max-width:470px;margin-left:4%}
+ #mv #mv-events button{min-height:90px}
+ #mv.quiet .work-zone{width:82%}
+ #mv .mv-bar button{font-size:20px}
+}
+@media(max-width:899px){
+ #mv #mv-events{display:none}
+ #mv #mv-ev{display:block}
+ #mv .mv-bar{grid-template-columns:1fr 1.2fr 1fr}
+}
+@media(max-height:740px){
+ #mv .ring{width:128px!important;margin:9px auto}
+ #mv #ring-count{font-size:44px}
+ #mv #ring-move{font-size:32px}
+ #mv #ring-dose{font-size:22px}
+ #mv .upcoming{padding:8px 12px}
+ #mv .mv-bar button{min-height:46px}
+ #mv .mv-clock{font-size:27px}
+}
+@media(max-width:480px){
+ #mv{padding-left:10px;padding-right:10px}
+ #mv .mv-ticker{margin:0 -10px}
+ #mv-step{display:none}
+ #mv .mv-tools button{margin-left:2px;padding:5px;min-width:36px}
+ #mv .mv-bar button{font-size:14px}
+ #mv .upcoming strong{font-size:16px}
+ #mv .mv-clock{font-size:28px}
+ #mv .half{font-size:12px;white-space:normal;max-width:112px}
+ #mv .mv-top{gap:4px}
+}
+@media(max-width:360px){#mv-score{font-size:17px}#tiny-ball{width:43px}}
+@media(orientation:landscape) and (max-height:560px){
+ #mv{padding:4px 12px;gap:4px}
+ #mv>div:first-child{display:grid;grid-template-columns:1fr auto;align-items:center}
+ #mv .mv-strip{margin:0 8px 0 0;border:none;padding:0;min-width:0}
+ #mv-step,#mv .mv-ticker,#mv #mv-events{display:none}
+ #mv .mv-top{gap:5px}
+ #mv .mv-clock{font-size:21px}
+ #mv .mv-tools button,#focus-toggle{min-height:40px;min-width:38px;font-size:14px;padding:5px}
+ #mv #mv-pitch{grid-column:1/-1;margin:4px 0 0}
+ #mv .work-zone{display:grid;grid-template-columns:1fr 125px;align-items:center;width:100%}
+ #mv .mv-main{padding:0}
+ #mv .ring{width:104px!important;margin:4px auto}
+ #mv #ring-count{font-size:37px}
+ #mv #ring-move{font-size:28px;margin:3px 0}
+ #mv #ring-dose{font-size:20px}
+ #mv .upcoming{grid-column:1/-1;padding:6px 12px}
+ #mv .upcoming strong{font-size:15px}
+ #mv #mv-ev{display:block}
+ #mv .mv-bar{grid-template-columns:1fr 1.2fr 1fr}
+}
