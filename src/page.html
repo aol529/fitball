@@ -282,10 +282,11 @@
     <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
     <fieldset class="v-group"><legend class="small">Sounds</legend>
       <label class="v-check"><input type="checkbox" id="v-beeps"> Beeps</label>
+      <label class="small">Style <select id="v-style" style="width:auto"><option value="beeps">Beeps</option><option value="football">Football referee</option><option value="rugby">Rugby referee</option><option value="basketball">Basketball</option><option value="swim">Swim meet</option></select></label>
       <label class="small">Volume <select id="v-vol" style="width:auto"><option value="soft">Soft</option><option value="medium">Medium</option><option value="loud">Loud</option></select></label>
       <label class="v-check"><input type="checkbox" id="v-vib"> Vibrate (phones)</label>
       <button type="button" id="v-beep-test">▶ Hear them</button>
-      <p class="small muted" style="margin:4px 0 0;flex-basis:100%">A beep for each set, a double pip for warnings, pips for 3-2-1, a two-tone at half-time and a fanfare at full time. They work with the voice off, so the TV can stay loud.</p></fieldset>
+      <p class="small muted" style="margin:4px 0 0;flex-basis:100%">Each moment has its own sound: kickoff, each set, warnings, 3-2-1, halfway, half-time and full time. Pick a style: beeps, a football or rugby referee's whistle, basketball buzzers, or a swim meet's whistle and start beep. They work with the voice off, so the TV can stay loud.</p></fieldset>
     <fieldset class="v-group"><legend class="small">Warnings before each set (beep, and the voice when it's on)</legend>
       <label class="v-check"><input type="checkbox" data-warn="30"> 30 s</label><label class="v-check"><input type="checkbox" data-warn="20"> 20 s</label>
       <label class="v-check"><input type="checkbox" data-warn="10"> 10 s</label><label class="v-check"><input type="checkbox" data-warn="5"> 5 s</label>
@@ -293,7 +294,7 @@
     <label class="v-check small"><input type="checkbox" id="v-half"> Halfway between sets (a beep, and “Halfway. 1 minute to the next set.” with the voice on)</label>
     <fieldset class="v-group"><legend class="small">Sound after each set starts (plays with the voice off too)</legend>
       <label class="small">After <select id="v-sound" style="width:auto"><option value="0">Off</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option></select></label>
-      <label class="small">Sound <select id="v-sound-kind" style="width:auto"><option value="beep">Beep</option><option value="double">Double beep</option><option value="whistle">Whistle</option><option value="bell">Bell</option></select></label>
+      <label class="small">Sound <select id="v-sound-kind" style="width:auto"><option value="beep">Beep</option><option value="double">Double beep</option><option value="whistle">Whistle</option><option value="bell">Bell</option><option value="ref">Referee whistle</option><option value="buzzer">Buzzer</option><option value="startbeep">Swim start beep</option><option value="horn">Horn</option></select></label>
       <button type="button" id="v-sound-test">▶ Play</button>
       <p class="small muted" style="margin:4px 0 0">Use it to time your work, e.g. 40 s on, then rest. It only plays when it comes before the next set.</p></fieldset>
     <details class="v-words"><summary>Your own words</summary>
