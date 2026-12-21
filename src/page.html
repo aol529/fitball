@@ -222,6 +222,23 @@
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
+<details id="connect-help" class="fine-print"><summary>Fitball Connect setup (phone remote, history sync, screen share, TV)</summary><ol>
+<li>On the PC, on the same Wi-Fi as the phone, run <code>fitball-connect</code>. Chrome opens Fitball from the PC (127.0.0.1:8787), where the Connect controls appear in Settings.</li>
+<li>Once per phone: run <code>fitball-connect phone</code>, then on the phone go to Settings › Security › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate › Install anyway, and pick Download/fitball-connect-ca.crt. Remove it any time under Trusted credentials › User.</li>
+<li>Phone remote: Pair phone here, scan the code with the phone, check both show the same 4 digits, Approve phone, then Open Live.</li>
+<li>History sync and screen share: in the Fitball app, Settings › Fitball Connect, paste the invitation from the phone page and approve the code here.</li>
+<li>TV: under TV display below, open the address it shows in the TV's browser (or <em>open a second display</em> for a screen on HDMI), then type the TV's 6 digits here and Pair TV. A TV browser may warn about the certificate because it doesn't know your PC; HDMI avoids that.</li>
+<li>Stop with Ctrl+C in the fitball-connect window. Use it on your own Wi-Fi only; the Connect page keeps its own history, separate from this site.</li></ol></details>
+<section id="tv-settings" class="card" hidden>
+<h2>TV display</h2>
+<p>On your TV browser open <strong id="tv-address" style="overflow-wrap:anywhere;color:var(--gold)"></strong> or <a href="/tv" target="_blank" rel="noopener" style="color:var(--accent)">open a second display</a> on this computer.</p>
+<p class="small muted">Enter the six digits shown on your TV. The display receives Live scores and workout cues only. Use a trusted network.</p>
+<form id="tv-form" style="display:flex;flex-wrap:wrap;gap:10px">
+<input aria-label="TV pairing code" id="tv-pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="TV code" style="width:145px;letter-spacing:.12em">
+<button class="primary" id="tv-pair">Pair TV</button></form>
+<p id="tv-note" role="status"></p>
+<div id="tv-linked" hidden><button id="tv-end">Disconnect TV</button> <a style="color:var(--gold)" href="#live">Open Live →</a></div>
+</section>
 <section id="connect" class="card" hidden><h2>Fitball Connect</h2><p class="small muted">Use trusted Wi-Fi only. Camera sharing requires HTTPS on the phone. Keep your pairing link private.</p><button class="primary" id="pair-create">Pair phone</button><p id="pair-status" role="status"></p><div id="pair-panel" hidden><div id="pair-invite"><p id="pair-hint"></p><img width="212" id="pair-qr" alt="Scan to pair"><label>Private link<input readonly id="pair-link" style="width:100%"></label></div><p id="sync-warning" class="small" hidden>Exchange saved session summaries both ways. Local deletions may be restored. No live workout or settings are transferred.</p><button id="pair-confirm" hidden>Approve phone</button> <button id="pair-end">Disconnect</button> <a href="#live" style="color:var(--gold)">Open Live →</a></div></section>
 <section class="card theme-card">
 <div class="theme-head"><div id="active-badge"></div><div><small>CLUB THEME</small><h2 id="club-label"></h2></div></div>
@@ -521,5 +538,6 @@
 <script>@@pictures.js@@</script>
 <script>@@receiver.js@@</script>
 <script>@@connect.js@@</script>
+<script>@@television.js@@</script>
 </body>
 </html>

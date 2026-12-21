@@ -111,3 +111,10 @@ body:not(.st-ratio):not(.cam-centre) .st-frame:not(.preset) .st-side{width:100%;
 .st-frame:not(.preset) .st-brand{font-size:12px;letter-spacing:0}
 }
 @media(max-width:360px){#md-teams .crest{width:26px;height:26px}#md-teams .crest b{font-size:9px}}
+
+/* Small print: Fitball Connect setup */
+.fine-print{font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0 14px}
+.fine-print summary{cursor:pointer;font-size:12.5px}
+.fine-print ol{margin:6px 0 0;padding-left:18px}
+.fine-print li{margin:3px 0}
+.fine-print code{font-size:11.5px;color:var(--gold,#FFCB05)}
