@@ -90,6 +90,14 @@
     studioLayout();
     const b=document.body, cv=CANVAS[s.ratio];
     b.classList.toggle('st-ratio', !!cv); if(cv) b.style.setProperty('--st-r', cv[0]+' / '+cv[1]); else b.style.removeProperty('--st-r');
+    /* A fixed stream shape is laid out at broadcast size (720 on the short side, e.g. 1280×720)
+       and scaled as a whole to fit the space left by the controls, so it never squashes or
+       slides under them and looks the same at any window size. */
+    if(cv){
+      const r=cv[0]/cv[1], w=r>=1?720*r:720, h=r>=1?720:720/r, f=frame.getBoundingClientRect();
+      b.style.setProperty('--st-w', Math.round(w)+'px'); b.style.setProperty('--st-h', Math.round(h)+'px');
+      b.style.setProperty('--st-k', f.width&&f.height ? Math.min(f.width/w, f.height/h).toFixed(4) : '1');
+    } else ['--st-w','--st-h','--st-k'].forEach(v=>b.style.removeProperty(v));
     ratioSel.value=cv? s.ratio : 'fill';
     requestAnimationFrame(cropNote);
     b.classList.toggle('cam-right', s.on && s.side==='right'); b.classList.toggle('cam-left', s.on && s.side==='left');

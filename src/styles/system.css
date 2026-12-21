@@ -190,3 +190,5 @@ body.st-collapsed #page-live .st-ctrl .st-tabs{order:3;flex:1 1 360px;max-width:
 body.st-collapsed #page-live .st-ctrl .st-panes:not(:has(.st-pane:not([hidden]))){display:none}
 #page-live #st-dock{font-weight:700}
 @media (max-width:899px),(orientation:portrait) and (max-width:1199px){ #page-live #st-dock{display:none} }
+/* Fixed stream shape: broadcast-size stage scaled to fit (sizes set in studio.js place()). */
+body.st-ratio #page-live .st-stage{width:var(--st-w);height:var(--st-h);flex:none;aspect-ratio:auto;max-width:none;transform:scale(var(--st-k,1));transform-origin:center center}
