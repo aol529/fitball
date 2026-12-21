@@ -223,57 +223,28 @@
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
-<section id="link" class="card" hidden><h2>Connect your phone</h2>
-<p class="small muted">Use your phone as a remote and a wireless camera. Nothing to install: scan the code with the phone's camera. The phone connects straight to this computer, encrypted.</p>
-<button class="primary" id="link-start">Show QR code</button><p id="link-note" class="small muted" role="status"></p>
-<div id="link-panel" hidden><img id="link-qr" width="220" height="220" alt="QR code to connect your phone" style="background:#fff;border-radius:10px;padding:6px;display:block;margin:10px 0">
-<p id="link-status" role="status"></p><button id="link-stop">Disconnect</button> <button id="link-new">New code</button> <a href="#live" style="color:var(--gold)">Open Live →</a>
-<p class="fine-print">Phone and computer must both be online; on the same Wi-Fi works best. The code stays valid until you press Disconnect or New code: keep it private.</p></div></section>
-<details id="connect-help" class="fine-print"><summary>Fitball Connect setup (phone remote, history sync, screen share, TV)</summary><ol>
-<li>On the PC, on the same Wi-Fi as the phone, run <code>fitball-connect</code>. Chrome opens Fitball from the PC (127.0.0.1:8787), where the Connect controls appear in Settings.</li>
-<li>Once per phone: run <code>fitball-connect phone</code>, then on the phone go to Settings › Security › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate › Install anyway, and pick Download/fitball-connect-ca.crt. Remove it any time under Trusted credentials › User.</li>
-<li>Phone remote: Pair phone here, scan the code with the phone, check both show the same 4 digits, Approve phone, then Open Live.</li>
-<li>History sync and screen share: in the Fitball app, Settings › Fitball Connect, paste the invitation from the phone page and approve the code here.</li>
-<li>TV: under TV display below, open the address it shows in the TV's browser (or <em>open a second display</em> for a screen on HDMI), then type the TV's 6 digits here and Pair TV. A TV browser may warn about the certificate because it doesn't know your PC; HDMI avoids that.</li>
-<li>Stop with Ctrl+C in the fitball-connect window. Use it on your own Wi-Fi only; the Connect page keeps its own history, separate from this site.</li></ol></details>
-<section id="tv-settings" class="card" hidden>
-<h2>TV display</h2>
-<p>On your TV browser open <strong id="tv-address" style="overflow-wrap:anywhere;color:var(--gold)"></strong> or <a href="/tv" target="_blank" rel="noopener" style="color:var(--accent)">open a second display</a> on this computer.</p>
-<p class="small muted">Enter the six digits shown on your TV. The display receives Live scores and workout cues only. Use a trusted network.</p>
-<form id="tv-form" style="display:flex;flex-wrap:wrap;gap:10px">
-<input aria-label="TV pairing code" id="tv-pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="TV code" style="width:145px;letter-spacing:.12em">
-<button class="primary" id="tv-pair">Pair TV</button></form>
-<p id="tv-note" role="status"></p>
-<div id="tv-linked" hidden><button id="tv-end">Disconnect TV</button> <a style="color:var(--gold)" href="#live">Open Live →</a></div>
-</section>
-<section id="connect" class="card" hidden><h2>Fitball Connect</h2><p class="small muted">Use trusted Wi-Fi only. Camera sharing requires HTTPS on the phone. Keep your pairing link private.</p><button class="primary" id="pair-create">Pair phone</button><p id="pair-status" role="status"></p><div id="pair-panel" hidden><div id="pair-invite"><p id="pair-hint"></p><img width="212" id="pair-qr" alt="Scan to pair"><label>Private link<input readonly id="pair-link" style="width:100%"></label></div><p id="sync-warning" class="small" hidden>Exchange saved session summaries both ways. Local deletions may be restored. No live workout or settings are transferred.</p><button id="pair-confirm" hidden>Approve phone</button> <button id="pair-end">Disconnect</button> <a href="#live" style="color:var(--gold)">Open Live →</a></div></section>
-<section class="card theme-card">
-<div class="theme-head"><div id="active-badge"></div><div><small>COLOUR THEME</small><h2 id="club-label"></h2></div></div>
-<details><summary>Choose colours</summary><div id="club-list" role="group" aria-label="Colour themes"></div></details>
-<details><summary>Customise colours and logo</summary>
-<div class="palette"><label>Primary <input type="color" id="kit-primary"></label><label>Secondary <input type="color" id="kit-secondary"></label>
-<button id="kit-save">Apply colours</button><button id="kit-reset">Reset colours</button></div>
-<p class="small muted">Choose a permitted PNG or JPEG up to 5 MB. The badge stays in this browser.</p>
-<label class="file-label">Your team logo (your own image) <input type="file" id="kit-file" accept="image/png,image/jpeg"></label>
-<button id="kit-remove">Use initials</button></details>
-<p id="club-status" class="small muted" role="status"></p></section>
+<div class="segments" role="tablist" aria-label="Settings" id="prefs-tabs"><button type="button" role="tab" id="tab-Train" aria-controls="pane-Train">Train</button><button type="button" role="tab" id="tab-Audio" aria-controls="pane-Audio">Audio</button><button type="button" role="tab" id="tab-Club" aria-controls="pane-Club">Colours</button><button type="button" role="tab" id="tab-Devices" aria-controls="pane-Devices">Devices</button></div>
+<div role="tabpanel" id="pane-Train" aria-labelledby="tab-Train">
   <div class="card set-note">
     <span class="small muted" id="set-status">Using the standard rules.</span>
     <button type="button" id="set-reset">Back to the standard rules</button>
   </div>
-
+<div class="segments" id="edit-tier" role="group" aria-label="Tier to edit"></div>
 <div class="duo"><section>  <h2>Reps per set</h2>
   <div class="card grid-in" id="set-reps"></div>
-
+</section><section>  <h2>Timers</h2>
+  <div class="card grid-in" id="set-timers"></div>
+</section></div>
+  <h2>Exercises</h2>
+  <div class="card" id="set-moves"></div>
+</div>
+<div role="tabpanel" id="pane-Audio" aria-labelledby="tab-Audio">
   <h2>Ticker</h2>
   <section class="card" id="set-ticker">
     <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk-on" style="width:auto"> Scrolling strip on the Live page and the match view</label>
     <p class="small muted" style="margin:6px 0">Shows what just happened (goals, cards, events), what's next, and what each match event costs.</p>
     <div class="cam-opts"><span class="small muted">Speed</span> <button type="button" data-tk="40">Slow</button> <button type="button" data-tk="70">Normal</button> <button type="button" data-tk="110">Fast</button></div>
   </section>
-
-</section><section>  <h2>Timers</h2>
-  <div class="card grid-in" id="set-timers"></div>
 
   <h2>Voice and sounds</h2>
   <div class="card grid-in" id="set-voice">
@@ -303,9 +274,44 @@
     <div><button type="button" id="v-test">▶ Test the voice</button></div>
     <p class="small muted" style="margin:0" id="v-none" hidden>This browser can't speak, but the beeps and sounds below still work. For the voice, try Chrome, Edge or Safari.</p>
   </div>
-
-</section></div>  <h2>Exercises</h2>
-  <div class="card" id="set-moves"></div>
+</div>
+<div role="tabpanel" id="pane-Club" aria-labelledby="tab-Club">
+<section class="card theme-card">
+<div class="theme-head"><div id="active-badge"></div><div><small>COLOUR THEME</small><h2 id="club-label"></h2></div></div>
+<details><summary>Choose colours</summary><input type="search" placeholder="Find a colour theme" aria-label="Find a colour theme" id="club-search"><small id="no-clubs" hidden>No themes found</small><div id="club-list" role="group" aria-label="Colour themes"></div></details>
+<details><summary>Customise colours and logo</summary>
+<div class="palette"><label>Primary <input type="color" id="kit-primary"></label><label>Secondary <input type="color" id="kit-secondary"></label>
+<button id="kit-save">Apply colours</button><button id="kit-reset">Reset colours</button></div>
+<p class="small muted">Choose a permitted PNG or JPEG up to 5 MB. The badge stays in this browser.</p>
+<label class="file-label">Your team logo (your own image) <input type="file" id="kit-file" accept="image/png,image/jpeg"></label>
+<button id="kit-remove">Use initials</button></details>
+<p id="club-status" class="small muted" role="status"></p></section>
+</div>
+<div role="tabpanel" id="pane-Devices" aria-labelledby="tab-Devices">
+<section id="link" class="card" hidden><h2>Connect your phone</h2>
+<p class="small muted">Use your phone as a remote and a wireless camera. Nothing to install: scan the code with the phone's camera. The phone connects straight to this computer, encrypted.</p>
+<button class="primary" id="link-start">Show QR code</button><p id="link-note" class="small muted" role="status"></p>
+<div id="link-panel" hidden><img id="link-qr" width="220" height="220" alt="QR code to connect your phone" style="background:#fff;border-radius:10px;padding:6px;display:block;margin:10px 0">
+<p id="link-status" role="status"></p><button id="link-stop">Disconnect</button> <button id="link-new">New code</button> <a href="#live" style="color:var(--gold)">Open Live →</a>
+<p class="fine-print">Phone and computer must both be online; on the same Wi-Fi works best. The code stays valid until you press Disconnect or New code: keep it private.</p></div></section>
+<details id="connect-help" class="fine-print"><summary>Fitball Connect setup (phone remote, history sync, screen share, TV)</summary><ol>
+<li>On the PC, on the same Wi-Fi as the phone, run <code>fitball-connect</code>. Chrome opens Fitball from the PC (127.0.0.1:8787), where the Connect controls appear in Settings.</li>
+<li>Once per phone: run <code>fitball-connect phone</code>, then on the phone go to Settings › Security › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate › Install anyway, and pick Download/fitball-connect-ca.crt. Remove it any time under Trusted credentials › User.</li>
+<li>Phone remote: Pair phone here, scan the code with the phone, check both show the same 4 digits, Approve phone, then Open Live.</li>
+<li>History sync and screen share: in the Fitball app, Settings › Fitball Connect, paste the invitation from the phone page and approve the code here.</li>
+<li>TV: under TV display below, open the address it shows in the TV's browser (or <em>open a second display</em> for a screen on HDMI), then type the TV's 6 digits here and Pair TV. A TV browser may warn about the certificate because it doesn't know your PC; HDMI avoids that.</li>
+<li>Stop with Ctrl+C in the fitball-connect window. Use it on your own Wi-Fi only; the Connect page keeps its own history, separate from this site.</li></ol></details>
+<section id="tv-settings" class="card" hidden>
+<h2>TV display</h2>
+<p>On your TV browser open <strong id="tv-address" style="overflow-wrap:anywhere;color:var(--gold)"></strong> or <a href="/tv" target="_blank" rel="noopener" style="color:var(--accent)">open a second display</a> on this computer.</p>
+<p class="small muted">Enter the six digits shown on your TV. The display receives Live scores and workout cues only. Use a trusted network.</p>
+<form id="tv-form" style="display:flex;flex-wrap:wrap;gap:10px">
+<input aria-label="TV pairing code" id="tv-pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="off" placeholder="TV code" style="width:145px;letter-spacing:.12em">
+<button class="primary" id="tv-pair">Pair TV</button></form>
+<p id="tv-note" role="status"></p>
+<div id="tv-linked" hidden><button id="tv-end">Disconnect TV</button> <a style="color:var(--gold)" href="#live">Open Live →</a></div>
+</section>
+<section id="connect" class="card" hidden><h2>Fitball Connect</h2><p class="small muted">Use trusted Wi-Fi only. Camera sharing requires HTTPS on the phone. Keep your pairing link private.</p><button class="primary" id="pair-create">Pair phone</button><p id="pair-status" role="status"></p><div id="pair-panel" hidden><div id="pair-invite"><p id="pair-hint"></p><img width="212" id="pair-qr" alt="Scan to pair"><label>Private link<input readonly id="pair-link" style="width:100%"></label></div><p id="sync-warning" class="small" hidden>Exchange saved session summaries both ways. Local deletions may be restored. No live workout or settings are transferred.</p><button id="pair-confirm" hidden>Approve phone</button> <button id="pair-end">Disconnect</button> <a href="#live" style="color:var(--gold)">Open Live →</a></div></section>
   <h2>Streaming</h2>
   <section class="card"><h3>Broadcast presets</h3><div class="mode-list"></div>
   <p class="small muted">Custom restores your previous frame. Layouts without a camera stop its feed. Audio only stops both video sources and turns on spoken cues.</p>
@@ -342,6 +348,7 @@
     <p id="candidate-status" class="small muted" role="status"></p>
     <p class="small muted">After choosing a provider, connect it through a server. Test broadcast delay, reminders and manual override before enabling automatic events.</p>
   </details>
+</div>
 </section>
 
 <!-- ============ LIVE (stream screen) ============ -->
