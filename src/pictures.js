@@ -89,7 +89,27 @@
     $('pic-note').textContent=all?'Both video sources stopped.':'Camera frame source stopped.';
     if(all)$('studio-status').textContent='Both video sources stopped.';
   });
-  if(!can){ ['pic-cam','pic-box'].forEach(id=>$(id).disabled=true); note('This browser cannot show webcams or windows.'); }
+  // Phone camera buttons: fitcam:// links, opened on this computer by fitcam-link (fitcam wifi webcam / stop).
+  // Then Fitball waits for the "Fitball cam" webcam and shows it, by itself.
+  const webcamSlots=()=>['cam','box'].filter(slot=>st[slot]==='webcam');
+  async function pickUp(){ for(const slot of webcamSlots()) if(!streams[slot]) await start(slot,'webcam',false); return webcamSlots().every(slot=>streams[slot]); }
+  let waiting=0;
+  function openLink(url){ const a=document.createElement('a'); a.href=url; a.rel='noopener'; document.body.append(a); a.click(); a.remove(); }
+  $('pic-phone-on').onclick=async()=>{
+    if(!webcamSlots().length){ st.cam='webcam'; save(); draw(); }
+    openLink('fitcam://start');
+    const mine=++waiting, until=Date.now()+40000;
+    while(mine===waiting && Date.now()<until){
+      note('Starting the phone camera… If Chrome asks, open "Fitball phone camera" (tick Always allow). '+Math.ceil((until-Date.now())/1000)+' s');
+      if(await pickUp()){ note('Phone camera on.'); return; }
+      await new Promise(r=>setTimeout(r,2500));
+    }
+    if(mine===waiting) note('No phone camera yet. Check the fitcam window: the phone must be on the same Wi-Fi (or plugged in by USB). Fitball shows it as soon as it starts.');
+  };
+  $('pic-phone-off').onclick=()=>{ waiting++; openLink('fitcam://stop'); note('Phone camera stopped. Start it again with the button.'); };
+  // Whenever a webcam appears (fitcam started here or in a terminal), fill any webcam slot that's waiting.
+  if(can && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange',()=>{ if(webcamSlots().some(slot=>!streams[slot])) setTimeout(pickUp,800); });
+  if(!can){ ['pic-cam','pic-box','pic-phone-on'].forEach(id=>$(id).disabled=true); note('This browser cannot show webcams or windows.'); }
   draw();
   // Webcams come back by themselves after a reload; a window needs a click (Chrome's rule).
   if(document.body.dataset.broadcast==='audio')document.dispatchEvent(new CustomEvent('fit-stop',{detail:'all'}));
