@@ -95,22 +95,14 @@
     if (voice.sound > 0 && voice.sound < gap && !evAt(p) && hit(start + voice.sound)) cueSound(voice.soundKind);
     if (evAt(n)) return;
     if (voice.halfway && hit(start + gap / 2)){
+      sfx('halfway');
       say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })), false, true);
     }
-    for (const w of voice.warns) if (w < gap && hit(next - w)) say(line('warning', lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })));
-    if (voice.count) for (const c of [3, 2, 1]) if (hit(next - c)) say(String(c));
+    for (const w of voice.warns) if (w < gap && hit(next - w)) sfx('warn'), say(line('warning', lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })));
+    if (voice.count) for (const c of [3, 2, 1]) if (hit(next - c)){ sfx('count'); say(String(c)); }
   }
 
-  function beep(){
-    try {
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-      o.start(); o.stop(ctx.currentTime + 0.4);
-    } catch (e) {}
-    if (navigator.vibrate) navigator.vibrate(200);
-  }
+  function beep(kind){ sfx(kind || 'set'); }
   async function keepAwake(on){
     try {
       if (on && 'wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen');

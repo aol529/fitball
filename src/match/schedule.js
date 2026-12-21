@@ -74,7 +74,7 @@
     if (!canKick() || now < kickoffAt) return;
     const kickoffAtSaved=kickoffAt; half = 'first'; base = 0; startedAt = kickoffAt; lastMin = -1; peek = false;
     rollKickoff(now); beginSession(now-kickoffAtSaved<60000); countSet(Math.floor(secs()/60));
-    keepAwake(true); beep();
+    keepAwake(true); beep('kickoff');
     const m0 = Math.floor(secs() / 60), i0 = blockAt(m0);
     say(line('kickoff', lineVars()) + ' ');
     setTimeout(() => sayMinute(m0, i0, isSetMinute(m0, i0), true), 1200);

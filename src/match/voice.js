@@ -3,7 +3,7 @@
      can watch the match. Settings in localStorage: on, voice, speed, and
      the ten-second warning. */
   const VOICE_KEY = 'fwg-voice-v1';
-  const voice = { on: false, uri: '', rate: 1, warn: true, halfway: false, warns: null, count: false, sound: 0, soundKind: 'beep', lines: {} };
+  const voice = { on: false, uri: '', rate: 1, warn: true, halfway: false, warns: null, count: false, sound: 0, soundKind: 'beep', lines: {}, beeps: true, vol: 'medium', vibrate: true };
   try { Object.assign(voice, JSON.parse(localStorage.getItem(VOICE_KEY) || '{}')); } catch (e) {}
   // Older settings had one "ten seconds" switch: it becomes the 10 s warning.
   if (!Array.isArray(voice.warns)) voice.warns = voice.warn === false ? [] : [10];
@@ -33,18 +33,43 @@
     return Object.assign({ exercise: movement(i), reps: C.reps[setup.tier][i], block: i + 1, blockname: BLOCKS[i].name,
       time: Math.floor(t / 60) + ' minutes', score: (score.home || 'Home') + ' ' + score.h + ', ' + (score.away || 'Away') + ' ' + score.a }, extra || {});
   }
-  /* The "set time" sound: plays a chosen number of seconds after each set starts. Works with the voice off. */
+  /* Sounds, made here (Web Audio). Each moment has its own: a beep to start a set, a double pip for a
+     warning, short pips for 3-2-1, a falling two-tone at half-time and a fanfare at full time.
+     "Beeps" switches these off; the set-time sound has its own switch and always plays. */
+  const VOL = { soft: .45, medium: 1, loud: 2 };
+  function tone(f, at, len, vol, type){
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+    const v = Math.min(.9, vol * (VOL[voice.vol] || 1));
+    g.gain.setValueAtTime(v, ctx.currentTime + at); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + len);
+    o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + len); return o;
+  }
+  const BUZZ = { set: 200, kickoff: [150, 80, 300], warn: [80, 60, 80], count: 60, halfway: 120, halftime: [200, 100, 200], fulltime: [200, 100, 200, 100, 500],
+    beep: 200, double: [120, 80, 120], whistle: 300, bell: 300 };
+  function buzz(kind){ if (voice.vibrate !== false && navigator.vibrate) try { navigator.vibrate(BUZZ[kind] || 200); } catch (e) {} }
+  function sfx(kind, force){
+    if (!force && voice.beeps === false) return;
+    try {
+      if (kind === 'kickoff'){ tone(880, 0, .25, .22); tone(1320, .3, .5, .22); }
+      else if (kind === 'warn'){ tone(1200, 0, .12, .2); tone(1200, .18, .12, .2); }
+      else if (kind === 'count') tone(1046, 0, .12, .2);
+      else if (kind === 'halfway') tone(1200, 0, .16, .2);
+      else if (kind === 'halftime'){ tone(660, 0, .18, .22); tone(520, .22, .26, .22); }
+      else if (kind === 'fulltime'){ tone(880, 0, .25, .22); tone(880, .35, .25, .22); tone(1320, .7, .7, .22); }
+      else tone(880, 0, .4, .22);
+    } catch (e) {}
+    buzz(kind);
+  }
+  /* The "set time" sound: plays a chosen number of seconds after each set starts. Works with the voice and beeps off. */
   function cueSound(kind){
     try {
-      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
-      const tone = (f, at, len, vol, type) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
-        g.gain.setValueAtTime(vol, ctx.currentTime + at); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + len); o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + len); return o; };
       if (kind === 'double'){ tone(988, 0, .18, .22); tone(988, .25, .18, .22); }
-      else if (kind === 'whistle'){ const o = tone(2300, 0, .7, .12, 'triangle'); for (let k = 0; k < 14; k++) o.frequency.setValueAtTime(k % 2 ? 2300 : 2600, ctx.currentTime + k * .05); }
+      else if (kind === 'whistle'){ const o = tone(2300, 0, .7, .12, 'triangle'); for (let k = 0; k < 14; k++) o.frequency.setValueAtTime(k % 2 ? 2300 : 2600, beep.ctx.currentTime + k * .05); }
       else if (kind === 'bell'){ tone(660, 0, 1.4, .25); tone(1320, 0, .9, .08); }
       else tone(880, 0, .4, .22);
     } catch (e) {}
-    if (navigator.vibrate) navigator.vibrate(kind === 'double' ? [120, 80, 120] : 200);
+    buzz(kind);
   }
   const canSpeak = 'speechSynthesis' in window;
   function saveVoice(){ try { localStorage.setItem(VOICE_KEY, JSON.stringify(voice)); } catch (e) {} drawVoiceBtn(); }
@@ -84,18 +109,7 @@
     if (newBlock) say(line('block', v) + ' ' + (set ? line('set', v) : what + ' next minute.'));
     else if (set) say(line('set', v));
   }
-  function drawVoiceSettings(){
-    $('v-none').hidden = canSpeak;
-    $('set-voice').querySelectorAll('select, input, button').forEach(x => { x.disabled = !canSpeak; });
-    if (!canSpeak) return;
-    const fill = () => {
-      const vs = speechSynthesis.getVoices().slice().sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
-      $('v-voice').innerHTML = '<option value="">Phone default</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
-      $('v-voice').value = vs.some(v => v.voiceURI === voice.uri) ? voice.uri : '';
-    };
-    fill();
-    speechSynthesis.onvoiceschanged = fill;   // voices arrive late on some phones
-    $('v-rate').value = voice.rate || 1;
+  function bindCues(){
     $('v-half').checked = !!voice.halfway;
     $('v-count').checked = !!voice.count;
     document.querySelectorAll('[data-warn]').forEach(b => { b.checked = voice.warns.includes(+b.dataset.warn);
@@ -106,6 +120,25 @@
     $('v-sound').onchange = () => { voice.sound = +$('v-sound').value || 0; saveVoice(); };
     $('v-sound-kind').onchange = () => { voice.soundKind = $('v-sound-kind').value; saveVoice(); cueSound(voice.soundKind); };
     $('v-sound-test').onclick = () => cueSound(voice.soundKind);
+  }
+  function drawVoiceSettings(){
+    $('v-none').hidden = canSpeak;
+    $('set-voice').querySelectorAll('#v-voice, #v-rate, #v-test').forEach(x => { x.disabled = !canSpeak; });
+    $('v-beeps').checked = voice.beeps !== false; $('v-vol').value = voice.vol || 'medium'; $('v-vib').checked = voice.vibrate !== false;
+    $('v-beeps').onchange = () => { voice.beeps = $('v-beeps').checked; saveVoice(); if (voice.beeps) sfx('set'); };
+    $('v-vol').onchange = () => { voice.vol = $('v-vol').value; saveVoice(); sfx('set', true); };
+    $('v-vib').onchange = () => { voice.vibrate = $('v-vib').checked; saveVoice(); buzz('set'); };
+    $('v-beep-test').onclick = () => { ['kickoff', 'warn', 'count', 'halfway', 'halftime', 'fulltime'].forEach((k, n) => setTimeout(() => sfx(k, true), n * 1300)); };
+    bindCues();
+    if (!canSpeak) return;
+    const fill = () => {
+      const vs = speechSynthesis.getVoices().slice().sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
+      $('v-voice').innerHTML = '<option value="">Phone default</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+      $('v-voice').value = vs.some(v => v.voiceURI === voice.uri) ? voice.uri : '';
+    };
+    fill();
+    speechSynthesis.onvoiceschanged = fill;   // voices arrive late on some phones
+    $('v-rate').value = voice.rate || 1;
     $('v-fill').textContent = FILL_INS;
     $('v-lines').innerHTML = LINES.map(([k, label, def]) => `<div class="v-line"><label class="small" for="vl-${k}">${esc(label)}</label>
       <div class="v-line-row"><input id="vl-${k}" data-line="${k}" maxlength="160" placeholder="${esc(def)}" value="${esc(voice.lines[k] || '')}">

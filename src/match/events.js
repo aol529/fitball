@@ -61,7 +61,7 @@
       const tick = () => {
         const s = Math.floor((Date.now() - t0) / 1000);
         el.textContent = s + ' s';
-        if (e.capped && s >= cap){ el.classList.add('capped'); el.textContent = cap + ' s: come down'; beep(); say('Time. Come down.'); clearInterval(ovTimer); }
+        if (e.capped && s >= cap){ el.classList.add('capped'); el.textContent = cap + ' s: come down'; beep('warn'); say('Time. Come down.'); clearInterval(ovTimer); }
       };
       tick(); ovTimer = setInterval(tick, 250);
     }
