@@ -88,9 +88,26 @@
     };
     let collapsed = false; try { collapsed = localStorage.getItem(DOCK) === '1'; } catch (e) {}
     setDock(collapsed);
+    /* Collapsed on a wide screen: the drawer sits just above the ticker (or the FITBALL line when
+       the ticker is off) and stops below the scoreboard, so neither is covered. */
+    const place = () => {
+      const panes = document.querySelector('#page-live .st-panes');
+      if (!document.body.classList.contains('st-collapsed') || small()){ panes.style.bottom = panes.style.maxHeight = ''; return; }
+      const vis = el => el && el.offsetParent && el.getBoundingClientRect().height > 0;
+      const low = [document.querySelector('#page-live .st-ticker'), document.querySelector('#page-live .st-brand')].filter(vis);
+      if (!low.length) return;
+      const floor = Math.min(...low.map(el => el.getBoundingClientRect().top));
+      const top = document.querySelector('#page-live .st-top'), ctrl = $('s-ctrl').getBoundingClientRect();
+      const roof = vis(top) ? top.getBoundingClientRect().bottom + 8 : 12;
+      let room = floor - 8 - roof; if (room < 240) room = floor - 20;   // a short window: use the full height above the ticker
+      panes.style.bottom = Math.round(ctrl.bottom - floor + 8) + 'px';   // measured from the strip's bottom edge
+      panes.style.maxHeight = Math.round(room) + 'px';
+    };
+    addEventListener('resize', () => requestAnimationFrame(place));
     const show = tab => {
       tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on || (!tab && t === tabs[0]) ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
       if (tab){ last = tab; try { localStorage.setItem(KEY, tab.id); } catch (e) {} }
+      place();
     };
     tabs.forEach((t, i) => {
       t.onclick = () => show(narrow() && t.getAttribute('aria-selected') === 'true' ? null : t);
@@ -107,7 +124,7 @@
       if (e.key !== 'Escape' || $('page-live').hidden || !narrow() || !$('keys').hidden || !$('overlay').hidden || !$('sheet').hidden) return;
       if (tabs.some(t => t.getAttribute('aria-selected') === 'true')) show(null);
     }, true);
-    dock.onclick = () => { setDock(!document.body.classList.contains('st-collapsed')); show(narrow() ? null : (last || tabs[0])); };
+    dock.onclick = () => { setDock(!document.body.classList.contains('st-collapsed')); show(narrow() ? null : (last || tabs[0])); place(); };
     // Turning a phone or resizing to wide: make sure one tab is open beside the picture.
     addEventListener('resize', () => { if (!narrow() && !tabs.some(t => t.getAttribute('aria-selected') === 'true')) show(last || tabs[0]); });
   }
