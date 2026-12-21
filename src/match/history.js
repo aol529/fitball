@@ -82,7 +82,7 @@
     $('md-results').replaceChildren(...shown.slice(historyPage*20,historyPage*20+20).map(r=>{
       const row=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');
       row.className='result';
-      title.textContent=r.home+' '+r.h+' – '+r.a+' '+r.away;
+      title.textContent=fixtureLine(r);
       detail.textContent=r.date+' · '+r.status+' · '+durationLabel(r)+r.reps+' reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';
       row.append(title,detail);
       const review=document.createElement('details'),summary=document.createElement('summary'),panel=document.createElement('div');
@@ -99,7 +99,7 @@
     }));
   }
   function archiveResult(status){
-    results.unshift({...score,status,activeSeconds:participation.fromKickoff===null?null:Math.floor(activeMs()/1000),at:Date.now(),date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held});
+    results.unshift({...score,tier:setup.tier,kit:setup.kit,status,activeSeconds:participation.fromKickoff===null?null:Math.floor(activeMs()/1000),at:Date.now(),date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held});
     if(status!=='Stopped')participation.reportAt=results[0].at;
     historyPage=0; saveResults();
   }

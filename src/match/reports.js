@@ -5,7 +5,7 @@
   }
   const durationLabel=r=>Number.isFinite(r.activeSeconds)?mmss(r.activeSeconds)+' active · ':'';
   function reportLine(r){return durationLabel(r)+r.reps+' estimated reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';}
-  function fixtureLine(r){return r.home+' '+r.h+' – '+r.a+' '+r.away;}
+  function fixtureLine(r){if(typeof r.syncedLine==='string')return r.syncedLine;return r.home+' '+r.h+' – '+r.a+' '+r.away;}
   async function shareResult(r){
     const marks=fbReview(r,results).metrics.filter(x=>x.record).map(x=>x.label);
     const text=['Fitball · '+r.status+' · '+r.date,fixtureLine(r),reportLine(r),marks.length?'New best for this match type · '+marks.join(', '):''].filter(Boolean).join('\n');

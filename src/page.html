@@ -222,6 +222,7 @@
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
+<section id="connect" class="card" hidden><h2>Fitball Connect</h2><p class="small muted">Use trusted Wi-Fi only. Camera sharing requires HTTPS on the phone. Keep your pairing link private.</p><button class="primary" id="pair-create">Pair phone</button><p id="pair-status" role="status"></p><div id="pair-panel" hidden><div id="pair-invite"><p id="pair-hint"></p><img width="212" id="pair-qr" alt="Scan to pair"><label>Private link<input readonly id="pair-link" style="width:100%"></label></div><p id="sync-warning" class="small" hidden>Exchange saved session summaries both ways. Local deletions may be restored. No live workout or settings are transferred.</p><button id="pair-confirm" hidden>Approve phone</button> <button id="pair-end">Disconnect</button> <a href="#live" style="color:var(--gold)">Open Live →</a></div></section>
 <section class="card theme-card">
 <div class="theme-head"><div id="active-badge"></div><div><small>CLUB THEME</small><h2 id="club-label"></h2></div></div>
 <details><summary>Choose club</summary><div id="club-list" role="group" aria-label="Clubs"></div></details>
@@ -341,7 +342,7 @@
     <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
     <small class="muted">Press H or tap the bottom-right corner to return from clean view.</small><div class="mode-list"></div>
     <p id="studio-status" role="status"></p>
-    <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button id="studio-stop">Stop both sources</button></div></section>
+    <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button type="button" id="screen-expand" hidden>Full-screen phone</button><button id="phone-stop" hidden>Stop phone camera</button><button id="studio-stop">Stop both sources</button></div></section>
     <div class="st-row">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
@@ -502,6 +503,7 @@
 @@match/score.js@@
 @@match/reports.js@@
 @@match/history.js@@
+@@match/sync.js@@
 @@match/fixture.js@@
 @@match/ticker.js@@
 @@match/live.js@@
@@ -517,5 +519,7 @@
 <script>@@providers.js@@</script>
 <script>@@studio.js@@</script>
 <script>@@pictures.js@@</script>
+<script>@@receiver.js@@</script>
+<script>@@connect.js@@</script>
 </body>
 </html>
