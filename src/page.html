@@ -15,24 +15,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@@styles/base.css@@</style>
-<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style></head>
+<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style><style>@@styles/hybrid.css@@</style></head>
 <body>
 <div id="goal-pop" role="status" hidden></div><header class="topbar">
   <div class="topbar-in">
-    <div class="brand">Fitball<span class="mini-clock" id="mini-clock" hidden></span></div>
+    <div class="brand">FIT<span>BALL</span><span class="mini-clock" id="mini-clock" hidden></span></div>
     <nav class="pages" aria-label="Pages">
-      <a href="#play" data-page="play">Play</a>
-      <a href="#rules" data-page="rules">Rules</a>
-      <a href="#settings" data-page="settings">Settings</a>
-      <a href="#live" data-page="live">🔴 Live</a>
-    </nav>
+      <a href="#play" data-page="play"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Matchday</a><a href="#live" data-page="live"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 7Q3 12 8 17M16 7Q21 12 16 17M5 4Q-2 12 5 20M19 4Q26 12 19 20M12 11V13"/></svg>Live</a><a href="#progress" data-page="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V14M10 20V4M16 20V10M22 20V7"/></svg>Progress</a><a href="#history" data-page="history"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5V11H9M3 11A9 9 0 1 1 5 18M12 7V12L16 15"/></svg>History</a><a href="#settings" data-page="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H20M8 4V8M16 10V14M9 16V20"/></svg>Settings</a></nav><a class="help" aria-label="Rules" href="#rules" data-page="rules">?</a>
   </div>
 </header>
 
 <main>
 <!-- ============ PLAY ============ -->
 <section class="page" id="page-play">
-  <section id="lineup">
+  <div class="match-grid"><section id="lineup">
   <div id="banner">
     <div class="game-ball" id="main-ball"></div>
     <div class="intro"><div class="eyebrow" id="md-stage">MATCHDAY</div>
@@ -47,8 +43,8 @@
   <section class="card" id="report" hidden><h2 id="report-stage"></h2><strong id="report-score"></strong><div id="report-stats"></div><button id="report-send" type="button">Share report</button> <button id="save-card">Save PNG card</button> <button id="report-progress" type="button">Progress</button></section>
 
   
-  <div class="card setup" id="setup">
-    <div><label>Tier</label><div class="seg" data-pick="tier"></div></div>
+  <div class="match-panel"><h2 class="setup-title">Match setup</h2><div class="card setup" id="setup">
+    <div><label>Difficulty</label><div class="seg" data-pick="tier"></div></div>
     <div><label>Equipment</label><div class="seg" data-pick="kit"></div></div>
     <details id="preferences"><summary>Movement options</summary><div class="options"><div><label>Block 4</label><div class="seg" data-pick="b4"></div></div>
     <div id="b2-pick"><label>Block 2 without a bar</label><div class="seg" data-pick="b2"></div></div>
@@ -82,11 +78,11 @@
     <div class="sync" id="join-panel" hidden>Set the clock to match your screen
       <select id="sync-half" aria-label="Match half" style="width:auto"><option value="">Choose half</option><option value="first">First half</option><option value="second">Second half</option></select>
       <input id="sync-min" placeholder="46 or 47:30" size="8" style="width:auto" aria-label="Match clock, minutes or minutes:seconds">
-      <button type="button" id="sync">Set</button>
+      <button type="button" id="sync">Set</button> <button type="button" id="join-break">Join at half-time</button>
     </div>
   </div>
 
-  <div id="latest"></div>
+  <a href="#history" id="latest"></a></div></div>
   <nav class="jump" aria-label="Play shortcuts"><button type="button" data-target="console">Clock</button><button type="button" data-target="progress-title">Progress</button><button type="button" data-target="history-title">History</button></nav>
   <details class="welcome" id="how-to-play">
     <summary>New to Fitball? How to play</summary>
@@ -111,7 +107,7 @@
   <div class="events" id="events"></div>
   <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
-<h2 id="progress-title" tabindex="-1">My progress</h2>
+</section><section class="page" hidden id="page-progress"><h2 id="progress-title" tabindex="-1">My progress</h2>
 <section class="card" id="fp"><p class="small muted" id="fp-note"></p>
 <div id="fp-body" hidden>
 <p id="fp-mix"></p><div id="fp-totals"></div>
@@ -122,7 +118,7 @@
 <label>Recent finishes <select id="fp-metric"><option value="0">Estimated reps</option><option value="1">Burpees</option><option value="2">Hold time</option><option value="3">Active time</option></select></label>
 <div id="fp-sessions"></div><small class="muted">Latest eight finishes, oldest first · ★ Personal best</small>
 </div></section>
-<h2 id="history-title" tabindex="-1">Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
+</section><section class="page" hidden id="page-history"><h2 id="history-title" tabindex="-1">Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
 <div class="history-tools">
 <label>Result<select id="history-status"><option>All</option><option>Full match</option><option>Partial match</option><option value="Completed">Completed (legacy)</option><option>Stopped</option></select></label>
 <label>Period<select id="history-period"><option value="0">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
@@ -225,7 +221,7 @@
 <!-- ============ SETTINGS ============ -->
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
-  <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Play.</p>
+  <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
   <details class="card" id="providers">
     <summary>Live football · Provider shortlist</summary>
     <p class="small muted">Planning only · Manual play is active. Save candidates here for a future connection. This list stays in this browser.</p>

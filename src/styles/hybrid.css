@@ -1,0 +1,88 @@
+:root{--gold:#ffd133;--text:#faf8ef;--muted:#c4c5c5;--surface:#141619;--surface2:#242629;--line:#ffffff30}
+body{background:#090a0b;color:var(--text)}
+body:not(.clean):not(.st-green):not(.st-clear):before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;background:linear-gradient(#090909aa,#08090aeb),url(stadium.webp) center/cover}
+.topbar{border-top:0;background:#070809cc;backdrop-filter:blur(16px)}
+.topbar-in{max-width:1320px}
+.brand{letter-spacing:-.015em;font-size:26px}.brand:before{display:none}.brand>span:first-child{color:var(--gold)}
+.help{font-weight:700;color:white;text-decoration:none;padding:8px 14px;border-radius:50%;border:1px solid var(--line)}
+.pages a{display:flex;gap:8px;align-items:center;justify-content:center;border-radius:0}
+.pages svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round}
+.pages a[aria-current=page]{background:transparent;color:var(--gold);border-color:transparent;border-bottom:2px solid}
+.card,.welcome,.match-panel{background:#141618ed;border:1px solid var(--line);border-radius:18px}
+.match-panel{backdrop-filter:blur(16px);padding:clamp(12px,2vw,28px);min-width:0}
+#page-play:not([data-stage=pre]) .match-panel{display:contents}
+#page-play:not([data-stage=pre]) .setup-title{display:none}
+#lineup,#banner{background:none;border:none}
+#banner{flex-direction:row-reverse;padding:16px 0;gap:3%;text-shadow:0 2px 12px black}
+#banner .intro{width:54%;margin:0}
+#banner h1{font-size:clamp(28px,8.9vw,54px);line-height:1.13;letter-spacing:-.035em}
+#banner em{color:var(--gold)}
+#md-teams{background:linear-gradient(105deg,var(--home,var(--shirt)),#100e14f7 44%,#10131bf7 56%,var(--away,#1752b8));border-radius:15px;border:1px solid var(--line);padding:6px 10px;align-items:center;margin-bottom:14px}
+#md-teams label{font-size:0}
+#md-teams input{background:#0002;border-color:transparent;text-align:center;font:600 20px oswald;padding:4px;min-height:44px;margin:0}
+#md-teams input::placeholder{color:white;opacity:1}
+#md-teams b{color:white;font-style:italic}
+.setup-title{margin:0 0 18px;color:white;font-size:26px}
+#page-play[data-stage=pre] #setup,#page-play[data-stage=pre] #console{padding:0;margin:0;border:none;background:none;grid-template-columns:1fr}
+#setup label{font:700 11px plex_sans;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+#setup .seg{display:flex;background:#090a0b;border-radius:12px;padding:3px;gap:2px}
+#setup .seg button{background:none;border:0;padding:4px;flex:1 1 auto}
+#setup .seg button[aria-pressed=true]{color:#111;background:#fff6e1}
+#preferences summary{padding:7px 0 12px;color:white}
+#page-play #go,button.primary{background:linear-gradient(110deg,#ffdf57,#ffc119);color:#100f0a;border:0}
+.alt-actions button{background:#ffffff08}
+#latest{display:block;text-align:left;color:white;text-decoration:none;border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+#latest:empty,#page-play .jump{display:none}
+#mv{background:linear-gradient(#090a0be6,#070808f5),url(stadium.webp) center/cover}
+#mv .ring{box-shadow:0 0 36px #ffcc2412}
+#page-live .st-score{background:#0d0e10ec;border-radius:14px}
+#fp-sessions i,#fp-week i{background:var(--gold)}
+#page-progress,#page-history,#page-settings{padding-top:1px}
+.page>h2:first-child{font-size:30px;margin-top:8px}
+@media(min-width:950px){
+body.pregame main{max-width:1300px;padding:0 4vw 80px}
+[data-stage=pre] .match-grid{display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:7%;min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);padding:32px 0}
+[data-stage=pre] #banner{padding:32px 0}
+[data-stage=pre] #banner h1{font-size:clamp(40px,4.25vw,64px)}
+[data-stage=pre] .game-ball{max-width:260px}
+[data-stage=pre] #setup{gap:18px}
+[data-stage=pre] #md-teams input{font-size:26px;min-height:64px}
+body[data-view=progress] main,body[data-view=history] main,body[data-view=settings] main{max-width:1000px}
+}
+@media(max-width:949px){
+.setup-title{display:none}
+main{padding-top:0}
+}
+@media(max-width:800px){
+.pages{position:fixed;bottom:0;left:0;right:0;display:flex;background:#090a0bf7;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--line);gap:0}
+.topbar{backdrop-filter:none}
+.pages a{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:9px 0;min-height:62px}
+main{padding-bottom:110px}
+}
+@media(max-width:600px){
+#banner{padding:10px 0 15px}
+#ball-note{font-size:12px}
+#setup .seg button{font-size:clamp(12px,3.55vw,15px)}
+#setup{gap:6px}
+#page-play[data-stage=pre] .match-grid{min-height:calc(100svh - 122px);padding-bottom:12px}
+}
+#page-play[data-stage=pre] #ht{display:none}
+body.pregame #md-stage{display:none}
+#page-play[data-stage=pre] #setup{display:grid}
+#page-play[data-stage=pre] #console .controls{margin:0}
+.alt-actions{display:grid;grid-template-columns:1fr 1fr}
+body.pregame #banner{min-height:clamp(168px,23vh,260px)}
+#page-play[data-stage=pre] #console{margin-top:6px}
+#page-play[data-stage=pre] #go:before{content:"";display:inline-block;border:8px solid transparent;border-left:12px solid currentColor;vertical-align:1px}
+@media(max-width:360px){.match-panel{padding:9px}.alt-actions button{padding:5px}main{padding-inline:10px}}
+body:not(.clean):not(.st-clear):not(.st-green){isolation:isolate}
+body.pregame:not(.clean):not(.st-clear):not(.st-green):before{background:linear-gradient(#0005,#0003 35%,#060809cc 96%),url(stadium.webp) center/cover}
+@media(max-width:600px){
+body.pregame:not(.clean):not(.st-clear):not(.st-green):before{background:linear-gradient(#0005,#0003 25%,#090a0b 69%),url(stadium.webp) center top/auto 66% no-repeat}
+}
+@media(max-width:430px){
+ #page-settings .grid-in{grid-template-columns:minmax(0,1fr);padding:10px}
+ .reps-row,.timer-row{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:4px;overflow-wrap:anywhere}
+ .reps-row.head,.timer-row.head{font-size:10px;letter-spacing:0;text-transform:none}
+ .grid-in input{min-width:0;width:100%;padding:6px 2px;text-align:center}
+}

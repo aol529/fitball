@@ -82,4 +82,5 @@
     requestAnimationFrame(frame);
   })();
 
-  document.querySelectorAll('.jump [data-target]').forEach(b => b.onclick = () => { const t = $(b.dataset.target); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'start' }); });
+  document.querySelectorAll('.jump [data-target]').forEach(b => b.onclick = () => { if(b.dataset.target.endsWith('-title')){location.hash=b.dataset.target.split('-')[0];return}
+    const t = $(b.dataset.target); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'start' }); });

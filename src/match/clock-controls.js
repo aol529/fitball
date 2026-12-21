@@ -100,3 +100,4 @@
     $(prefix+'sync').onclick=()=>syncClock(prefix);
     $(prefix+'sync-min').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();syncClock(prefix);}};
   }
+  $("join-break").onclick=()=>$("ht").click();

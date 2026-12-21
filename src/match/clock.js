@@ -10,7 +10,7 @@
       saveMatch();
       document.querySelectorAll('#events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(item=>item.id===btn.dataset.ev);
-        btn.querySelector('span').textContent=e.kind==='hold' ? mv(e.id,setup.kit)+' · '+C.holdCap[setup.tier]+'s max' : e.id==='red' ? mv('red',setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventDo(e,0);
+        btn.querySelector('span').textContent=e.kind==='hold' ? mv(e.id,setup.kit)+(e.capped?' · '+C.holdCap[setup.tier]+'s max':'') : e.id==='red' ? mv('red',setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventDo(e,0);
       });
     }
     const t = secs(), min = Math.floor(t / 60);

@@ -1,5 +1,15 @@
 (() => {
   const kits = [["arsenal", "Arsenal", "CC1031", "FFFFFF", "090F20"], ["chelsea", "Chelsea", "1046A6", "FFDC63", "06132C"], ["liverpool", "Liverpool", "A10F29", "74E5CF", "190B13"], ["city", "Manchester City", "22678C", "A0E2FF", "071B2A"], ["united", "Manchester United", "AF171C", "FFCA52", "150F10"], ["newcastle", "Newcastle United", "303644", "FFFFFF", "0D0E11"], ["gor", "Gor Mahia", "03643D", "A3FFD1", "041E18"], ["leopards", "AFC Leopards", "153984", "C9DBFF", "080E26"]];
+  function fixtureColours(){
+    for(const side of ['home','away']){
+      const name=document.getElementById('quick-'+side).value.trim().toLowerCase();
+      const kit=kits.find(([code,label])=>name===code||name===label.toLowerCase());
+      document.documentElement.style.setProperty('--'+side,kit?'#'+kit[2]:side==='home'?'var(--shirt)':'#1752b8');
+    }
+  }
+  document.addEventListener('input',fixtureColours);
+  window.addEventListener('load',fixtureColours);
+  window.addEventListener('hashchange',fixtureColours);
   const key = 'fitball-club-v1';
   const list = document.getElementById('club-list');
   function selectClub(id, persist) {

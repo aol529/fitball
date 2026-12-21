@@ -27,6 +27,8 @@
   function updateDay(step){
     const pre=half==='pre', live=isLive();
     $('page-play').dataset.stage=half;
+    $("join-break").hidden=!pre;
+    document.body.classList.toggle("pregame",pre && page==="play");
     $('md-stage').textContent=({pre:'Matchday',ht:'Half-time',full:'Full time'})[half]||'Block '+(step+1)+' / 6';
     $('fixture-panel').hidden=pre;
     $('md-teams').hidden=!pre;

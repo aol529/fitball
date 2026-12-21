@@ -31,7 +31,7 @@
     c.fillStyle='white';line(r.date,988,36);
     const a=document.createElement('a');a.download='Fitball-match.png';a.href=canvas.toDataURL();a.click();
   }
-  $("report-progress").onclick=()=>{ $("progress-title").focus({preventScroll:true}); $("progress-title").scrollIntoView({block:"start"}); };
+  $("report-progress").onclick=()=>{ location.hash="progress"; };
   function showReport(){
     const full=half==='full', visible=full||half==='ht';
     $('report').hidden=!visible;
