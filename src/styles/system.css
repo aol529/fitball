@@ -146,3 +146,36 @@ body .pages a{min-width:0;font-size:clamp(10px,2.9vw,12px)}
 #page-settings .timer-row.head,#page-settings .reps-row.head{display:none}
 #page-settings input,#page-settings select,#page-settings label,#page-settings button,#page-settings .card,#page-settings .duo>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:360px){#page-settings #club-list{grid-template-columns:minmax(0,1fr)}}
+/* Live page without scrolling: the stream picture fills the height; controls are one bar plus
+   four tabs (Match, Viewers, Pictures, Stream). Wide screens: a panel beside the picture.
+   Narrow screens: the bar under the picture, and a tab opens above the bar (tap it again to close). */
+#page-live.stream{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+#page-live .st-frame{height:auto;min-height:0;min-width:0}
+#page-live .st-ctrl{max-width:none;width:auto;margin:0;min-height:0;overflow:auto;border-top:0;border-left:2px solid var(--gold);padding:12px 12px calc(12px + env(safe-area-inset-bottom));gap:10px}
+#page-live .st-bar button,#page-live .st-bar .st-exit{min-height:44px;padding:8px 12px}
+#page-live .st-tabs{margin:0}
+#page-live .st-panes{display:flex;flex-direction:column;gap:10px;min-height:0}
+#page-live .st-pane{display:flex;flex-direction:column;gap:10px}
+#page-live .st-pane[hidden]{display:none}
+#page-live #studio h2{margin:0;font-size:16px}
+/* The old floating buttons are now in the bar. */
+#page-live #studio-open,#page-live #quick-events,#page-live .live-return{display:none!important}
+body.clean #page-live.stream{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+@media (max-width:899px),(orientation:portrait) and (max-width:1199px){
+  #page-live.stream{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  #page-live .st-ctrl{border-left:0;border-top:2px solid var(--gold);overflow:visible;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  #page-live .st-ctrl .st-bar{order:3;gap:6px} #page-live .st-ctrl .st-tabs{order:2} #page-live .st-ctrl .st-panes{order:1;max-height:48dvh;overflow:auto}
+  #page-live .st-bar button,#page-live .st-bar .st-exit{min-height:42px;padding:6px 10px;font-size:14px}
+  #page-live .st-bar .small.muted{display:none}
+  #page-live .st-tabs button{min-height:38px}
+}
+/* Score and cards in the Live panel: a Home row and an Away row. */
+#page-live .st-score-ed:not(.st-cards-ed){display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:6px}
+#page-live .st-score-ed:not(.st-cards-ed) > .muted{display:none}
+#page-live #s-away-in{order:4} #page-live .st-score-ed:not(.st-cards-ed) [data-goal="a"]{order:5}
+#page-live .st-cards-ed{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr));gap:6px}
+#page-live .st-cards-ed > span.muted{font-size:0}
+#page-live .st-cards-ed > span.muted:first-child::before{content:"Home";font-size:13px}
+#page-live .st-cards-ed > span.muted:not(:first-child)::before{content:"Away";font-size:13px}
+#page-live .st-cards-ed button{min-width:0;padding:6px 2px}
+#page-live .st-stage{overflow-x:hidden}

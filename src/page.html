@@ -389,12 +389,7 @@
   <a href="#play" class="live-return">← Matchday</a><button id="studio-open" type="button">Controls ↓</button>
   <button type="button" id="quick-events" aria-haspopup="dialog" aria-controls="sheet">Events</button>
   <div class="st-ctrl" id="s-ctrl">
-    <section id="studio"><h2>Broadcast presets</h2>
-    <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
-    <small class="muted">Press H or tap the bottom-right corner to return from clean view.</small><div class="mode-list"></div>
-    <p id="studio-status" role="status"></p>
-    <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button type="button" id="screen-expand" hidden>Full-screen phone</button><button id="phone-stop" hidden>Stop phone camera</button><button id="studio-stop">Stop both sources</button></div></section>
-    <div class="st-row">
+    <div class="st-row st-bar">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" id="live-events" aria-haspopup="dialog" aria-controls="sheet" aria-keyshortcuts="Shift+E">Events</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
@@ -405,6 +400,9 @@
       <button type="button" class="kbd-only" data-keys>Keys</button>
       <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
     </div>
+    <div class="segments st-tabs" role="tablist" aria-label="Live controls" id="st-tabs"><button type="button" role="tab" id="st-tab-match" aria-controls="st-pane-match" aria-selected="false">Match</button><button type="button" role="tab" id="st-tab-viewers" aria-controls="st-pane-viewers" aria-selected="false">Viewers</button><button type="button" role="tab" id="st-tab-pictures" aria-controls="st-pane-pictures" aria-selected="false">Pictures</button><button type="button" role="tab" id="st-tab-stream" aria-controls="st-pane-stream" aria-selected="false">Stream</button></div>
+    <div class="st-panes">
+    <div class="st-pane" role="tabpanel" id="st-pane-match" aria-labelledby="st-tab-match" hidden>
     <div class="st-row">
       <span class="muted">Clock</span>
       <select id="s-sync-half" aria-label="Match half" style="width:auto"><option value="">Choose half</option><option value="first">First half</option><option value="second">Second half</option></select>
@@ -412,6 +410,33 @@
       <button type="button" id="s-sync">Set clock</button>
       <span class="small muted">Use the match minute. For first-half stoppage time, choose First half.</span>
     </div>
+    <div class="st-lbl">Score and cards</div>
+    <div class="st-row st-score-ed">
+      <input id="s-home-in" aria-label="Home team" placeholder="Home">
+      <button type="button" data-goal="h" data-d="-1" aria-label="Home goal minus">−</button>
+      <button type="button" data-goal="h" data-d="1" aria-label="Home goal plus">+</button>
+      <span class="muted">v</span>
+      <button type="button" data-goal="a" data-d="-1" aria-label="Away goal minus">−</button>
+      <button type="button" data-goal="a" data-d="1" aria-label="Away goal plus">+</button>
+      <input id="s-away-in" aria-label="Away team" placeholder="Away">
+    </div>
+    <div class="st-row st-score-ed st-cards-ed">
+      <span class="muted">Cards</span>
+      <button type="button" data-cardk="yh" data-d="-1" aria-label="Home yellow minus">🟨−</button><button type="button" data-cardk="yh" data-d="1" aria-label="Home yellow plus">🟨+</button>
+      <button type="button" data-cardk="rh" data-d="-1" aria-label="Home red minus">🟥−</button><button type="button" data-cardk="rh" data-d="1" aria-label="Home red plus">🟥+</button>
+      <span class="muted">v</span>
+      <button type="button" data-cardk="ya" data-d="-1" aria-label="Away yellow minus">🟨−</button><button type="button" data-cardk="ya" data-d="1" aria-label="Away yellow plus">🟨+</button>
+      <button type="button" data-cardk="ra" data-d="-1" aria-label="Away red minus">🟥−</button><button type="button" data-cardk="ra" data-d="1" aria-label="Away red plus">🟥+</button>
+    </div>
+    </div>
+    <div class="st-pane" role="tabpanel" id="st-pane-viewers" aria-labelledby="st-tab-viewers" hidden>
+    <div class="st-lbl">Viewer cards · Select a challenge to review</div>
+    <div class="st-row">
+      <input id="s-from" placeholder="From (name, optional)" aria-label="Viewer name" style="flex:1;min-width:160px">
+    </div>
+    <div class="ev-tiles st-tiles" id="s-cards"></div>
+    </div>
+    <div class="st-pane" role="tabpanel" id="st-pane-pictures" aria-labelledby="st-tab-pictures" hidden>
     <div class="st-lbl">Pictures in Fitball · only on this computer, for your stream</div>
     <div class="st-row">
       <label class="small muted">Camera frame
@@ -431,29 +456,13 @@
       <span class="small muted">On the owner's computer: starts <b>fitcam wifi webcam</b> and shows it in the camera frame. Chrome asks once to open "Fitball phone camera": tick Always allow.</span>
     </div>
     <p class="small muted" id="pic-note" style="margin:0">Chrome asks which window or screen to show each time the page opens. For the phone camera run <b>fitcam webcam</b> and pick "Fitball cam".</p>
-    <div class="st-row st-score-ed">
-      <input id="s-home-in" aria-label="Home team" placeholder="Home">
-      <button type="button" data-goal="h" data-d="-1" aria-label="Home goal minus">−</button>
-      <button type="button" data-goal="h" data-d="1" aria-label="Home goal plus">+</button>
-      <span class="muted">v</span>
-      <button type="button" data-goal="a" data-d="-1" aria-label="Away goal minus">−</button>
-      <button type="button" data-goal="a" data-d="1" aria-label="Away goal plus">+</button>
-      <input id="s-away-in" aria-label="Away team" placeholder="Away">
     </div>
-    <div class="st-row st-score-ed st-cards-ed">
-      <span class="muted">Cards</span>
-      <button type="button" data-cardk="yh" data-d="-1" aria-label="Home yellow minus">🟨−</button><button type="button" data-cardk="yh" data-d="1" aria-label="Home yellow plus">🟨+</button>
-      <button type="button" data-cardk="rh" data-d="-1" aria-label="Home red minus">🟥−</button><button type="button" data-cardk="rh" data-d="1" aria-label="Home red plus">🟥+</button>
-      <span class="muted">v</span>
-      <button type="button" data-cardk="ya" data-d="-1" aria-label="Away yellow minus">🟨−</button><button type="button" data-cardk="ya" data-d="1" aria-label="Away yellow plus">🟨+</button>
-      <button type="button" data-cardk="ra" data-d="-1" aria-label="Away red minus">🟥−</button><button type="button" data-cardk="ra" data-d="1" aria-label="Away red plus">🟥+</button>
-    </div>
-    
-    <div class="st-lbl">Viewer cards · Select a challenge to review</div>
-    <div class="st-row">
-      <input id="s-from" placeholder="From (name, optional)" aria-label="Viewer name" style="flex:1;min-width:160px">
-    </div>
-    <div class="ev-tiles st-tiles" id="s-cards"></div>
+    <div class="st-pane" role="tabpanel" id="st-pane-stream" aria-labelledby="st-tab-stream" hidden>
+    <section id="studio"><h2>Broadcast presets</h2>
+    <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
+    <small class="muted">Press H or tap the bottom-right corner to return from clean view.</small><div class="mode-list"></div>
+    <p id="studio-status" role="status"></p>
+    <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button type="button" id="screen-expand" hidden>Full-screen phone</button><button id="phone-stop" hidden>Stop phone camera</button><button id="studio-stop">Stop both sources</button></div></section>
     <div class="st-row">
       <label class="small muted">Background
         <select id="s-bg"><option value="dark">Dark</option><option value="green">Green screen</option><option value="clear">See-through (OBS)</option></select></label>
@@ -462,6 +471,8 @@
       <button type="button" id="s-clear">Clear tonight's pain</button>
     </div>
     <p class="small muted" id="s-ratio-note" style="margin:0" hidden></p>
+    </div>
+    </div>
   </div>
   <button type="button" class="st-show" id="s-show" aria-keyshortcuts="H" hidden aria-label="Show controls (H)">⚙</button>
 </section>

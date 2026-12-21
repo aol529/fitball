@@ -72,3 +72,26 @@
   $('s-show').onclick = () => setClean(false);
   $('s-bg').onchange = () => { document.body.classList.toggle('st-green', $('s-bg').value === 'green'); document.body.classList.toggle('st-clear', $('s-bg').value === 'clear'); };
   $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [] }; saveStats(); };
+
+  /* Live controls in tabs: Match, Viewers, Pictures, Stream. Wide screens always show one
+     (the last used); narrow screens start closed and a second tap closes the open one. */
+  {
+    const tabs = Array.from($('st-tabs').children), KEY = 'fitball-live-tab';
+    const narrow = () => matchMedia('(max-width:899px),(orientation:portrait) and (max-width:1199px)').matches;
+    const show = tab => {
+      tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on || (!tab && t === tabs[0]) ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+      if (tab) try { localStorage.setItem(KEY, tab.id); } catch (e) {}
+    };
+    tabs.forEach((t, i) => {
+      t.onclick = () => show(narrow() && t.getAttribute('aria-selected') === 'true' ? null : t);
+      t.onkeydown = e => {
+        const to = { ArrowLeft: (i + 3) % 4, ArrowRight: (i + 1) % 4, Home: 0, End: 3 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault(); e.stopPropagation(); show(tabs[to]); tabs[to].focus();
+      };
+    });
+    let last = null; try { last = tabs.find(t => t.id === localStorage.getItem(KEY)); } catch (e) {}
+    show(narrow() ? null : (last || tabs[0]));
+    // Turning a phone or resizing to wide: make sure one tab is open beside the picture.
+    addEventListener('resize', () => { if (!narrow() && !tabs.some(t => t.getAttribute('aria-selected') === 'true')) show(last || tabs[0]); });
+  }
