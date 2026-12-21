@@ -158,6 +158,16 @@
   .sheet-head button{ min-height:48px; }
   .keys-box{ max-height:85dvh; overflow:auto; }
   .keys-table td:first-child{ white-space:nowrap; }
+  /* Wide screens: the shortcut pop-up shows the whole list in two columns, no scrolling. */
+  @media (min-width:900px){
+    .keys-box{ max-width:1120px; }
+    #sheet-keys{ display:grid; grid-auto-flow:column; grid-template-rows:repeat(13,auto); column-gap:28px; }
+    #sheet-keys tbody{ display:contents; }
+    #sheet-keys tr{ display:grid; grid-template-columns:150px 1fr; align-items:center; }
+    #sheet-keys td{ padding-top:3px; padding-bottom:3px; }
+    #sheet-keys kbd{ padding:0 6px; border-bottom-width:2px; }
+    .keys-box .sheet-head{ margin-bottom:6px; }
+  }
   kbd{ display:inline-block; min-width:1.6em; padding:2px 7px; border:1px solid var(--line); border-bottom-width:3px; border-radius:6px;
     background:var(--surface2); font:inherit; font-size:.9em; font-weight:700; text-align:center; }
   @media (hover:none) and (pointer:coarse){ .kbd-only{ display:none !important; } }   /* phones: no keyboard */
