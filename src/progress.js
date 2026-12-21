@@ -64,6 +64,7 @@ function renderFitballProgress(history){
   const names=['Finishes',...fbMetrics.map(x=>x[1])];
   const value=(n,i)=>i===0?String(n):fbValue(fbMetrics[i-1][0],n);
   el('body').hidden=!p.done.length;
+  document.getElementById('first-finish').hidden=!!p.done.length;
   el('note').textContent=p.done.length?'Active time includes only recorded durations. Times are in minutes and seconds.':'Finish a match to see your progress. Stopped sessions stay in history.';
   if(!p.done.length)return;
   el('totals').innerHTML=p.totals.map((n,i)=>'<div><strong>'+value(n,i)+'</strong>'+names[i]+'</div>').join('');

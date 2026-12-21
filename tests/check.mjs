@@ -43,3 +43,11 @@ for(const [path,expected] of [['',cached],['index.html',cached],['unrelated.html
  assert.equal(await response,expected);
 }
 console.log('PASS assets, IDs, match timing, history, records and offline navigation');
+
+// Nodes used on startup, including empty progress and the local theme editor.
+{
+ const page = (await import('node:fs')).readFileSync('_site/index.html','utf8');
+ for(const name of ['first-finish','fp-body','club-label','club-list','kit-file','kit-primary','kit-secondary','badge-home','badge-away','kit-save','kit-reset','kit-remove','active-badge'])
+   if(!page.includes('id="'+name+'"'))throw new Error('Missing startup element '+name);
+ console.log('PASS theme and progress markup');
+}

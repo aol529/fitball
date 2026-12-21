@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@@styles/base.css@@</style>
-<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style><style>@@styles/hybrid.css@@</style></head>
+<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style><style>@@styles/hybrid.css@@</style><style>@@styles/system.css@@</style></head>
 <body>
 <div id="goal-pop" role="status" hidden></div><header class="topbar">
   <div class="topbar-in">
@@ -35,7 +35,7 @@
     <h1>ONE BALL. <br>SIX MOVES. <br><em>90 MINUTES.</em></h1>
     <div id="ball-note" aria-live="polite">Tap a figure to preview a block.</div></div>
   </div>
-  <div id="md-teams"><label>Home<input id="quick-home" placeholder="Home" maxlength="40"></label><b>VS</b><label>Away<input id="quick-away" placeholder="Away" maxlength="40"></label></div></section>
+  <div id="md-teams"><label><span id="badge-home"></span>Home<input id="quick-home" placeholder="Home" maxlength="40"></label><b>VS</b><label><span id="badge-away"></span>Away<input id="quick-away" placeholder="Away" maxlength="40"></label></div></section>
   <div class="fixture-wrap" id="fixture-panel" hidden><a class="fixture" href="#live"><h1>Matchday</h1>
   <div class="fixture-row"><span id="md-home"></span><strong id="md-score"></strong><span id="md-away"></span></div>
   <small>Open live scoreboard · Edit teams and goals ↗</small></a>
@@ -58,11 +58,11 @@
       <div class="controls">
         <button type="button" class="primary" id="go">Kick off</button>
         <button type="button" id="ht">Half-time</button>
-        <button type="button" data-nudge="-10" title="Clock back 10 s (←)">⏪ 10 s</button>
-        <button type="button" data-nudge="10" title="Clock forward 10 s (→)">10 s ⏩</button>
+        <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
+        <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
         <button type="button" id="reset">Reset</button>
-        <button type="button" id="voice-btn" aria-pressed="false">🔈 Voice off</button>
-        <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
+        <button type="button" id="voice-btn" aria-pressed="false">Voice off</button>
+        <button type="button" class="kbd-only" data-keys>Keys</button>
       </div>
     </div>
     <div class="alt-actions"><button id="join-toggle" aria-expanded="false" aria-controls="join-panel">Join match</button><button id="schedule-toggle" aria-expanded="false" aria-controls="ko-row">Schedule</button></div>
@@ -72,7 +72,7 @@
       <button type="button" id="ko-set">Set kickoff</button>
       <span id="ko-status" hidden></span>
       <label class="wk" id="ko-weekly-l" hidden><input type="checkbox" id="ko-weekly"> Every week</label>
-      <button type="button" id="ko-cal" hidden>📅 Add an alarm to my calendar</button>
+      <button type="button" id="ko-cal" hidden>Add an alarm to my calendar</button>
       <button type="button" id="ko-cancel" hidden>Cancel</button>
     </div>
     <div class="sync" id="join-panel" hidden>Set the clock to match your screen
@@ -107,24 +107,24 @@
   <div class="events" id="events"></div>
   <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
-</section><section class="page" hidden id="page-progress"><h2 id="progress-title" tabindex="-1">My progress</h2>
-<section class="card" id="fp"><p class="small muted" id="fp-note"></p>
+</section><section class="page" hidden id="page-progress"><h2 id="progress-title" tabindex="-1">My <span>progress</span></h2>
+<section class="card" id="fp"><div id="first-finish" hidden><b>Build your match record</b><a href="#play">Go to Matchday →</a></div><p class="small muted" id="fp-note"></p>
 <div id="fp-body" hidden>
 <p id="fp-mix"></p><div id="fp-totals"></div>
-<h3>This week · Finishes</h3><div id="fp-week"></div>
+<div class="duo"><section><h3>This week · Finishes</h3><div id="fp-week"></div>
 <p id="fp-streak"></p><small class="muted">One finish per day keeps your streak going. Today is still open.</small>
-<h3>Month to date</h3><table id="fp-month"></table>
+</section><section><h3>Month to date</h3><table id="fp-month"></table></section></div>
 <h3>Personal bests · All finishes</h3><div class="fb-grid" id="fp-best"></div>
 <label>Recent finishes <select id="fp-metric"><option value="0">Estimated reps</option><option value="1">Burpees</option><option value="2">Hold time</option><option value="3">Active time</option></select></label>
 <div id="fp-sessions"></div><small class="muted">Latest eight finishes, oldest first · ★ Personal best</small>
 </div></section>
-</section><section class="page" hidden id="page-history"><h2 id="history-title" tabindex="-1">Match history</h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
+</section><section class="page" hidden id="page-history"><h2 id="history-title" tabindex="-1">Match <span>history</span></h2><div class="card"><details><summary>Records and trophies · All saved matches</summary><p id="md-total"></p></details>
 <div class="history-tools">
 <label>Result<select id="history-status"><option>All</option><option>Full match</option><option>Partial match</option><option value="Completed">Completed (legacy)</option><option>Stopped</option></select></label>
 <label>Period<select id="history-period"><option value="0">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
 <button type="button" id="history-export">Export CSV</button><button type="button" id="history-delete">Delete all</button></div>
 <p id="history-summary" role="status"></p><div id="md-results"></div><small class="muted"><span id="history-nav" hidden><button id="older-prev">Previous</button> <span id="page-num"></span> <button id="older-next">Next</button><br></span>History is stored in this browser. Filters apply across all pages. Completed means the start was unknown. Reps are estimates from the clock.</small></div>
-  <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">📱 Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
+  <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
   <p class="small muted">The founding red and white theme celebrates an Arsenal supporter on the Fitball team.</p>
 </section>
 
@@ -133,7 +133,7 @@
   <h1>The <span>Rules</span></h1>
   <p class="tag">The standard game. Your own reps, timers and exercises live on <a href="#settings" style="color:var(--gold)">Settings</a>.</p>
 
-  <h2>Six 15-minute blocks</h2>
+<div class="duo"><section>  <h2>Six 15-minute blocks</h2>
   <div class="card">
     <p style="margin-top:0">The match clock is split into six blocks. On each set minute, do a set of that block's movement and rest for the rest of the minute.</p>
     <table>
@@ -147,36 +147,6 @@
       <tr><td>6</td><td>75–90</td><td>Vertical push</td></tr>
     </table>
     <p class="small muted">Stoppage time carries on the current block: a 45+3 first half ends with 3 more minutes of horizontal push.</p>
-  </div>
-
-  <h2>Events</h2>
-  <div class="card">
-    <p style="margin-top:0">Finish the minute you're in: an event starts at the top of the next minute and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on the minute after.</p>
-    <p class="small muted">Choose a version you can perform with control. Stop if you feel pain, dizziness or unusual discomfort; you can skip any event. Do a handstand or headstand only against a wall and only if you already can; hang only from something solid.</p>
-    <h3>Holds · stop at the cue or the time limit</h3>
-    <table>
-      <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
-      <tr><td>Yellow card</td><td>Wall sit</td><td>Play restarts</td></tr>
-      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td><td>The kick is taken</td></tr>
-      <tr><td>Free kick, leg foul</td><td>Horse stance</td><td>The kick is taken</td></tr>
-      <tr><td>Handball</td><td>Handstand</td><td>You come down, or the cap</td></tr>
-      <tr><td>Headed goal</td><td>Headstand</td><td>You come down, or the cap</td></tr>
-      <tr><td>Keeper save with the hands</td><td>Plank</td><td>Ball back in play, or the cap</td></tr>
-    </table>
-    <h3>Sets: you know the dose</h3>
-    <table>
-      <tr><th>Event</th><th>Set</th></tr>
-      <tr><td>Keeper save with the legs</td><td>8 leg drops or dead bugs</td></tr>
-      <tr><td>Red card</td><td>1 burpee per minute left in the match, up to your tier's cap</td></tr>
-    </table>
-    <h3>Triggers</h3>
-    <ul>
-      <li><b>Handball</b> counts every time it's called.</li>
-      <li><b>Header</b> counts only for a headed goal, not a defensive header.</li>
-      <li><b>Keeper saves</b> count for any save with the hands or the legs.</li>
-      <li><b>Red card:</b> a 90th-minute red is 1 burpee; a 10th-minute red is 80, cut to your cap.</li>
-    </ul>
-    <p class="small muted">Not events: stoppage time (it just extends the block), substitutions, corners, offsides, throw-ins.</p>
   </div>
 
   <h2>Before kickoff</h2>
@@ -209,6 +179,36 @@
     </ul>
   </div>
 
+</section><section>  <h2>Events</h2>
+  <div class="card">
+    <p style="margin-top:0">Finish the minute you're in: an event starts at the top of the next minute and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on the minute after.</p>
+    <p class="small muted">Choose a version you can perform with control. Stop if you feel pain, dizziness or unusual discomfort; you can skip any event. Do a handstand or headstand only against a wall and only if you already can; hang only from something solid.</p>
+    <h3>Holds · stop at the cue or the time limit</h3>
+    <table>
+      <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
+      <tr><td>Yellow card</td><td>Wall sit</td><td>Play restarts</td></tr>
+      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td><td>The kick is taken</td></tr>
+      <tr><td>Free kick, leg foul</td><td>Horse stance</td><td>The kick is taken</td></tr>
+      <tr><td>Handball</td><td>Handstand</td><td>You come down, or the cap</td></tr>
+      <tr><td>Headed goal</td><td>Headstand</td><td>You come down, or the cap</td></tr>
+      <tr><td>Keeper save with the hands</td><td>Plank</td><td>Ball back in play, or the cap</td></tr>
+    </table>
+    <h3>Sets: you know the dose</h3>
+    <table>
+      <tr><th>Event</th><th>Set</th></tr>
+      <tr><td>Keeper save with the legs</td><td>8 leg drops or dead bugs</td></tr>
+      <tr><td>Red card</td><td>1 burpee per minute left in the match, up to your tier's cap</td></tr>
+    </table>
+    <h3>Triggers</h3>
+    <ul>
+      <li><b>Handball</b> counts every time it's called.</li>
+      <li><b>Header</b> counts only for a headed goal, not a defensive header.</li>
+      <li><b>Keeper saves</b> count for any save with the hands or the legs.</li>
+      <li><b>Red card:</b> a 90th-minute red is 1 burpee; a 10th-minute red is 80, cut to your cap.</li>
+    </ul>
+    <p class="small muted">Not events: stoppage time (it just extends the block), substitutions, corners, offsides, throw-ins.</p>
+  </div>
+
   <h2 id="keys-help">Keyboard shortcuts</h2>
   <div class="card">
     <p style="margin-top:0"><b>How to use them:</b> on a computer, open the game in the browser and click once on an empty part of the page
@@ -216,12 +216,69 @@
       Press <kbd>?</kbd> any time to see this list over the game. They don't work while you're typing a name or a score.</p>
     <table class="keys-table" id="rules-keys"></table>
   </div>
-</section>
+</section></div></section>
 
 <!-- ============ SETTINGS ============ -->
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
+<section class="card theme-card">
+<div class="theme-head"><div id="active-badge"></div><div><small>CLUB THEME</small><h2 id="club-label"></h2></div></div>
+<details><summary>Choose club</summary><div id="club-list" role="group" aria-label="Clubs"></div></details>
+<details><summary>Customise colours and badge</summary>
+<div class="palette"><label>Primary <input type="color" id="kit-primary"></label><label>Secondary <input type="color" id="kit-secondary"></label>
+<button id="kit-save">Apply colours</button><button id="kit-reset">Reset colours</button></div>
+<p class="small muted">Choose a permitted PNG or JPEG up to 5 MB. The badge stays in this browser.</p>
+<label class="file-label">Club badge <input type="file" id="kit-file" accept="image/png,image/jpeg"></label>
+<button id="kit-remove">Use initials</button></details>
+<p id="club-status" class="small muted" role="status"></p></section>
+  <div class="card set-note">
+    <span class="small muted" id="set-status">Using the standard rules.</span>
+    <button type="button" id="set-reset">Back to the standard rules</button>
+  </div>
+
+<div class="duo"><section>  <h2>Reps per set</h2>
+  <div class="card grid-in" id="set-reps"></div>
+
+  <h2>Ticker</h2>
+  <section class="card" id="set-ticker">
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk-on" style="width:auto"> Scrolling strip on the Live page and the match view</label>
+    <p class="small muted" style="margin:6px 0">Shows what just happened (goals, cards, events), what's next, and what each match event costs.</p>
+    <div class="cam-opts"><span class="small muted">Speed</span> <button type="button" data-tk="40">Slow</button> <button type="button" data-tk="70">Normal</button> <button type="button" data-tk="110">Fast</button></div>
+  </section>
+
+</section><section>  <h2>Timers</h2>
+  <div class="card grid-in" id="set-timers"></div>
+
+  <h2>Voice</h2>
+  <div class="card grid-in" id="set-voice">
+    <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Turn it on with ♪ on Play.</p>
+    <label class="small">Voice <select id="v-voice"></select></label>
+    <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="v-warn" style="width:auto"> Say “ten seconds” before each set</label>
+    <div><button type="button" id="v-test">▶ Test the voice</button></div>
+    <p class="small muted" style="margin:0" id="v-none" hidden>This browser can't speak. Try Chrome on Android, or Safari.</p>
+  </div>
+
+</section></div>  <h2>Exercises</h2>
+  <div class="card" id="set-moves"></div>
+  <h2>Streaming</h2>
+  <section class="card"><h3>Broadcast presets</h3><div class="mode-list"></div>
+  <p class="small muted">Custom restores your previous frame. Layouts without a camera stop its feed. Audio only stops both video sources and turns on spoken cues.</p>
+  <p id="mode-feedback" role="status"></p><a id="studio-link" href="#live">Preview in Live ↗</a></section>
+  <section class="card" id="cam-set">
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Make room for my camera (Shift+C)</label>
+    <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame: its size and place in OBS pixels (1280 × 720) are written inside it.</p>
+    <div class="cam-opts" style="display:grid;gap:8px">
+      <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
+      <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
+      <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
+      <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:4:3">A bit wide 4:3</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
+      <div><span class="small muted">Stream screen</span> <button type="button" data-cam="ratio:fill">Fill the window</button> <button type="button" data-cam="ratio:16:9">16:9</button> <button type="button" data-cam="ratio:4:3">4:3</button> <button type="button" data-cam="ratio:1:1">Square</button> <button type="button" data-cam="ratio:9:16">9:16 vertical</button></div>
+      <p class="small muted" style="margin:0">Stream screen: lays the Live page out in that shape, with black round it. Set the same shape as OBS's canvas; the Live page tells you how to crop.</p>
+      <div><span class="small muted">Place</span> <button type="button" data-cam="at:top">Top</button> <button type="button" data-cam="at:middle">Middle</button> <button type="button" data-cam="at:bottom">Bottom</button></div>
+    </div>
+  </section>
   <details class="card" id="providers">
     <summary>Live football · Provider shortlist</summary>
     <p class="small muted">Planning only · Manual play is active. Save candidates here for a future connection. This list stays in this browser.</p>
@@ -241,57 +298,6 @@
     <p id="candidate-status" class="small muted" role="status"></p>
     <p class="small muted">After choosing a provider, connect it through a server. Test broadcast delay, reminders and manual override before enabling automatic events.</p>
   </details>
-  <h2 id="club-label">Club colours</h2>
-  <section class="card"><div id="club-list" role="group" aria-labelledby="club-label"></div>
-  <p id="club-status" class="small muted" role="status"></p>
-  <small>Arsenal is the founding theme. Change team names on Matchday or the live scoreboard.</small></section>
-  <h2>Streaming</h2>
-  <section class="card"><h3>Broadcast presets</h3><div class="mode-list"></div>
-  <p class="small muted">Custom restores your previous frame. Layouts without a camera stop its feed. Audio only stops both video sources and turns on spoken cues.</p>
-  <p id="mode-feedback" role="status"></p><a id="studio-link" href="#live">Preview in Live ↗</a></section>
-  <section class="card" id="cam-set">
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Make room for my camera (Shift+C)</label>
-    <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame: its size and place in OBS pixels (1280 × 720) are written inside it.</p>
-    <div class="cam-opts" style="display:grid;gap:8px">
-      <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
-      <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
-      <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
-      <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:4:3">A bit wide 4:3</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
-      <div><span class="small muted">Stream screen</span> <button type="button" data-cam="ratio:fill">Fill the window</button> <button type="button" data-cam="ratio:16:9">16:9</button> <button type="button" data-cam="ratio:4:3">4:3</button> <button type="button" data-cam="ratio:1:1">Square</button> <button type="button" data-cam="ratio:9:16">9:16 vertical</button></div>
-      <p class="small muted" style="margin:0">Stream screen: lays the Live page out in that shape, with black round it. Set the same shape as OBS's canvas; the Live page tells you how to crop.</p>
-      <div><span class="small muted">Place</span> <button type="button" data-cam="at:top">Top</button> <button type="button" data-cam="at:middle">Middle</button> <button type="button" data-cam="at:bottom">Bottom</button></div>
-    </div>
-  </section>
-  <div class="card set-note">
-    <span class="small muted" id="set-status">Using the standard rules.</span>
-    <button type="button" id="set-reset">Back to the standard rules</button>
-  </div>
-
-  <h2>Reps per set</h2>
-  <div class="card grid-in" id="set-reps"></div>
-
-  <h2>Timers</h2>
-  <div class="card grid-in" id="set-timers"></div>
-
-  <h2>Ticker</h2>
-  <section class="card" id="set-ticker">
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk-on" style="width:auto"> Scrolling strip on the Live page and the match view</label>
-    <p class="small muted" style="margin:6px 0">Shows what just happened (goals, cards, events), what's next, and what each match event costs.</p>
-    <div class="cam-opts"><span class="small muted">Speed</span> <button type="button" data-tk="40">Slow</button> <button type="button" data-tk="70">Normal</button> <button type="button" data-tk="110">Fast</button></div>
-  </section>
-
-  <h2>Voice</h2>
-  <div class="card grid-in" id="set-voice">
-    <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Turn it on with 🔈 on Play.</p>
-    <label class="small">Voice <select id="v-voice"></select></label>
-    <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="v-warn" style="width:auto"> Say “ten seconds” before each set</label>
-    <div><button type="button" id="v-test">▶ Test the voice</button></div>
-    <p class="small muted" style="margin:0" id="v-none" hidden>This browser can't speak. Try Chrome on Android, or Safari.</p>
-  </div>
-
-  <h2>Exercises</h2>
-  <div class="card" id="set-moves"></div>
 </section>
 
 <!-- ============ LIVE (stream screen) ============ -->
@@ -303,7 +309,7 @@
     </div>
     <div class="st-mid">
       <aside class="st-rules" id="s-rules" aria-label="Rules"></aside>
-      <div class="st-cam" id="s-cam" aria-hidden="true"><span>📷 Camera<br><small id="s-cam-size"></small></span></div>
+      <div class="st-cam" id="s-cam" aria-hidden="true"><span>Camera<br><small id="s-cam-size"></small></span></div>
       <div class="ring st-ring">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="92"></circle><circle class="arc" id="s-ring-arc" cx="100" cy="100" r="92"></circle></svg>
         <div class="ring-in">
@@ -329,7 +335,7 @@
     <div class="st-pic pic-tr" id="s-pic" hidden><span>🖥 Picture box<br><small>Click to choose what it shows</small></span></div>
   </div></div>
 
-  <button id="studio-open" type="button">Controls ↓</button>
+  <a href="#play" class="live-return">← Matchday</a><button id="studio-open" type="button">Controls ↓</button>
   <div class="st-ctrl" id="s-ctrl">
     <section id="studio"><h2>Broadcast presets</h2>
     <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
@@ -339,11 +345,11 @@
     <div class="st-row">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
-      <button type="button" data-nudge="-10" title="Clock back 10 s (←)">⏪ 10 s</button>
-      <button type="button" data-nudge="10" title="Clock forward 10 s (→)">10 s ⏩</button>
-      <button type="button" id="s-voice">🔈 Voice off</button>
+      <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
+      <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
+      <button type="button" id="s-voice">Voice off</button>
       <button type="button" id="s-hide">🎥 Hide controls</button>
-      <button type="button" class="kbd-only" data-keys>⌨ Keys</button>
+      <button type="button" class="kbd-only" data-keys>Keys</button>
       <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
     </div>
     <div class="st-row">
@@ -410,7 +416,7 @@
 
 <footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>
 </main>
-<aside id="cam-dock" hidden aria-hidden="true"><div id="cam-box"><span>📷 Camera<br><small id="cam-size"></small></span></div><div class="cam-brand">Fitball · Matchday</div></aside>
+<aside id="cam-dock" hidden aria-hidden="true"><div id="cam-box"><span>Camera<br><small id="cam-size"></small></span></div><div class="cam-brand">Fitball · Matchday</div></aside>
 
 <!-- ============ MATCH VIEW (during a half) ============ -->
 <dialog id="blocks-dialog"><button id="close-ball">Close ×</button><h2>Match plan</h2><div class="game-ball" id="plan-ball"></div><p id="plan-note" aria-live="polite"></p><small>Tap a figure to preview its block. The clock keeps its current state.</small></dialog>
@@ -418,9 +424,9 @@
   <div><div class="mv-strip"><button id="open-ball" aria-label="View six exercise blocks"><span class="game-ball" id="tiny-ball"></span></button><b id="mv-score"></b><span id="mv-step"></span><button id="focus-toggle" aria-pressed="false">Focus</button></div><div class="mv-top">
     <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
     <div class="mv-tools">
-      <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">⏪</button>
-      <button type="button" data-nudge="10" aria-label="Clock forward 10 seconds" title="Forward 10 s (→)">⏩</button>
-      <button type="button" id="mv-voice" aria-label="Voice">🔈</button>
+      <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">−10</button>
+      <button type="button" data-nudge="10" aria-label="Clock forward 10 seconds" title="Forward 10 s (→)">+10</button>
+      <button type="button" id="mv-voice" aria-label="Voice">♪</button>
       <button type="button" id="mv-full" aria-label="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button type="button" id="mv-more">⋯ More</button>
     </div>
@@ -460,7 +466,7 @@
 </div>
 <div class="sheet" id="keys" hidden>
   <div class="sheet-box keys-box" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
-    <div class="sheet-head">⌨ Keyboard shortcuts <button type="button" id="keys-x">Close</button></div>
+    <div class="sheet-head">Keyboard shortcuts <button type="button" id="keys-x">Close</button></div>
     <p class="small muted" style="margin-top:0">Click an empty part of the page first (not a text box), then press a key. <kbd>?</kbd> opens and closes this list.</p>
     <table class="keys-table" id="sheet-keys"></table>
   </div>

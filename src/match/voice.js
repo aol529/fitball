@@ -22,9 +22,9 @@
   function drawVoiceBtn(){
     const b = $('voice-btn');
     b.hidden = !canSpeak;
-    b.textContent = voice.on ? '🔊 Voice on' : '🔈 Voice off';
+    b.textContent = voice.on ? 'Voice on' : 'Voice off';
     b.setAttribute('aria-pressed', String(voice.on));
-    $('mv-voice').textContent = voice.on ? '🔊' : '🔈';
+    $('mv-voice').textContent = voice.on ? '♪' : '×';
     $('mv-voice').setAttribute('aria-label', voice.on ? 'Voice on' : 'Voice off');
     $('mv-voice').hidden = !canSpeak;
   }
