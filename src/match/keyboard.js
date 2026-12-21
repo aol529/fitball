@@ -23,7 +23,8 @@
     ['Shift+V', 'Voice on / off', () => $('voice-btn').click()],
     ['Shift+C', 'Camera box on / off (for the stream)', () => { $('cam-on').click(); }],
     ['Shift+F', 'Full screen on / off', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }],
-    ['H', 'Live page: hide / show the controls (for the stream)', null],
+    ['C', 'Live: start webcam / stop all webcam feeds', () => $('webcam-toggle').click()],
+    ['H', 'Live: hide / show controls', () => setClean(!document.body.classList.contains('clean'))],
     ['Esc', 'Done (hold timer) · close a list', null],
     ['?', 'Show / hide this list', () => { $('keys').hidden = !$('keys').hidden; }]
   ];
@@ -33,7 +34,7 @@
   $('keys-x').onclick = () => { $('keys').hidden = true; };
   $('keys').onclick = e => { if (e.target === $('keys')) $('keys').hidden = true; };
   document.addEventListener('keydown', e => {
-    if($('blocks-dialog').open)return;
+    if(e.defaultPrevented || e.isComposing || $('blocks-dialog').open)return;
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const el = document.activeElement;
     if (el && (/INPUT|SELECT|TEXTAREA/.test(el.tagName) || el.isContentEditable)) return;
@@ -42,6 +43,7 @@
     if (e.key === 'Escape' && !$('keys').hidden){ $('keys').hidden = true; return; }
     const arrow = { ArrowLeft: '←', ArrowRight: '→' }[e.key];
     let name = e.key === '?' ? '?' : e.key === ' ' && !e.shiftKey ? 'Space' : arrow ? (e.shiftKey ? 'Shift+' : '') + arrow : null;
+    if (page === 'live' && !e.shiftKey && /^[ch]$/i.test(e.key)) name=e.key.toUpperCase();
     if (!name && e.shiftKey){   // Shift+letter / Shift+digit
       const d = /^Digit(\d)$/.exec(e.code), l = /^Key([A-Z])$/.exec(e.code);
       name = 'Shift+' + (d ? d[1] : l ? l[1] : e.key.toUpperCase());

@@ -70,6 +70,5 @@
   }
   $('s-hide').onclick = () => setClean(true);
   $('s-show').onclick = () => setClean(false);
-  document.addEventListener('keydown', e => { if (!e.repeat && page === 'live' && e.key === 'h' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !/INPUT|SELECT/.test(document.activeElement.tagName)) setClean(!document.body.classList.contains('clean')); });
   $('s-bg').onchange = () => { document.body.classList.toggle('st-green', $('s-bg').value === 'green'); document.body.classList.toggle('st-clear', $('s-bg').value === 'clear'); };
   $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [] }; saveStats(); };

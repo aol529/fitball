@@ -1,0 +1,31 @@
+<script>
+let stops=0,requests=0,late=false,resolveLate;
+const stream=()=>{const t={stop(){stops++},addEventListener(){}};
+return {getVideoTracks:()=>[t],getTracks:()=>[t]}};
+Object.defineProperty(navigator,'mediaDevices',{value:{enumerateDevices:async()=>[],
+getUserMedia:async()=>{requests++;return late?new Promise(r=>resolveLate=r):stream()},
+getDisplayMedia:async()=>stream()}});
+Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{writable:true,value:null});
+HTMLMediaElement.prototype.play=async()=>{};
+addEventListener('load',async()=>{
+ const key=(key,other={})=>document.dispatchEvent(new KeyboardEvent('keydown',{key,...other}));
+ const el=id=>document.getElementById(id),wait=()=>new Promise(r=>setTimeout(r,30));
+ const check=(v,name)=>{if(!v)throw Error(name)};
+ try{
+ key('c');await wait();check(!requests,'outside Live');
+ location.hash='live';await wait();
+ el('s-home-in').focus();key('c');key('h');el('s-home-in').blur();
+ key('c',{repeat:true});key('c',{ctrlKey:true});await wait();
+ check(!requests&&!document.body.classList.contains('clean'),'guards');
+ key('h');check(document.body.classList.contains('clean'),'hide');
+ key('c');await wait();check(requests===1&&el('s-cam').querySelector('video'),'start');
+ key('c');check(stops===1&&!el('s-cam').querySelector('video'),'stop');
+ key('h');check(!document.body.classList.contains('clean'),'restore');
+ late=true;key('c');await wait();key('c');resolveLate(stream());await wait();
+ check(stops===2&&!el('s-cam').querySelector('video'),'cancel');
+ late=false;el('pic-cam').value='window';el('pic-cam').onchange();await wait();
+ key('c');await wait();key('c');check(stops===3&&el('s-cam').querySelector('video'),'preserve screen');
+ el('studio-stop').click();console.error('PASS Live shortcuts')
+ }catch(e){console.error('FAIL '+e.message+' '+e.stack)}
+});
+</script>

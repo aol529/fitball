@@ -341,14 +341,14 @@
     <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
     <small class="muted">Press H or tap the bottom-right corner to return from clean view.</small><div class="mode-list"></div>
     <p id="studio-status" role="status"></p>
-    <div class="st-row"><button id="studio-preview">Preview</button><button id="studio-clean">Clean view · H</button><button id="studio-stop">Stop both sources</button></div></section>
+    <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button id="studio-stop">Stop both sources</button></div></section>
     <div class="st-row">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
       <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
       <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
       <button type="button" id="s-voice">Voice off</button>
-      <button type="button" id="s-hide">🎥 Hide controls</button>
+      <button type="button" id="s-hide" aria-keyshortcuts="H">Hide controls · H</button>
       <button type="button" class="kbd-only" data-keys>Keys</button>
       <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
     </div>
@@ -411,7 +411,7 @@
     </div>
     <p class="small muted" id="s-ratio-note" style="margin:0" hidden></p>
   </div>
-  <button type="button" class="st-show" id="s-show" hidden aria-label="Show controls">⚙</button>
+  <button type="button" class="st-show" id="s-show" aria-keyshortcuts="H" hidden aria-label="Show controls (H)">⚙</button>
 </section>
 
 <footer>Football Workout Game · made for watching a match, not for a club or league.<br><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk" style="color:var(--gold)">Get the Fitball Android app</a></footer>

@@ -11,8 +11,31 @@
   const frames=slot=>slot==='cam'? [$('s-cam'),$('cam-box')] : [pic];
   const sel=slot=>slot==='cam'? $('pic-cam') : $('pic-box');
   const can=!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const toggle=$('webcam-toggle'), pending={cam:false,box:false};
+  const webcamSlots=()=>['cam','box'].filter(slot=>st[slot]==='webcam' && (streams[slot] || pending[slot]));
+  function updateToggle(){
+    const slots=webcamSlots();
+    toggle.disabled=!can;
+    toggle.textContent=slots.length ? (slots.some(s=>streams[s])?'Stop camera · C':'Cancel camera · C') : 'Start camera · C';
+    toggle.setAttribute('aria-pressed',String(slots.length>0));
+  }
+  // C / the toggle: once the phone camera buttons have been used here, it starts and stops fitcam too.
+  const usesPhone=()=>localStorage.getItem('fitball-phonecam')==='1';
+  toggle.onclick=()=>{
+    const slots=webcamSlots();
+    if(slots.length){
+      for(const slot of slots) start(slot,'none',true);
+      draw();
+      if(usesPhone()) $('pic-phone-off').click(); else note('Webcam stopped.');
+      return;
+    }
+    if(usesPhone()){ $('pic-phone-on').click(); return; }
+    const target=st.cam!=='window'?'cam':st.box!=='window'?'box':null;
+    if(!target){note('Both sources are set to windows. Clear one before starting a webcam.');return;}
+    start(target,'webcam',true);
+  };
   function show(slot, stream, kind){
-    streams[slot]=stream;
+    streams[slot]=stream;updateToggle();
     frames(slot).forEach(f=>{
       let v=f.querySelector('video.slot-video');
       if(!stream){ if(v){ v.srcObject=null; v.remove(); } f.classList.remove('live'); return; }
@@ -36,11 +59,12 @@
     return all;
   }
   async function start(slot, kind, fromTap){
-    const version=++epoch[slot];stop(slot);
+    // Leaving a camera-free preset can invalidate the old request.
+    if(kind!=='none' && slot==='cam' && !$('cam-on').checked) $('cam-on').click();
+    const version=++epoch[slot];pending[slot]=false;stop(slot);
     if(kind==='none'){ st[slot]='none'; save(); listDevs(); if(slot==='box') pic.hidden=true; return; }
-    if(slot==='cam' && !$('cam-on').checked) $('cam-on').click();   // the camera frame has to be on to be seen
     if(slot==='box') pic.hidden=false;
-    st[slot]=kind; save();
+    st[slot]=kind; pending[slot]=kind==="webcam"; save();draw();
     try{
       let stream;
       if(kind==='window'){
@@ -52,6 +76,7 @@
         if(!id){ const d=(await listDevs()).find(x=>/fitball cam/i.test(x.label)); if(d) id=d.deviceId; }
         if(epoch[slot]!==version)return;
         stream=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{}), width:{ideal:1280}, height:{ideal:720}}, audio:false});
+        if(epoch[slot]!==version){stream.getTracks().forEach(t=>t.stop());return;}
         const t=stream.getVideoTracks()[0], set=t && t.getSettings && t.getSettings();
         if(set && set.deviceId){ st.dev=set.deviceId; save(); }
       }
@@ -64,11 +89,14 @@
       const why = e && e.name==='NotAllowedError' ? 'Chrome was not allowed (or you cancelled).' : e && e.name==='NotFoundError' ? 'No webcam found. For the phone, run fitcam webcam first.' : e && e.name==='OverconstrainedError' ? 'That webcam is gone. Pick another.' : 'It could not start' + (e && e.message ? ': ' + e.message : '.');
       if(e && e.name==='OverconstrainedError'){ st.dev=''; save(); }
       note(why);
+    }finally{
+      if(version===epoch[slot]){pending[slot]=false;updateToggle();}
     }
     draw();
   }
   function note(t){ $('pic-note').textContent = t || 'Chrome asks which window or screen to show each time the page opens. For the phone camera run fitcam webcam and pick "Fitball cam".'; }
   function draw(){
+    updateToggle();
     $('pic-cam').value=st.cam; $('pic-box').value=st.box; $('pic-corner').value=st.corner; $('pic-size').value=String(st.size);
     pic.className='st-pic pic-'+st.corner+(streams.box?' live':''); pic.style.setProperty('--pic-w', st.size+'%'); pic.hidden=st.box==='none';
   }
@@ -83,7 +111,7 @@
   document.addEventListener('fit-stop',event=>{
     const all=event.detail==='all';
     for(const slot of all?['cam','box']:['cam']){
-      ++epoch[slot];stop(slot);st[slot]='none';
+      ++epoch[slot];pending[slot]=false;stop(slot);st[slot]='none';
     }
     save();draw();$('pic-dev-l').hidden=st.box!=='webcam';
     $('pic-note').textContent=all?'Both video sources stopped.':'Camera frame source stopped.';
@@ -91,12 +119,13 @@
   });
   // Phone camera buttons: fitcam:// links, opened on this computer by fitcam-link (fitcam wifi webcam / stop).
   // Then Fitball waits for the "Fitball cam" webcam and shows it, by itself.
-  const webcamSlots=()=>['cam','box'].filter(slot=>st[slot]==='webcam');
-  async function pickUp(){ for(const slot of webcamSlots()) if(!streams[slot]) await start(slot,'webcam',false); return webcamSlots().every(slot=>streams[slot]); }
+  const wantedWebcams=()=>['cam','box'].filter(slot=>st[slot]==='webcam');
+  async function pickUp(){ for(const slot of wantedWebcams()) if(!streams[slot]) await start(slot,'webcam',false); return wantedWebcams().every(slot=>streams[slot]); }
   let waiting=0;
   function openLink(url){ const a=document.createElement('a'); a.href=url; a.rel='noopener'; document.body.append(a); a.click(); a.remove(); }
   $('pic-phone-on').onclick=async()=>{
-    if(!webcamSlots().length){ st.cam='webcam'; save(); draw(); }
+    localStorage.setItem('fitball-phonecam','1');
+    if(!wantedWebcams().length){ st.cam='webcam'; save(); draw(); }
     openLink('fitcam://start');
     const mine=++waiting, until=Date.now()+40000;
     while(mine===waiting && Date.now()<until){
@@ -108,7 +137,7 @@
   };
   $('pic-phone-off').onclick=()=>{ waiting++; openLink('fitcam://stop'); note('Phone camera stopped. Start it again with the button.'); };
   // Whenever a webcam appears (fitcam started here or in a terminal), fill any webcam slot that's waiting.
-  if(can && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange',()=>{ if(webcamSlots().some(slot=>!streams[slot])) setTimeout(pickUp,800); });
+  if(can && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange',()=>{ if(wantedWebcams().some(slot=>!streams[slot])) setTimeout(pickUp,800); });
   if(!can){ ['pic-cam','pic-box','pic-phone-on'].forEach(id=>$(id).disabled=true); note('This browser cannot show webcams or windows.'); }
   draw();
   // Webcams come back by themselves after a reload; a window needs a click (Chrome's rule).
