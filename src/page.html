@@ -103,9 +103,9 @@
     <p class="small muted" id="now-next" style="margin:8px 0 0"></p>
   </div>
 
-  <h3>Match events</h3>
+  <details id="event-list"><summary>Match events</summary>
   <div class="events" id="events"></div>
-  <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p>
+  <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p></details>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
 </section><section class="page" hidden id="page-progress"><h2 id="progress-title" tabindex="-1">My <span>progress</span></h2>
 <section class="card" id="fp"><div id="first-finish" hidden><b>Build your match record</b><a href="#play">Go to Matchday →</a></div><p class="small muted" id="fp-note"></p>
@@ -125,7 +125,7 @@
 <button type="button" id="history-export">Export CSV</button><button type="button" id="history-delete">Delete all</button></div>
 <p id="history-summary" role="status"></p><div id="md-results"></div><small class="muted"><span id="history-nav" hidden><button id="older-prev">Previous</button> <span id="page-num"></span> <button id="older-next">Next</button><br></span>History is stored in this browser. Filters apply across all pages. Completed means the start was unknown. Reps are estimates from the clock.</small></div>
   <p class="get-app"><a href="https://github.com/aol529/fitball/releases/latest/download/Fitball.apk">Get the Android app</a> <span class="muted small">Fitball: keeps going with the screen off, and starts by itself at kickoff.</span></p>
-  <p class="small muted">The founding red and white theme celebrates an Arsenal supporter on the Fitball team.</p>
+  <p class="small muted">The founding red and white theme is a nod to the supporter who started Fitball.</p>
 </section>
 
 <!-- ============ RULES ============ -->
@@ -222,6 +222,12 @@
 <section class="page" id="page-settings" hidden>
   <h1>Your <span>Settings</span></h1>
   <p class="tag">Change the reps, timers and exercises. Saved in this browser as you type, and used straight away on Matchday.</p>
+<section id="link" class="card" hidden><h2>Connect your phone</h2>
+<p class="small muted">Use your phone as a remote and a wireless camera. Nothing to install: scan the code with the phone's camera. The phone connects straight to this computer, encrypted.</p>
+<button class="primary" id="link-start">Show QR code</button><p id="link-note" class="small muted" role="status"></p>
+<div id="link-panel" hidden><img id="link-qr" width="220" height="220" alt="QR code to connect your phone" style="background:#fff;border-radius:10px;padding:6px;display:block;margin:10px 0">
+<p id="link-status" role="status"></p><button id="link-stop">Disconnect</button> <button id="link-new">New code</button> <a href="#live" style="color:var(--gold)">Open Live →</a>
+<p class="fine-print">Phone and computer must both be online; on the same Wi-Fi works best. The code stays valid until you press Disconnect or New code: keep it private.</p></div></section>
 <details id="connect-help" class="fine-print"><summary>Fitball Connect setup (phone remote, history sync, screen share, TV)</summary><ol>
 <li>On the PC, on the same Wi-Fi as the phone, run <code>fitball-connect</code>. Chrome opens Fitball from the PC (127.0.0.1:8787), where the Connect controls appear in Settings.</li>
 <li>Once per phone: run <code>fitball-connect phone</code>, then on the phone go to Settings › Security › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate › Install anyway, and pick Download/fitball-connect-ca.crt. Remove it any time under Trusted credentials › User.</li>
@@ -241,13 +247,13 @@
 </section>
 <section id="connect" class="card" hidden><h2>Fitball Connect</h2><p class="small muted">Use trusted Wi-Fi only. Camera sharing requires HTTPS on the phone. Keep your pairing link private.</p><button class="primary" id="pair-create">Pair phone</button><p id="pair-status" role="status"></p><div id="pair-panel" hidden><div id="pair-invite"><p id="pair-hint"></p><img width="212" id="pair-qr" alt="Scan to pair"><label>Private link<input readonly id="pair-link" style="width:100%"></label></div><p id="sync-warning" class="small" hidden>Exchange saved session summaries both ways. Local deletions may be restored. No live workout or settings are transferred.</p><button id="pair-confirm" hidden>Approve phone</button> <button id="pair-end">Disconnect</button> <a href="#live" style="color:var(--gold)">Open Live →</a></div></section>
 <section class="card theme-card">
-<div class="theme-head"><div id="active-badge"></div><div><small>CLUB THEME</small><h2 id="club-label"></h2></div></div>
-<details><summary>Choose club</summary><div id="club-list" role="group" aria-label="Clubs"></div></details>
-<details><summary>Customise colours and badge</summary>
+<div class="theme-head"><div id="active-badge"></div><div><small>COLOUR THEME</small><h2 id="club-label"></h2></div></div>
+<details><summary>Choose colours</summary><div id="club-list" role="group" aria-label="Colour themes"></div></details>
+<details><summary>Customise colours and logo</summary>
 <div class="palette"><label>Primary <input type="color" id="kit-primary"></label><label>Secondary <input type="color" id="kit-secondary"></label>
 <button id="kit-save">Apply colours</button><button id="kit-reset">Reset colours</button></div>
 <p class="small muted">Choose a permitted PNG or JPEG up to 5 MB. The badge stays in this browser.</p>
-<label class="file-label">Club badge <input type="file" id="kit-file" accept="image/png,image/jpeg"></label>
+<label class="file-label">Your team logo (your own image) <input type="file" id="kit-file" accept="image/png,image/jpeg"></label>
 <button id="kit-remove">Use initials</button></details>
 <p id="club-status" class="small muted" role="status"></p></section>
   <div class="card set-note">
@@ -354,6 +360,7 @@
   </div></div>
 
   <a href="#play" class="live-return">← Matchday</a><button id="studio-open" type="button">Controls ↓</button>
+  <button type="button" id="quick-events" aria-haspopup="dialog" aria-controls="sheet">Events</button>
   <div class="st-ctrl" id="s-ctrl">
     <section id="studio"><h2>Broadcast presets</h2>
     <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
@@ -362,6 +369,7 @@
     <div class="st-row"><button id="studio-preview">Preview</button><button type="button" id="webcam-toggle" aria-keyshortcuts="C">Start camera · C</button><button id="studio-clean" aria-keyshortcuts="H">Clean view · H</button><button type="button" id="screen-expand" hidden>Full-screen phone</button><button id="phone-stop" hidden>Stop phone camera</button><button id="studio-stop">Stop both sources</button></div></section>
     <div class="st-row">
       <button type="button" class="primary" id="s-go">Kick off</button>
+      <button type="button" id="live-events" aria-haspopup="dialog" aria-controls="sheet" aria-keyshortcuts="Shift+E">Events</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
       <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
       <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
@@ -413,8 +421,7 @@
       <button type="button" data-cardk="ya" data-d="-1" aria-label="Away yellow minus">🟨−</button><button type="button" data-cardk="ya" data-d="1" aria-label="Away yellow plus">🟨+</button>
       <button type="button" data-cardk="ra" data-d="-1" aria-label="Away red minus">🟥−</button><button type="button" data-cardk="ra" data-d="1" aria-label="Away red plus">🟥+</button>
     </div>
-    <div class="st-lbl">Match events</div>
-    <div class="ev-tiles st-tiles" id="s-events"></div>
+    
     <div class="st-lbl">Viewer cards · Select a challenge to review</div>
     <div class="st-row">
       <input id="s-from" placeholder="From (name, optional)" aria-label="Viewer name" style="flex:1;min-width:160px">
@@ -536,6 +543,9 @@
 <script>@@providers.js@@</script>
 <script>@@studio.js@@</script>
 <script>@@pictures.js@@</script>
+<script src="qrcode.js"></script>
+<script src="link.js"></script>
+<script>@@link-pc.js@@</script>
 <script>@@receiver.js@@</script>
 <script>@@connect.js@@</script>
 <script>@@television.js@@</script>

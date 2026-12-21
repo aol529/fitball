@@ -8,7 +8,7 @@
     ['→', 'Clock forward 10 seconds', () => nudge(10)],
     ['Shift+←', 'Clock back 1 minute', () => nudge(-60)],
     ['Shift+→', 'Clock forward 1 minute', () => nudge(60)],
-    ['Shift+E', 'Open the events list', () => { $('sheet').hidden = false; }],
+    ['Shift+E', 'Open the events list', () => showEvents(document.activeElement)],
     ['Shift+Y', 'Yellow card', 'yellow'],
     ['Shift+R', 'Red card', 'red'],
     ['Shift+H', 'Handball', 'hand'],
@@ -38,7 +38,7 @@
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const el = document.activeElement;
     if (el && (/INPUT|SELECT|TEXTAREA/.test(el.tagName) || el.isContentEditable)) return;
-    if (e.key === ' ' && el && (el.closest?.('#studio,#studio-open,#sheet,#mv-events,#focus-toggle') || el.tagName === 'SUMMARY' || el.closest?.('#providers,#club-list,.jump,#md-results,.game-ball,#open-ball,.alt-actions'))) return;
+    if (e.key === ' ' && el && (el.closest?.('#quick-events,#live-events,#studio,#studio-open,#sheet,#mv-events,#focus-toggle') || el.tagName === 'SUMMARY' || el.closest?.('#providers,#club-list,.jump,#md-results,.game-ball,#open-ball,.alt-actions'))) return;
     if (page !== 'play' && page !== 'live' && e.key !== '?' && e.key !== 'Escape') return;
     if (e.key === 'Escape' && !$('keys').hidden){ $('keys').hidden = true; return; }
     const arrow = { ArrowLeft: '←', ArrowRight: '→' }[e.key];

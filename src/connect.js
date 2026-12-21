@@ -24,7 +24,7 @@
    if(s.team&&(cmd==='home'||cmd==='away'))return $('ov-team-'+cmd[0]).click();
    if(s.overlay&&cmd==='done')return $('ov-done').click();
    if(!s.overlay&&['Pause','Resume'].includes(s.go)){
-    const btn=Array.from($('s-events').querySelectorAll('button')).find(b=>b.dataset.ev===cmd);
+    const btn=Array.from($('sheet-events').querySelectorAll('button')).find(b=>b.dataset.ev===cmd);
     if(btn)btn.click();
    }
  }

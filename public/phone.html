@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0b0c"><meta name="referrer" content="no-referrer"><title>Fitball · Phone</title>
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Oswald;src:url(fonts/oswald_700.ttf)}@font-face{font-family:Plex;src:url(fonts/plex_sans_500.ttf)}
+*{box-sizing:border-box}body{margin:0;color:#fffafa;background:radial-gradient(ellipse at top,#36151e,#090b0d 65%) fixed;font:16px/1.42 Plex,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 15px 40px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong,b,#clock,h2{font:24px Oswald,sans-serif}b,#clock,small{color:#ffd133}header strong{font-style:italic}small{letter-spacing:2px;font-size:11px}
+#clock{font-size:46px;line-height:1.25}h2{margin:4px 0}
+section{background:#14171be8;border:1px solid #ffffff24;border-radius:18px;margin:12px 0;padding:15px;text-align:center}
+button{font:15px Plex,sans-serif;color:#fffafa;background:#262b31;border:1px solid #ffffff2e;border-radius:12px;padding:12px 10px;min-height:46px;cursor:pointer;flex:1}
+button:active{transform:scale(.98)}button.primary,#go{background:#ffcb05;color:#111;border:0;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#vs{font:20px Oswald,sans-serif;margin:8px 0}#vs strong{color:#ffcb05;font-size:26px}
+#note{color:#c9c6bd;text-align:center}.small{font-size:12.5px;color:#969da8}
+video{width:100%;max-height:220px;background:#000;border-radius:12px;margin-top:8px;object-fit:contain}
+#choices{background:#111820;color:white;width:min(86vw,420px);border:1px solid #766430;border-radius:18px;padding:12px;max-height:82vh;overflow:auto}#choices::backdrop{background:#000b}#pick{width:100%;background:#ffcb05;color:#111;border:0;font-weight:700}
+</style>
+<main><header><strong>FIT<b>BALL</b></strong><small>PHONE</small><button id="leave" hidden style="flex:0 0 auto">Disconnect</button></header>
+<p id="note" role="status">Connecting to your computer…</p>
+<div id="live" hidden>
+<div id="vs" class="row"><span id="home"></span><strong id="score"></strong><span id="away"></span></div>
+<section><small id="half"></small><div id="clock"></div><h2 id="move"></h2><div id="dose"></div><p id="stats" class="small"></p><button id="go"></button>
+<div class="grid"><button data-action="minus">−10 seconds</button><button data-action="plus">+10 seconds</button></div>
+<div class="row" style="margin-top:8px"><button id="whistle"></button><button id="controls"></button></div></section>
+<div id="eventPanel"><button id="pick" aria-haspopup="dialog">Match events</button><dialog id="choices" aria-label="Match events"><form method="dialog"><button style="width:100%">Close events</button></form><div class="grid" id="events"></div></dialog></div>
+<section id="hold" hidden><div id="teams" class="grid"><button data-action="home">Home card</button><button data-action="away">Away card</button></div><button data-action="done" id="done" style="margin-top:8px;width:100%">Done / cancel event</button></section>
+<small>SCORE</small><div class="grid"><button data-action="h+">Home +1</button><button data-action="a+">Away +1</button><button data-action="h-">Home −1</button><button data-action="a-">Away −1</button></div>
+</div>
+<section id="cam" hidden><small>PHONE CAMERA</small>
+<video id="self" autoplay muted playsinline hidden></video>
+<p id="camNote" class="small" role="status">Shows your phone camera in Fitball's camera frame on the computer. Video only, no sound.</p>
+<div class="row"><button id="share" class="primary">Share camera</button><button id="flip" hidden>Use rear camera</button></div></section>
+<p class="small" style="text-align:center">Fitball connects this phone straight to your computer. Keep this page open while you train.</p>
+</main>
+<script src="link.js"></script>
+<script>
+const el=x=>document.getElementById(x),text=(id,v)=>el(id).textContent=v;
+const params=new URLSearchParams(location.hash.slice(1));
+const room=params.get('r'),secret=params.get('s');
+// Keep the pairing for reloads in this tab only, and take it out of the address bar.
+if(room&&secret){sessionStorage.setItem('fitball-phone',JSON.stringify({room,secret}));history.replaceState(null,'',location.pathname)}
+const saved=JSON.parse(sessionStorage.getItem('fitball-phone')||'null');
+for(const [name,label] of Object.entries({yellow:'Yellow card',red:'Red card',tug:'Tugging',legfoul:'Leg foul',hand:'Handball',header:'Header goal',handsave:'Hand save',legsave:'Leg save'})){
+ const b=document.createElement('button');b.textContent=label;b.dataset.action=name;el('events').append(b);
+}
+let link=null,peer=null,stream=null,facing='user',sender=null;
+function draw(s){
+ el('live').hidden=!s.live;
+ if(!s.live){text('note','Connected. Open Live on the computer to use the controls.');return}
+ text('note','Connected · Live on the computer');
+ for(const name of ['home','score','away','half','clock','move','dose'])text(name,s[name]||'');
+ text('stats',s.reps+' est. reps · '+s.burpees+' burpees · '+s.held+' held');
+ const cmd={'Kick off':'start',Pause:'pause',Resume:'resume','Second half':'second'}[s.go];
+ el('go').hidden=!cmd;el('go').dataset.action=cmd||'';text('go',s.go||'');
+ el('whistle').hidden=!s.whistle;el('whistle').dataset.action=(s.whistle||'').includes('Full')?'finish':'break';text('whistle',s.whistle||'');
+ el('controls').dataset.action=s.clean?'show':'hide';text('controls',s.clean?'Show controls':'Hide controls');
+ el('eventPanel').hidden=s.overlay||!['pause','resume'].includes(cmd);if(el('eventPanel').hidden&&el('choices').open)el('choices').close();el('hold').hidden=!s.overlay;el('teams').hidden=!s.team;
+}
+document.addEventListener('click',e=>{
+ const cmd=e.target.dataset&&e.target.dataset.action;if(!cmd||!peer||!peer.open)return;
+ if((cmd==='finish'||cmd==='break')&&!confirm('Whistle for '+el('whistle').textContent+'?'))return;
+ peer.send({t:'cmd',cmd});if(el('choices').open)el('choices').close();
+});
+async function startCamera(){
+ try{
+  const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+  const track=next.getVideoTracks()[0];
+  if(sender)await sender.replaceTrack(track);else sender=peer.pc.addTrack(track,next);
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=next;el('self').srcObject=stream;el('self').hidden=false;el('self').style.transform=facing==='user'?'scaleX(-1)':'';
+  text('share','Stop camera');el('flip').hidden=false;text('flip',facing==='user'?'Use rear camera':'Use front camera');
+  text('camNote','Your camera is showing on the computer.');
+ }catch(e){text('camNote',e.name==='NotAllowedError'?'Camera blocked. Allow the camera for this site in your browser settings.':'No camera available.')}
+}
+function stopCamera(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ if(sender&&peer)try{peer.pc.removeTrack(sender)}catch{}sender=null;
+ el('self').hidden=true;text('share','Share camera');el('flip').hidden=true;text('camNote','Camera off.');
+}
+el('pick').onclick=()=>el('choices').showModal();
+el('share').onclick=()=>stream?stopCamera():startCamera();
+el('flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCamera()};
+el('leave').onclick=()=>{stopCamera();if(link)link.close();sessionStorage.removeItem('fitball-phone');link=null;el('live').hidden=true;el('cam').hidden=true;el('leave').hidden=true;text('note','Disconnected. Scan the QR code on the computer to connect again.')};
+async function connect(){
+ if(!saved){text('note','Scan the QR code in Fitball → Settings → Connect your phone, on your computer.');return}
+ if(!window.RTCPeerConnection){text('note','This browser cannot connect. Try Chrome, Safari, Firefox or Edge.');return}
+ link=await FitLink.join({room:saved.room,secret:saved.secret,role:'phone',onState:s=>{if(s==='offline'&&!(peer&&peer.open))text('note','Reconnecting…')}});
+ el('leave').hidden=false;
+ link.onPeer(p=>{
+  peer=p;sender=null;
+  if(stream){const keep=stream;stream=null;startCamera().then(()=>keep.getTracks().forEach(t=>t.stop()))}
+  p.on('state',s=>{
+   if(s==='connected'){el('cam').hidden=false;text('note','Connected.')}
+   else if(s==='rejected')text('note','This QR code is not from your computer. Scan it again.');
+   else if(s==='closed'){el('live').hidden=true;text('note','Lost the computer. Waiting for it…')}
+  });
+  p.on('message',m=>{if(m.t==='state')draw(m.s)});
+ });
+ setTimeout(()=>{if(!(peer&&peer.open))text('note','Waiting for the computer… Keep Fitball open there (Settings → Connect your phone).')},6000);
+}
+connect();
+</script></html>

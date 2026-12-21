@@ -82,3 +82,13 @@
  #mv #mv-ev{display:block}
  #mv .mv-bar{grid-template-columns:1fr 1.2fr 1fr}
 }
+
+#event-list{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--surface)}
+#event-list summary{cursor:pointer;color:var(--gold);line-height:48px;font-weight:700}
+#live-events{color:var(--gold);border:1px solid currentColor;min-height:44px}
+#sheet{z-index:1000}
+#sheet .sheet-box{overscroll-behavior:contain}
+@media(min-width:700px){#sheet #sheet-events{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#quick-events{position:absolute;z-index:3;top:calc(100vh - 60px);top:calc(100dvh - 60px);left:50%;transform:translateX(-50%);min-height:44px;background:var(--gold);color:#15120a;font-weight:700;padding:8px 14px}
+.clean #quick-events{display:none}
+@media(max-width:380px){body .live-return,body #studio-open,body #quick-events{font-size:13px;padding:10px 6px}}

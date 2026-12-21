@@ -3,7 +3,7 @@
   const STATS_KEY = 'fwg-stats-v1', SCORE_KEY = 'fwg-score-v1';
   let stats = { reps: 0, burpees: 0, held: 0, feed: [] };
   try { Object.assign(stats, JSON.parse(localStorage.getItem(STATS_KEY) || '{}')); } catch (e) {}
-  let score = { home: 'Arsenal', away: 'Away', h: 0, a: 0, yh: 0, ya: 0, rh: 0, ra: 0 };
+  let score = { home: 'Home', away: 'Away', h: 0, a: 0, yh: 0, ya: 0, rh: 0, ra: 0 };
   try { Object.assign(score, JSON.parse(localStorage.getItem(SCORE_KEY) || '{}')); } catch (e) {}
   const saveStats = () => { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {} drawLive(); };
   const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} renderFixture(); drawLive(); };

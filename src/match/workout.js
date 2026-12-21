@@ -64,9 +64,27 @@
   }
   $('mv-pause').onclick = () => $('go').click();
   $('mv-whistle').onclick = () => $('ht').click();
-  $('mv-ev').onclick = () => { $('sheet').hidden = false; $('sheet-x').focus(); };
-  $('sheet-x').onclick = () => { $('sheet').hidden = true; $('mv-ev').focus(); };
-  $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+  let eventSource;
+  function showEvents(source){
+    if(!$('sheet').hidden || !$('overlay').hidden)return;
+    eventSource=source;
+    $('sheet').hidden=false;
+    $('sheet-x').focus({preventScroll:true});
+    $('sheet-x').parentElement.parentElement.scrollTop=0;
+  }
+  for(const id of ['mv-ev','live-events','quick-events']) $(id).onclick=()=>showEvents($(id));
+  $('sheet-x').onclick=()=>{
+    $('sheet').hidden=true;
+    eventSource?.focus({preventScroll:true});
+  };
+  $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet-x').click()};
+  $('sheet').addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.stopPropagation();$('sheet-x').click()}
+    if(e.key!=='Tab')return;
+    const buttons=$('sheet').querySelectorAll('button'),last=buttons[buttons.length-1];
+    if(e.shiftKey&&e.target===buttons[0]){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&e.target===last){e.preventDefault();buttons[0].focus()}
+  });
   $('mv-more').onclick = () => { peek = true; drawNow(); window.scrollTo(0, 0); };
   $('back-match').onclick = () => { peek = false; if (location.hash && location.hash !== '#play') location.hash = '#play'; drawNow(); };
   // Full screen hides the browser's bars (not offered where the browser can't).

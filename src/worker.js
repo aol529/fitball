@@ -1,6 +1,9 @@
 const CACHE_NAME = 'fitball-shell-@@revision@@';
 const APP_SHELL = [
   './stadium.webp',
+  './link.js',
+  './qrcode.js',
+  './phone.html',
   './',
   './fonts/oswald_600.ttf',
   './fonts/plex_sans_400.ttf',

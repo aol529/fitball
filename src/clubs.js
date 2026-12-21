@@ -1,160 +1,11 @@
 (() => {
-const clubs=[
- [
-  "arsenal",
-  "ARS",
-  "Arsenal",
-  "EF0107",
-  "FFFFFF"
- ],
- [
-  "villa",
-  "AVL",
-  "Aston Villa",
-  "670E36",
-  "95BFE5"
- ],
- [
-  "bournemouth",
-  "BOU",
-  "AFC Bournemouth",
-  "DA291C",
-  "151515"
- ],
- [
-  "brentford",
-  "BRE",
-  "Brentford",
-  "E30613",
-  "FFFFFF"
- ],
- [
-  "brighton",
-  "BHA",
-  "Brighton & Hove Albion",
-  "0057B8",
-  "FFFFFF"
- ],
- [
-  "chelsea",
-  "CHE",
-  "Chelsea",
-  "034694",
-  "DBA111"
- ],
- [
-  "coventry",
-  "COV",
-  "Coventry City",
-  "77BBE5",
-  "173A64"
- ],
- [
-  "palace",
-  "CRY",
-  "Crystal Palace",
-  "1B458F",
-  "C4122E"
- ],
- [
-  "everton",
-  "EVE",
-  "Everton",
-  "003399",
-  "FFFFFF"
- ],
- [
-  "fulham",
-  "FUL",
-  "Fulham",
-  "FFFFFF",
-  "111111"
- ],
- [
-  "hull",
-  "HUL",
-  "Hull City",
-  "FFAE00",
-  "171717"
- ],
- [
-  "ipswich",
-  "IPS",
-  "Ipswich Town",
-  "0044AA",
-  "FFFFFF"
- ],
- [
-  "leeds",
-  "LEE",
-  "Leeds United",
-  "FFFFFF",
-  "FFCD00"
- ],
- [
-  "liverpool",
-  "LIV",
-  "Liverpool",
-  "C8102E",
-  "00B2A9"
- ],
- [
-  "city",
-  "MCI",
-  "Manchester City",
-  "6CABDD",
-  "1C2C5B"
- ],
- [
-  "united",
-  "MUN",
-  "Manchester United",
-  "DA291C",
-  "FBE122"
- ],
- [
-  "newcastle",
-  "NEW",
-  "Newcastle United",
-  "171717",
-  "FFFFFF"
- ],
- [
-  "forest",
-  "NFO",
-  "Nottingham Forest",
-  "DD0000",
-  "FFFFFF"
- ],
- [
-  "sunderland",
-  "SUN",
-  "Sunderland",
-  "EB172B",
-  "FFFFFF"
- ],
- [
-  "spurs",
-  "TOT",
-  "Tottenham Hotspur",
-  "132257",
-  "FFFFFF"
- ],
- [
-  "gor",
-  "GOR",
-  "Gor Mahia",
-  "03643D",
-  "FFFFFF"
- ],
- [
-  "leopards",
-  "AFC",
-  "AFC Leopards",
-  "153984",
-  "80E2FF"
- ]
-];
+// Colour themes. Plain colour names only: no club names, crests or short codes, so Fitball
+// carries no football club trademarks. Older saved club choices are moved to the matching theme.
+const clubs=[["red-white", "RW", "Red & White", "EF0107", "FFFFFF"], ["claret-sky", "CS", "Claret & Sky", "670E36", "95BFE5"], ["red-black", "RB", "Red & Black", "DA291C", "151515"], ["blue-white", "BW", "Blue & White", "0057B8", "FFFFFF"], ["royal-gold", "RG", "Royal & Gold", "034694", "DBA111"], ["sky-navy", "SN", "Sky & Navy", "6CABDD", "1C2C5B"], ["navy-red", "NR", "Navy & Red", "1B458F", "C4122E"], ["deep-blue", "DB", "Deep Blue & White", "003399", "FFFFFF"], ["white-black", "WB", "White & Black", "FFFFFF", "111111"], ["amber-black", "AB", "Amber & Black", "FFAE00", "171717"], ["white-gold", "WG", "White & Gold", "FFFFFF", "FFCD00"], ["red-teal", "RT", "Red & Teal", "C8102E", "00B2A9"], ["red-yellow", "RY", "Red & Yellow", "DA291C", "FBE122"], ["black-white", "KW", "Black & White", "171717", "FFFFFF"], ["midnight-white", "MW", "Midnight & White", "132257", "FFFFFF"], ["green-white", "GW", "Green & White", "03643D", "FFFFFF"], ["blue-ice", "BI", "Blue & Ice", "153984", "80E2FF"]];
+const renamed={"arsenal": "red-white", "brentford": "red-white", "forest": "red-white", "sunderland": "red-white", "villa": "claret-sky", "bournemouth": "red-black", "brighton": "blue-white", "chelsea": "royal-gold", "coventry": "sky-navy", "city": "sky-navy", "palace": "navy-red", "everton": "deep-blue", "ipswich": "deep-blue", "fulham": "white-black", "hull": "amber-black", "leeds": "white-gold", "liverpool": "red-teal", "united": "red-yellow", "newcastle": "black-white", "spurs": "midnight-white", "gor": "green-white", "leopards": "blue-ice"};
+(()=>{try{const t=localStorage.getItem('fitball-club-v1');if(renamed[t])localStorage.setItem('fitball-club-v1',renamed[t]);
+for(const [o,n] of Object.entries(renamed))for(const kind of ['palette','badge']){const v=localStorage.getItem('fitball-'+kind+'-'+o);
+if(v!==null){if(localStorage.getItem('fitball-'+kind+'-'+n)===null)localStorage.setItem('fitball-'+kind+'-'+n,v);localStorage.removeItem('fitball-'+kind+'-'+o)}}}catch{}})();
 const id=x=>document.getElementById(x), root=document.documentElement.style;
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const memory=new Map();
@@ -188,8 +39,7 @@ function mark(node,k){
 let active=clubs.find(k=>k[0]===read(themeKey))||clubs[0];
 function fixture(){
   for(const side of ['home','away']){
-    const name=(document.activeElement===id('s-'+side+'-in') ? id('s-'+side+'-in') : id('quick-'+side)).value.trim().toLowerCase();
-    const k=clubs.find(row=>row.slice(0,3).some(v=>v.toLowerCase()===name));
+    const k=null; // team names are the user's own; colours come from the theme (home) and blue (away)
     root.setProperty('--'+side,k?mix(colours(k)[0],'000000',.56):side==='home'?'var(--shirt)':'#154292');
     mark(id('badge-'+side),k);
   }
@@ -214,7 +64,6 @@ function paint(saved=true){
 }
 clubs.forEach((k,i)=>{
   const list=id('club-list');
-  if(i===0||i===20){const heading=document.createElement('h3');heading.textContent=i?'Kenya':'Premier League · 2026/27';list.append(heading)}
   const btn=document.createElement('button');btn.type='button';btn.dataset.club=k[0];
   btn.append(document.createElement('span'),document.createTextNode(k[2]));
   btn.onclick=()=>{active=k;paint(save(themeKey,k[0]));const group=list.closest('details');group.open=false;group.querySelector('summary').focus()};

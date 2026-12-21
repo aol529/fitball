@@ -5,8 +5,8 @@
   $('events').innerHTML = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}"><b>${e.label}</b><span>${e.kind === 'hold' ? 'Hold' : 'Set'}</span></button>`).join('');
   // Big tiles for the match view: in the bottom sheet on phones, beside the ring on wide screens.
   const tiles = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}" aria-label="${e.label}"><i aria-hidden="true">${ICON[e.id][0]}</i>${ICON[e.id][1]}</button>`).join('');
-  $('sheet-events').innerHTML = $('mv-events').innerHTML = $('s-events').innerHTML = tiles;
-  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('sheet').hidden = true; openEvent(b.dataset.ev); });
+  $('sheet-events').innerHTML = $('mv-events').innerHTML = tiles;
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('event-list').open=false; $('sheet').hidden = true; openEvent(b.dataset.ev); });
   let ovHold = null;   // the hold in the overlay, counted on Done
   // A match event waits for the top of the next minute, then replaces that minute's set.
   let pendingEv = null, replacedMin = -1;
