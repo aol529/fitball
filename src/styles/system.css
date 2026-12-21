@@ -192,3 +192,8 @@ body.st-collapsed #page-live .st-ctrl .st-panes:not(:has(.st-pane:not([hidden]))
 @media (max-width:899px),(orientation:portrait) and (max-width:1199px){ #page-live #st-dock{display:none} }
 /* Fixed stream shape: broadcast-size stage scaled to fit (sizes set in studio.js place()). */
 body.st-ratio #page-live .st-stage{width:var(--st-w);height:var(--st-h);flex:none;aspect-ratio:auto;max-width:none;transform:scale(var(--st-k,1));transform-origin:center center}
+/* Ticker position on the Live page (Settings › Audio › Ticker, or the Stream tab). */
+#page-live .st-stage>.st-top{order:1} #page-live .st-stage>.st-mid{order:3} #page-live .st-stage>.st-ticker{order:4} #page-live .st-stage>.st-brand{order:5}
+body[data-tk-pos=top] #page-live .st-stage>.st-ticker{order:0}
+body[data-tk-pos=score] #page-live .st-stage>.st-ticker{order:2}
+body[data-tk-pos=end] #page-live .st-stage>.st-ticker{order:6}

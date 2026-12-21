@@ -1,7 +1,7 @@
   /* ---------- Ticker ---------- */
   // News (goals, cards, events) leads for 2 minutes, then what's next, then the event rules.
   const TK_KEY = 'fitball-ticker-v1';
-  let tk = { on: true, speed: 70 }, news = [];
+  let tk = { on: true, speed: 70, pos: 'bottom' }, news = [];
   try { Object.assign(tk, JSON.parse(localStorage.getItem(TK_KEY) || '{}')); } catch (e) {}
   function tickNews(text, cls){ news.unshift({ at: Date.now(), text, cls }); news = news.slice(0, 4); drawTicker(); }
   function tickerHtml(){
@@ -38,9 +38,12 @@
   function drawTickerSettings(){
     $('tk-on').checked = tk.on;
     document.querySelectorAll('[data-tk]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.tk === tk.speed)));
+    document.querySelectorAll('[data-tk-pos]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tkPos === tk.pos)));
+    document.body.dataset.tkPos = tk.pos;   // where the strip sits on the Live page (styles/system.css)
   }
   const saveTk = () => { try { localStorage.setItem(TK_KEY, JSON.stringify(tk)); } catch (e) {} drawTickerSettings(); drawTicker(); };
   $('tk-on').onchange = () => { tk.on = $('tk-on').checked; saveTk(); };
   document.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { tk.speed = +b.dataset.tk; tk.on = true; saveTk(); });
+  document.querySelectorAll('[data-tk-pos]').forEach(b => b.onclick = () => { tk.pos = b.dataset.tkPos; tk.on = true; saveTk(); dispatchEvent(new Event('resize')); });
   drawTickerSettings();
   setInterval(drawTicker, 1000);

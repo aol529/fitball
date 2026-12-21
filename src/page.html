@@ -244,6 +244,7 @@
     <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tk-on" style="width:auto"> Scrolling strip on the Live page and the match view</label>
     <p class="small muted" style="margin:6px 0">Shows what just happened (goals, cards, events), what's next, and what each match event costs.</p>
     <div class="cam-opts"><span class="small muted">Speed</span> <button type="button" data-tk="40">Slow</button> <button type="button" data-tk="70">Normal</button> <button type="button" data-tk="110">Fast</button></div>
+    <div class="cam-opts"><span class="small muted">Position</span> <button type="button" data-tk-pos="top">Top</button> <button type="button" data-tk-pos="score">Under the score</button> <button type="button" data-tk-pos="bottom">Bottom</button> <button type="button" data-tk-pos="end">Very bottom</button></div>
   </section>
 
   <h2>Voice and sounds</h2>
@@ -459,6 +460,8 @@
     <p class="small muted" id="pic-note" style="margin:0">Chrome asks which window or screen to show each time the page opens. For the phone camera run <b>fitcam webcam</b> and pick "Fitball cam".</p>
     </div>
     <div class="st-pane" role="tabpanel" id="st-pane-stream" aria-labelledby="st-tab-stream" hidden>
+    <div class="st-lbl">Ticker (the moving strip)</div>
+    <div class="st-row"><button type="button" data-tk-pos="top">Top</button> <button type="button" data-tk-pos="score">Under the score</button> <button type="button" data-tk-pos="bottom">Bottom</button> <button type="button" data-tk-pos="end">Very bottom</button></div>
     <section id="studio"><h2>Broadcast presets</h2>
     <p class="small muted">Layout only. Connect your own streaming software to broadcast. Custom restores your previous frame. Camera-free layouts stop the frame source. Audio only stops both sources and enables voice.</p>
     <small class="muted">Press H or tap the bottom-right corner to return from clean view.</small><div class="mode-list"></div>

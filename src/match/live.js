@@ -94,11 +94,13 @@
       const panes = document.querySelector('#page-live .st-panes');
       if (!document.body.classList.contains('st-collapsed') || small()){ panes.style.bottom = panes.style.maxHeight = ''; return; }
       const vis = el => el && el.offsetParent && el.getBoundingClientRect().height > 0;
-      const low = [document.querySelector('#page-live .st-ticker'), document.querySelector('#page-live .st-brand')].filter(vis);
+      // Whatever strips sit in the top half (score, a ticker moved up) set the roof; those in the bottom half the floor.
+      const st = document.querySelector('#page-live .st-stage').getBoundingClientRect(), mid = (st.top + st.bottom) / 2;
+      const strips = ['.st-top', '.st-ticker', '.st-brand'].map(q => document.querySelector('#page-live ' + q)).filter(vis).map(el => el.getBoundingClientRect());
+      const low = strips.filter(r => r.top >= mid), high = strips.filter(r => r.top < mid);
       if (!low.length) return;
-      const floor = Math.min(...low.map(el => el.getBoundingClientRect().top));
-      const top = document.querySelector('#page-live .st-top'), ctrl = $('s-ctrl').getBoundingClientRect();
-      const roof = vis(top) ? top.getBoundingClientRect().bottom + 8 : 12;
+      const floor = Math.min(...low.map(r => r.top)), ctrl = $('s-ctrl').getBoundingClientRect();
+      const roof = high.length ? Math.max(...high.map(r => r.bottom)) + 8 : 12;
       let room = floor - 8 - roof; if (room < 240) room = floor - 20;   // a short window: use the full height above the ticker
       panes.style.bottom = Math.round(ctrl.bottom - floor + 8) + 'px';   // measured from the strip's bottom edge
       panes.style.maxHeight = Math.round(room) + 'px';
