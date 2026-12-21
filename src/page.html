@@ -250,8 +250,20 @@
   <h2>Voice and sounds</h2>
   <div class="card grid-in" id="set-voice">
     <p class="small muted" style="margin:0">With the voice on, the phone calls out each set, block, event and the end of a hold, so you can watch the match instead of the screen. Choose extra calls and a timer sound below, and change the words if you like. Turn it on with ♪ on Play.</p>
-    <label class="small">Voice <select id="v-voice"></select></label>
+    <label class="small"><span id="v-voice-l">Voice</span> <select id="v-voice"></select></label>
     <label class="small">Speed <input type="range" id="v-rate" min="0.7" max="1.4" step="0.1"></label>
+    <label class="small">Pitch <input type="range" id="v-pitch" min="0.6" max="1.6" step="0.1"></label>
+    <fieldset class="v-group"><legend class="small">Two voices</legend>
+      <label class="v-check"><input type="checkbox" id="v-two"> One voice for the time (warnings, 3-2-1, halfway), another for the exercises (each set, what's next, events, kickoff, goals)</label>
+      <div id="v-two-box" hidden style="display:grid;gap:8px;flex-basis:100%">
+        <label class="small">Exercise voice <select id="v-voice2"></select></label>
+        <label class="small">Speed <input type="range" id="v-rate2" min="0.7" max="1.4" step="0.1"></label>
+        <label class="small">Pitch <input type="range" id="v-pitch2" min="0.6" max="1.6" step="0.1"></label>
+        <p class="small muted" style="margin:0">They take turns: a phone or browser speaks one line at a time. Pick two different voices, or give one a higher pitch, so you can tell them apart.</p>
+        <div><button type="button" id="v-two-test">▶ Hear both</button></div>
+      </div>
+      <label class="v-check"><input type="checkbox" id="v-next"> After the first warning, say the next exercise (“Next: push-ups, 5 reps.”)</label>
+    </fieldset>
     <fieldset class="v-group"><legend class="small">Sounds</legend>
       <label class="v-check"><input type="checkbox" id="v-beeps"> Beeps</label>
       <label class="small">Style <select id="v-style" style="width:auto"><option value="beeps">Beeps</option><option value="football">Football referee</option><option value="rugby">Rugby referee</option><option value="basketball">Basketball</option><option value="swim">Swim meet</option></select></label>

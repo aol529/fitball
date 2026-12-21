@@ -3,7 +3,8 @@
      can watch the match. Settings in localStorage: on, voice, speed, and
      the ten-second warning. */
   const VOICE_KEY = 'fwg-voice-v1';
-  const voice = { on: false, uri: '', rate: 1, warn: true, halfway: false, warns: null, count: false, sound: 0, soundKind: 'beep', lines: {}, beeps: true, vol: 'medium', vibrate: true, style: 'beeps' };
+  const voice = { on: false, uri: '', rate: 1, warn: true, halfway: false, warns: null, count: false, sound: 0, soundKind: 'beep', lines: {}, beeps: true, vol: 'medium', vibrate: true, style: 'beeps',
+    pitch: 1, two: false, uri2: '', rate2: 1, pitch2: 1.2, next: true };   // two: a timer voice and an exercise voice
   try { Object.assign(voice, JSON.parse(localStorage.getItem(VOICE_KEY) || '{}')); } catch (e) {}
   // Older settings had one "ten seconds" switch: it becomes the 10 s warning.
   if (!Array.isArray(voice.warns)) voice.warns = voice.warn === false ? [] : [10];
@@ -14,6 +15,7 @@
     ['block', 'New block (said before the set)', 'Block {block}, {blockname}.'],
     ['halfway', 'Halfway between sets', 'Halfway. {left} to the next set.'],
     ['warning', 'Warning before a set', '{seconds} seconds.'],
+    ['next', 'Next exercise (after the first warning)', 'Next: {exercise}, {reps} reps.'],
     ['kickoff', 'Kick off', 'Kick off!'],
     ['halftime', 'Half-time', 'Half-time. Stretch and recover. Drink some water.'],
     ['fulltime', 'Full time', 'Full time. Well played.'],
@@ -110,14 +112,19 @@
   const canSpeak = 'speechSynthesis' in window;
   function saveVoice(){ try { localStorage.setItem(VOICE_KEY, JSON.stringify(voice)); } catch (e) {} drawVoiceBtn(); }
   const spoken = t => String(t).replace(/\([^)]*\)/g, '').replace(/(\d)\s*[–-]\s*(\d)/g, '$1 to $2').replace(/×/g, '').replace(/\s*\/\s*/g, ' or ').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
-  function say(text, force, queue){
+  /* who: 'time' for the timer's calls (warnings, 3-2-1, halfway); anything else is the exercise
+     and match voice. With two voices on, the exercise voice uses its own voice, speed and pitch.
+     Speech has one queue, so the two take turns rather than talk over each other. */
+  function say(text, force, queue, who){
     if (!canSpeak || (!voice.on && !force)) return;
     try {
       if (!queue) speechSynthesis.cancel();
+      const two = voice.two && who !== 'time';
       const u = new SpeechSynthesisUtterance(spoken(text));
-      const v = speechSynthesis.getVoices().find(x => x.voiceURI === voice.uri);
+      const v = speechSynthesis.getVoices().find(x => x.voiceURI === (two ? voice.uri2 : voice.uri));
       if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en';
-      u.rate = voice.rate || 1;
+      u.rate = (two ? voice.rate2 : voice.rate) || 1;
+      u.pitch = (two ? voice.pitch2 : voice.pitch) || 1;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -159,7 +166,7 @@
   }
   function drawVoiceSettings(){
     $('v-none').hidden = canSpeak;
-    $('set-voice').querySelectorAll('#v-voice, #v-rate, #v-test').forEach(x => { x.disabled = !canSpeak; });
+    $('set-voice').querySelectorAll('#v-voice, #v-rate, #v-test, #v-pitch, #v-two, #v-voice2, #v-rate2, #v-pitch2, #v-two-test, #v-next').forEach(x => { x.disabled = !canSpeak; });
     $('v-style').value = SPORT[voice.style] ? voice.style : 'beeps';
     $('v-style').onchange = () => { voice.style = $('v-style').value; saveVoice(); sfx('kickoff', true); };
     $('v-beeps').checked = voice.beeps !== false; $('v-vol').value = voice.vol || 'medium'; $('v-vib').checked = voice.vibrate !== false;
@@ -173,6 +180,8 @@
       const vs = speechSynthesis.getVoices().slice().sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
       $('v-voice').innerHTML = '<option value="">Phone default</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
       $('v-voice').value = vs.some(v => v.voiceURI === voice.uri) ? voice.uri : '';
+      $('v-voice2').innerHTML = $('v-voice').innerHTML;
+      $('v-voice2').value = vs.some(v => v.voiceURI === voice.uri2) ? voice.uri2 : '';
     };
     fill();
     speechSynthesis.onvoiceschanged = fill;   // voices arrive late on some phones
@@ -186,5 +195,17 @@
     $('v-lines').querySelectorAll('[data-line-test]').forEach(b => b.onclick = () => say(line(b.dataset.lineTest, lineVars({ left: leftText(every() * 30), seconds: 10 })), true));
     $('v-voice').onchange = () => { voice.uri = $('v-voice').value; saveVoice(); };
     $('v-rate').oninput = () => { voice.rate = parseFloat($('v-rate').value) || 1; saveVoice(); };
+    // Two voices: the timer voice (above) and the exercise voice.
+    const drawTwo = () => { $('v-two-box').hidden = !voice.two; $('v-voice-l').textContent = voice.two ? 'Timer voice' : 'Voice'; };
+    $('v-two').checked = !!voice.two; $('v-next').checked = voice.next !== false; drawTwo();
+    $('v-pitch').value = voice.pitch || 1; $('v-rate2').value = voice.rate2 || 1; $('v-pitch2').value = voice.pitch2 || 1.2;
+    $('v-two').onchange = () => { voice.two = $('v-two').checked; saveVoice(); drawTwo(); };
+    $('v-next').onchange = () => { voice.next = $('v-next').checked; saveVoice(); };
+    $('v-voice2').onchange = () => { voice.uri2 = $('v-voice2').value; saveVoice(); };
+    $('v-pitch').oninput = () => { voice.pitch = parseFloat($('v-pitch').value) || 1; saveVoice(); };
+    $('v-rate2').oninput = () => { voice.rate2 = parseFloat($('v-rate2').value) || 1; saveVoice(); };
+    $('v-pitch2').oninput = () => { voice.pitch2 = parseFloat($('v-pitch2').value) || 1; saveVoice(); };
+    $('v-two-test').onclick = () => { const v = lineVars({ seconds: 10, exercise: movement(1), reps: C.reps[setup.tier][1] });
+      say(line('warning', v), true, false, 'time'); say(line('next', v), true, true); };
     $('v-test').onclick = () => { const v = lineVars({ exercise: movement(1), reps: C.reps[setup.tier][1], block: 2, blockname: BLOCKS[1].name }); say(line('block', v) + ' ' + line('set', v), true); };
   }

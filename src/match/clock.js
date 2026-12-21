@@ -96,10 +96,16 @@
     if (evAt(n)) return;
     if (voice.halfway && hit(start + gap / 2)){
       sfx('halfway');
-      say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })), false, true);
+      say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })), false, true, 'time');
     }
-    for (const w of voice.warns) if (w < gap && hit(next - w)) sfx('warn'), say(line('warning', lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })));
-    if (voice.count) for (const c of [3, 2, 1]) if (hit(next - c)){ sfx('count'); say(String(c)); }
+    // The timer voice says the warning; after the first (longest) one the exercise voice says what's next.
+    const first = Math.max(...voice.warns.filter(w => w < gap));
+    for (const w of voice.warns) if (w < gap && hit(next - w)){
+      const v = lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] });
+      sfx('warn'); say(line('warning', v), false, false, 'time');
+      if (voice.next !== false && w === first && w > 4) say(line('next', v), false, true);
+    }
+    if (voice.count) for (const c of [3, 2, 1]) if (hit(next - c)){ sfx('count'); say(String(c), false, false, 'time'); }
   }
 
   function beep(kind){ sfx(kind || 'set'); }
