@@ -179,3 +179,14 @@ body.clean #page-live.stream{grid-template-columns:minmax(0,1fr);grid-template-r
 #page-live .st-cards-ed > span.muted:not(:first-child)::before{content:"Away";font-size:13px}
 #page-live .st-cards-ed button{min-width:0;padding:6px 2px}
 #page-live .st-stage{overflow-x:hidden}
+/* Collapsed panel on a wide screen: the picture gets the full width; the bar and the tabs share
+   one strip under it, and a tab opens above the strip (tap it again to close). */
+body.st-collapsed #page-live.stream{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body.st-collapsed #page-live .st-ctrl{border-left:0;border-top:2px solid var(--gold);overflow:visible;padding:8px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}
+body.st-collapsed #page-live .st-ctrl{position:relative}
+body.st-collapsed #page-live .st-ctrl .st-panes{position:absolute;right:12px;bottom:calc(100% + 8px);width:min(400px,calc(100% - 24px));max-height:62dvh;overflow:auto;padding:12px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);z-index:5}
+body.st-collapsed #page-live .st-ctrl .st-bar{order:2;gap:6px}
+body.st-collapsed #page-live .st-ctrl .st-tabs{order:3;flex:1 1 360px;max-width:520px;margin-left:auto}
+body.st-collapsed #page-live .st-ctrl .st-panes:not(:has(.st-pane:not([hidden]))){display:none}
+#page-live #st-dock{font-weight:700}
+@media (max-width:899px),(orientation:portrait) and (max-width:1199px){ #page-live #st-dock{display:none} }

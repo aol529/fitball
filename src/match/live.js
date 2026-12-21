@@ -77,10 +77,20 @@
      (the last used); narrow screens start closed and a second tap closes the open one. */
   {
     const tabs = Array.from($('st-tabs').children), KEY = 'fitball-live-tab';
-    const narrow = () => matchMedia('(max-width:899px),(orientation:portrait) and (max-width:1199px)').matches;
+    const small = () => matchMedia('(max-width:899px),(orientation:portrait) and (max-width:1199px)').matches;
+    const narrow = () => small() || document.body.classList.contains('st-collapsed');
+    // Collapse: on a wide screen, tuck the side panel under the picture (remembered).
+    const dock = $('st-dock'), DOCK = 'fitball-live-collapsed';
+    const setDock = on => {
+      document.body.classList.toggle('st-collapsed', on);
+      dock.textContent = on ? '◂ Expand' : 'Collapse ▸'; dock.setAttribute('aria-pressed', String(on));
+      try { localStorage.setItem(DOCK, on ? '1' : '0'); } catch (e) {}
+    };
+    let collapsed = false; try { collapsed = localStorage.getItem(DOCK) === '1'; } catch (e) {}
+    setDock(collapsed);
     const show = tab => {
       tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on || (!tab && t === tabs[0]) ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
-      if (tab) try { localStorage.setItem(KEY, tab.id); } catch (e) {}
+      if (tab){ last = tab; try { localStorage.setItem(KEY, tab.id); } catch (e) {} }
     };
     tabs.forEach((t, i) => {
       t.onclick = () => show(narrow() && t.getAttribute('aria-selected') === 'true' ? null : t);
@@ -92,6 +102,12 @@
     });
     let last = null; try { last = tabs.find(t => t.id === localStorage.getItem(KEY)); } catch (e) {}
     show(narrow() ? null : (last || tabs[0]));
+    // Esc closes an open drawer (after the shortcut list, a match event or the events sheet).
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || $('page-live').hidden || !narrow() || !$('keys').hidden || !$('overlay').hidden || !$('sheet').hidden) return;
+      if (tabs.some(t => t.getAttribute('aria-selected') === 'true')) show(null);
+    }, true);
+    dock.onclick = () => { setDock(!document.body.classList.contains('st-collapsed')); show(narrow() ? null : (last || tabs[0])); };
     // Turning a phone or resizing to wide: make sure one tab is open beside the picture.
     addEventListener('resize', () => { if (!narrow() && !tabs.some(t => t.getAttribute('aria-selected') === 'true')) show(last || tabs[0]); });
   }
