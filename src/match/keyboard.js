@@ -3,6 +3,7 @@
   const scoreGoal = k => { if (score[k] >= 99) return; score[k]++; goalLog.push(k); celebrateGoal(k === 'h' ? score.home : score.away); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
   const KEYS = [
     ['Space', 'Kick off · pause / play · start the second half (Done on a hold)', () => $('go').click()],
+    ['Shift+D', 'Set done: add the reps and start the rest', () => setDone()],
     ['Shift+W', 'Whistle: half-time, then full time', () => $('ht').click()],
     ['←', 'Clock back 10 seconds', () => nudge(-10)],
     ['→', 'Clock forward 10 seconds', () => nudge(10)],

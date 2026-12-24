@@ -92,3 +92,16 @@
 #quick-events{position:absolute;z-index:3;top:calc(100vh - 60px);top:calc(100dvh - 60px);left:50%;transform:translateX(-50%);min-height:44px;background:var(--gold);color:#15120a;font-weight:700;padding:8px 14px}
 .clean #quick-events{display:none}
 @media(max-width:380px){body .live-return,body #studio-open,body #quick-events{font-size:13px;padding:10px 6px}}
+
+/* Set done: one wide button above the match buttons, in thumb reach. */
+#mv .mv-bar #mv-set{grid-column:1/-1}
+#mv-set:disabled,#s-set:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);opacity:1;cursor:default}
+@media(max-height:680px){#mv .mv-bar{grid-template-columns:1.35fr 1fr 1fr 1fr}#mv .mv-bar #mv-set{grid-column:auto}#mv .mv-bar button{white-space:normal;padding:4px;line-height:1.1}}
+.st-feed li.set{color:var(--pitch)}
+/* The move being trained: this match, last session, best (reps in a match). */
+#ring-record{font-size:14px;color:var(--gold);font-weight:600}
+.st-move{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:clamp(13px,2cqmin,20px)}
+.st-move[hidden]{display:none}
+.st-move div{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--muted)}
+.st-move i{font-style:normal;font-weight:700;color:var(--text)}
+.st-move.record #s-move-best,.st-move.record #s-move-now{color:var(--gold)}

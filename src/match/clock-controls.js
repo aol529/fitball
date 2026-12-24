@@ -6,8 +6,8 @@
   $('go').onclick = () => {
     // Phones only allow sound that starts from a tap, so make it here.
     if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-    if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); beginSession(true); countSet(0); sayMinute(0, 0, true, true); }
-    else if (half === 'ht'){ replacedMin=-1; half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); countSet(45); sayMinute(45, 3, true, true); }
+    if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); beginSession(true); openSet(0); sayMinute(0, 0, true, true); }
+    else if (half === 'ht'){ replacedMin=-1; half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); openSet(45); sayMinute(45, 3, true, true); }
     else { run(!startedAt); say(startedAt ? 'Back on.' : 'Paused.'); }
     drawNow(true);
   };
@@ -20,6 +20,7 @@
     }
     if (!isLive()) return;
     if (!$('overlay').hidden) $('ov-done').click();
+    settleSet();
     $('sheet').hidden = true;
     run(false);
     peek = false;
@@ -32,7 +33,7 @@
     if (isLive() || half === 'ht'){
       if (!window.confirm('Stop this match and save it in history?')) return;
       if (!$('overlay').hidden) $('ov-done').click();
-      archiveResult('Stopped');
+      settleSet(); archiveResult('Stopped');
     }
     run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
   $('ko-set').onclick = () => {
@@ -91,7 +92,7 @@
     rollKickoff();
     base = t;
     lastMin=m;
-    if(fresh) countSet(m);
+    if(fresh) openSet(m);
     run(true);
     input.value=''; choice.value='';
     drawNow(true);

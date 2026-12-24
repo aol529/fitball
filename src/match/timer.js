@@ -16,20 +16,20 @@
       $(p + 'ring-sub').textContent = half === 'pre' ? (k > 0 ? 'starts by itself ' + whenText(kickoffAt) : 'when the referee blows') : '';
       return;
     }
-    const i = blockAt(min), set = replacedMin!==min && isSetMinute(min, i), left = 60 - (t % 60);
+    const i = blockAt(min), rest = setRest(t), set = !rest && replacedMin!==min && isSetMinute(min, i), left = rest ? rest.left : 60 - (t % 60);
     const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
-    const color = set ? 'var(--pitch)' : setNext && left <= 10 ? 'var(--gold)' : 'var(--muted)';
+    const color = set ? 'var(--pitch)' : (setNext || rest) && left <= 10 ? 'var(--gold)' : 'var(--muted)';
     const arc = $(p + 'ring-arc');
     arc.style.transition = left>59.5 || !startedAt || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'stroke-dashoffset .24s linear';
     arc.style.stroke = color;
-    arc.style.strokeDashoffset = RING * (1 - left / 60);
+    arc.style.strokeDashoffset = RING * (1 - (rest ? rest.part : left / 60));
     $(p + 'ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
     $(p + 'ring-label').classList.toggle('stop', stoppage(min));
     $(p + 'ring-move').textContent = movement(i);
     $(p + 'ring-dose').textContent = set ? C.reps[setup.tier][i] + ' reps' : 'Rest';
     $(p + 'ring-dose').style.color = color;
-    $(p + 'ring-count').textContent = Math.min(60, Math.max(1, Math.ceil(left)));
-    $(p + 'ring-sub').textContent = !startedAt ? 'Paused' : set ? 'sec left' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
+    $(p + 'ring-count').textContent = rest ? restCount(left) : Math.min(60, Math.max(1, Math.ceil(left)));
+    $(p + 'ring-sub').textContent = !startedAt ? 'Paused' : set ? 'sec left' : rest ? 'to next set' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
   }
   function drawLiveClock(t, min){
     if (page !== 'live') return;

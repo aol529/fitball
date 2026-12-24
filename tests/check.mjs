@@ -51,3 +51,33 @@ console.log('PASS assets, IDs, match timing, history, records and offline naviga
    if(!page.includes('id="'+name+'"'))throw new Error('Missing startup element '+name);
  console.log('PASS theme and progress markup');
 }
+
+// Set done: reps are added on the tap, rest runs to the next set, and an untapped set still counts once.
+{
+ const c={assert,button:{}};
+ runInNewContext(['src/timing.js','src/match/sets.js'].map(text).join('\n').replace('$(\'mv-set\').onclick = $(\'s-set\').onclick = setDone;','')+`
+var BLOCKS=[0,15,30,45,60,75].map(from=>({from})),half='first',now=0,gap=2,replacedMin=-1,stats={reps:0,feed:[]};
+var C={reps:{t:[6,6,6,'3–5',6,6]}},setup={tier:'t'};
+var blockAt=m=>fitballBlock(m,half,BLOCKS),isSetMinute=(m,i)=>(m-BLOCKS[i].from)%gap===0,secs=()=>now,isLive=()=>half==='first'||half==='second';
+var results=[],firstNum=v=>parseInt(v,10),movement=()=>'squats',saveStats=()=>{},say=()=>{},drawNow=()=>{};
+var upcomingSet=m=>{do m++;while(!isSetMinute(m,blockAt(m)));return m};
+openSet(0);assert.equal(stats.reps,0);
+now=20;setDone();assert.equal(stats.reps,6);assert.equal(setRest(20).left,100);assert.equal(setRest(70).part,.5);
+setDone();assert.equal(stats.reps,6);                       // a second tap adds nothing
+assert.equal(restCount(100),'1:40');assert.equal(restCount(59.2),'60');
+openSet(2);assert.equal(setRest(121),null);                 // next set: work again
+openSet(4);assert.equal(stats.reps,12);                     // untapped set counted
+now=310;setDone();assert.equal(stats.reps,18);assert.equal(setRest(310).left,50);   // tapped late, in the rest minute
+replaceSet(6);now=365;assert.equal(canSetDone(6),false);assert.equal(stats.reps,18); // an event took it
+openSet(8);settleSet();assert.equal(stats.reps,24);         // the whistle counts the open set
+openSet(8);now=490;setDone();assert.equal(stats.reps,24);   // rewound: never twice
+half='second';now=2705;openSet(45);setDone();assert.equal(stats.reps,27);
+assert.equal(stats.feed.filter(f=>f.cls==='set').length,1);
+assert.equal(stats.moves.squats,27);
+results=[{moves:{squats:20}},{reps:90},{moves:{squats:31,flyes:9}}];
+assert.deepEqual({...moveMarks('squats')},{now:27,last:20,best:31});assert.deepEqual({...moveMarks('flyes')},{now:0,last:9,best:9});
+assert.deepEqual({...moveMarks('plank')},{now:0,last:0,best:0});
+half='ht';assert.equal(canSetDone(45),false);assert.equal(setRest(2710),null);
+`,c);
+ console.log('PASS set done, rest and rep total');
+}

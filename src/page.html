@@ -391,6 +391,10 @@
           <div><b id="s-burp">0</b><span>burpees</span></div>
           <div><b id="s-held">0:00</b><span>held</span></div>
         </div>
+        <div class="st-move" id="s-move" hidden>
+          <b id="s-move-name"></b>
+          <div><span>This match <i id="s-move-now"></i></span><span>Last session <i id="s-move-last"></i></span><span>Best <i id="s-move-best"></i></span></div>
+        </div>
         <ol class="st-feed" id="s-feed"></ol>
       </div>
     </div>
@@ -404,6 +408,7 @@
   <div class="st-ctrl" id="s-ctrl">
     <div class="st-row st-bar">
       <button type="button" class="primary" id="s-go">Kick off</button>
+      <button type="button" class="primary" id="s-set" aria-keyshortcuts="Shift+D" hidden>Set done</button>
       <button type="button" id="live-events" aria-haspopup="dialog" aria-controls="sheet" aria-keyshortcuts="Shift+E">Events</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
       <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
@@ -515,6 +520,7 @@
       <div class="work-call" role="status" aria-atomic="true">
         <div id="ring-label"></div><div class="ring-move" id="ring-move"></div>
         <div class="ring-dose" id="ring-dose"></div>
+        <div id="ring-record"></div>
       </div>
       <div class="ring">
       <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -532,6 +538,7 @@
   </div>
   <div class="ticker mv-ticker" aria-label="Ticker"><div class="tick-run"></div></div>
   <div class="mv-bar">
+    <button type="button" class="primary" id="mv-set" aria-keyshortcuts="Shift+D">Set done</button>
     <button type="button" id="mv-pause">Pause</button>
     <button type="button" class="primary" id="mv-ev">Events</button>
     <button type="button" id="mv-whistle">Half-time</button>
@@ -579,6 +586,7 @@
 @@match/events.js@@
 @@match/keyboard.js@@
 @@match/score.js@@
+@@match/sets.js@@
 @@match/reports.js@@
 @@match/history.js@@
 @@match/sync.js@@

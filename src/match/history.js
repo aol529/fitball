@@ -99,7 +99,7 @@
     }));
   }
   function archiveResult(status){
-    results.unshift({...score,tier:setup.tier,kit:setup.kit,status,activeSeconds:participation.fromKickoff===null?null:Math.floor(activeMs()/1000),at:Date.now(),date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held});
+    results.unshift({...score,tier:setup.tier,kit:setup.kit,status,activeSeconds:participation.fromKickoff===null?null:Math.floor(activeMs()/1000),at:Date.now(),date:new Date().toLocaleDateString(),reps:stats.reps,burpees:stats.burpees,held:stats.held,moves:{...stats.moves}});
     if(status!=='Stopped')participation.reportAt=results[0].at;
     historyPage=0; saveResults();
   }

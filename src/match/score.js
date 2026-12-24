@@ -9,12 +9,6 @@
   const saveScore = () => { try { localStorage.setItem(SCORE_KEY, JSON.stringify(score)); } catch (e) {} renderFixture(); drawLive(); };
   function newMatchStats(){ goalLog.length = 0; stats = { reps: 0, burpees: 0, held: 0, feed: [] }; score.h = score.a = score.yh = score.ya = score.rh = score.ra = 0; goalLog.length = 0; saveScore(); saveStats(); }
   const firstNum = v => parseInt(String(v), 10) || 0;   // "3–5" counts as 3: the least you did
-  function countSet(min){
-    const stamp=half+'-'+min;
-    if(stats.counted?.includes(stamp))return;
-    const i = blockAt(min); if (isSetMinute(min, i)){
-      (stats.counted || (stats.counted=[])).push(stamp);
-      stats.reps += firstNum(C.reps[setup.tier][i]); saveStats(); } }
   function logFeed(item){ tickNews(item.text, item.cls); stats.feed.unshift(item); stats.feed = stats.feed.slice(0, 20); saveStats(); }
   const mmss = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
   // Viewer cards: what a gift or Super Chat adds.

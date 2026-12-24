@@ -21,7 +21,7 @@
     drawKickoff();
     $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half' + (min >= 45 ? ' · stoppage' : ''), ht: 'Half-time',
       second: 'Second half' + (min >= 90 ? ' · stoppage' : ''), full: 'Full time' }[half];
-    drawMatchView(t, min);
+    drawMatchView(t, min); drawSetDone(min);
     $('go').textContent = half === 'pre' ? 'Kick off' : half === 'ht' ? 'Second half' : startedAt ? 'Pause' : 'Resume';
     const rail=$('md-line'), step=half==='pre'?-1:half==='full'?6:half==='ht'?3:blockAt(min);
     const key=half+step;
@@ -49,7 +49,7 @@
       $('now-next').textContent = half === 'full' && kickoffAt ? 'Next match starts by itself ' + whenText(kickoffAt) + (weekly ? ' (every week).' : '.') : '';
       return;
     }
-    const i = blockAt(min), b = BLOCKS[i], set = isSetMinute(min, i), reps = C.reps[setup.tier][i];
+    const i = blockAt(min), b = BLOCKS[i], set = isSetMinute(min, i) && !setRest(t), reps = C.reps[setup.tier][i];
     now.classList.toggle('rest', !set && half !== 'pre');
     const end = i === 2 ? '45' : i === 5 ? '90' : String(b.from + 15);
     $('now-block').textContent = 'Block ' + (i + 1) + ' · ' + String(b.from).padStart(2, '0') + '–' + end + ' · ' + b.name;
@@ -63,7 +63,7 @@
     if (startedAt && min !== lastMin){
       const replaced = replacedMin === min || (pendingEv && pendingEv.min === min);
       if (lastMin !== -1){
-        if (!replaced){ if (set){ beep(); countSet(min); } sayMinute(min, i, set, blockAt(lastMin) !== i); }
+        if (!replaced){ if (set){ beep(); openSet(min); } sayMinute(min, i, set, blockAt(lastMin) !== i); }
         // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
         const end = half === 'first' ? 45 : 90;
         if (min === end || min === end + 5)

@@ -27,7 +27,7 @@
     $('ov-done').textContent = 'Cancel';
     const wait = () => {
       const left = at * 60 - secs();
-      if (left <= 0 || !pendingEv){ clearInterval(ovTimer); if (pendingEv){ pendingEv = null; replacedMin = at; beep(); startEvent(e, at); } return; }
+      if (left <= 0 || !pendingEv){ clearInterval(ovTimer); if (pendingEv){ pendingEv = null; replacedMin = at; replaceSet(at); beep(); startEvent(e, at); } return; }
       el.textContent = 'in ' + Math.ceil(left) + ' s' + (startedAt ? '' : ' (paused)');
     };
     wait(); ovTimer = setInterval(wait, 250);
