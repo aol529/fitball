@@ -48,11 +48,10 @@
   <div class="match-panel"><h2 class="setup-title">Match setup</h2><div class="card setup" id="setup">
     <div><label>Difficulty</label><div class="seg" data-pick="tier"></div></div>
     <div><label>Equipment</label><div class="seg" data-pick="kit"></div></div>
-    <details id="preferences"><summary>Movement options</summary><div class="options"><div><label>Block 4</label><div class="seg" data-pick="b4"></div></div>
+    <details id="preferences"><summary>Movement options</summary><div class="options"><div id="b4-pick"><label>Block 4</label><div class="seg" data-pick="b4"></div></div>
     <div id="b2-pick"><label>Block 2 without a bar</label><div class="seg" data-pick="b2"></div></div>
     <div><label>Keeper leg save</label><div class="seg" data-pick="leg"></div></div></div></details>
   </div>
-
   <h2 id="clock-title" tabindex="-1">Match clock</h2>
   <div class="card" id="console" tabindex="-1" style="scroll-margin-top:110px">
     <div class="formline" id="md-line" aria-hidden="true"></div><div class="clock-row">
@@ -83,6 +82,18 @@
       <input id="sync-min" placeholder="46 or 47:30" size="8" style="width:auto" aria-label="Match clock, minutes or minutes:seconds">
       <button type="button" id="sync">Set</button> <button type="button" id="join-break">Join at half-time</button>
     </div>
+  </div>
+
+  <div class="card" id="half2"><label class="half2-switch"><input type="checkbox" id="half2-on"> Different rules for the second half</label>
+    <p class="small muted" id="half2-note"></p>
+    <details id="half2-more" hidden><summary>Second-half rules</summary><div class="half2-in">
+      <div><label>Difficulty</label><div class="seg" data-side="2" data-pick="tier"></div></div>
+      <div><label>Equipment</label><div class="seg" data-side="2" data-pick="kit"></div></div>
+      <div><label>Block 4</label><div class="seg" data-side="2" data-pick="b4"></div></div>
+      <div><label>Keeper leg save</label><div class="seg" data-side="2" data-pick="leg"></div></div>
+      <div id="half2-blocks"></div>
+      <p class="half2-more-row"><button type="button" id="half2-all">Match events and timers</button> <button type="button" id="half2-copy">Copy the first half's rules</button></p>
+    </div></details>
   </div>
 
   <a href="#history" id="latest"></a></div></div>
@@ -154,7 +165,7 @@
 
   <h2>Before kickoff</h2>
   <div class="card">
-    <p style="margin-top:0">Decide once, before the match. Nothing changes mid-match.</p>
+    <p style="margin-top:0">Decide before the match. The second half can have rules of its own: set them before kickoff or at half-time.</p>
     <h3>Tier</h3>
     <table class="rule-list">
       <tr><th>Tier</th><th>Sets</th><th>Reps</th><th>Hold time</th><th>Most reps, one per minute left</th></tr>
@@ -208,6 +219,8 @@
     <span class="small muted" id="set-status">Using the standard rules.</span>
     <button type="button" id="set-reset">Back to the standard rules</button>
   </div>
+<div class="card"><label class="half2-switch"><input type="checkbox" id="set-two"> Different rules for the second half</label></div>
+<div class="segments" id="edit-half" role="group" aria-label="Half to edit" hidden><button type="button" data-half="1">First half</button><button type="button" data-half="2">Second half</button></div>
 <div class="segments" id="edit-tier" role="group" aria-label="Tier to edit"></div>
 <div class="duo"><section>  <h2>Reps per set</h2>
   <div class="card grid-in" id="set-reps"></div>
@@ -395,7 +408,7 @@
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" class="primary" id="s-set" aria-keyshortcuts="Shift+D" hidden>Set done</button>
       <button type="button" id="live-events" aria-haspopup="dialog" aria-controls="sheet" aria-keyshortcuts="Shift+E">Events</button>
-      <button type="button" id="s-ht" hidden>Half-time</button>
+      <button type="button" id="s-ht" hidden>Half-time</button><button type="button" id="s-half2" hidden>Second-half rules</button>
       <button type="button" id="s-added" title="Change the minutes added" hidden></button>
       <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
       <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
@@ -576,6 +589,7 @@
 @@match/rules.js@@
 @@match/preferences.js@@
 @@match/equipment.js@@
+@@match/halves.js@@
 @@match/schedule.js@@
 @@match/clock.js@@
 @@match/clock-controls.js@@

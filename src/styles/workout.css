@@ -133,3 +133,13 @@ body.on-duty #ring-record{display:none}
 .ex-dose{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px}.ex-dose label{font-size:12px;color:var(--muted);display:block}.ex-dose label[hidden]{display:none}
 #set-moves :is(select,input){width:100%;margin-top:3px;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
 #set-moves .changed{border-color:var(--gold)}#set-moves h3{margin:22px 0 4px;scroll-margin-top:90px}
+/* Rules for the second half (Matchday and Settings). */
+.half2-switch{display:flex;gap:12px;align-items:center;font-weight:600;cursor:pointer}
+#half2{margin:12px 0;scroll-margin-top:84px}#half2-note{margin:8px 0 0}#half2-note:empty{display:none}
+#half2-more{margin-top:10px}#half2-more summary{cursor:pointer;color:var(--gold);font-weight:600;padding:6px 0}
+.half2-in{display:grid;gap:14px;margin-top:8px}#half2-blocks{display:grid;gap:12px}
+.half2-row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px}.half2-row b{grid-column:1/-1}
+.half2-row label{font-size:12px;color:var(--muted);min-width:0}
+#half2-blocks :is(input,select){font:inherit;font-size:16px;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
+.half2-row input{display:block;width:100%;box-sizing:border-box;margin-top:3px}
+.half2-more-row{display:flex;flex-wrap:wrap;gap:8px;margin:0}

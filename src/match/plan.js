@@ -20,7 +20,7 @@
   function drawPlan(min){
     const { on, done } = planStep(min);
     const html = PLAN.map((p, i) => {
-      const block = typeof p === 'number', note = block ? BLOCKS[p].name + ' · ' + C.reps[setup.tier][p] + ' reps' : planNote(p);
+      const block = typeof p === 'number', note = block ? BLOCKS[p].name + ' · ' + repsFor(p) + ' reps' : planNote(p);
       return `<li class="${i === on ? 'on' : i < done ? 'done' : ''}${block ? '' : ' stop'}"${i === on ? ' aria-current="step"' : ''}><b>${i + 1}</b><i>${block ? String(BLOCKS[p].from).padStart(2, '0') + "'" : ''}</i>` +
         `<span>${block ? esc(movement(p)) : 'Stoppage time'}${note ? `<small>${esc(note)}</small>` : ''}</span></li>`;
     }).join('');

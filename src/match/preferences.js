@@ -3,7 +3,7 @@
   let custom = {};
   try { custom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') || {}; } catch (e) { custom = {}; }
   // The rules in use: the standard rules with your changes on top.
-  function conf(){
+  function conf(custom){
     const c = clone(DEFAULTS);
     TIERS.forEach(t => {
       ['every', 'holdCap', 'burpees'].forEach(k => { const v = custom[k] && custom[k][t]; if (v != null && v !== '') { const n = Number(v); const bounds = k === 'every' ? [1, 5] : k === 'holdCap' ? [5, 120] : [1, 90]; if (Number.isFinite(n)) c[k][t] = Math.max(bounds[0], Math.min(bounds[1], Math.trunc(n))); } });
@@ -23,17 +23,14 @@
     });
     return c;
   }
-  let C = conf();
-  function setCustom(path, value){
-    let o = custom;
+  let C = conf(custom);
+  function setCustom(path, value, r){
+    let o = r.custom;
     for (let i = 0; i < path.length - 1; i++) o = o[path[i]] || (o[path[i]] = {});
     o[path[path.length - 1]] = value;
-    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) {}
-    C = conf();
-    $('mv-events').dataset.cue = '';   // the event buttons show the new exercise straight away
+    saveRules(r);
     drawNow(true); drawStatus();
   }
-  function isCustom(){
-    const d = DEFAULTS, c = C;
-    return JSON.stringify(c) !== JSON.stringify(d);
+  function isCustom(r){
+    return JSON.stringify(r.C) !== JSON.stringify(DEFAULTS);
   }

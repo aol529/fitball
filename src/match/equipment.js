@@ -14,36 +14,26 @@
       if (PICKS[key].some(([v]) => v === saved?.[key])) setup[key] = saved[key];
     }
   } catch (e) {}
+  // A pick you've renamed in Settings shows your name.
+  function picks(k, r){
+    const own = (id, std) => { const v = r.C.moves[id][r.setup.kit]; return v && v !== DEFAULTS.moves[id][r.setup.kit] ? v : std; };
+    return k === 'b4' ? [['deadlift', own('b4d', 'Deadlift')], ['lunge', own('b4l', 'Lunge')]]
+      : k === 'b2' ? [['flye', own('b2f', 'Shoulder flyes')], ['shrug', own('b2s', 'Shrugs')]]
+      : k === 'leg' ? [['drops', own('legdrops', 'Leg drops')], ['bugs', own('legbugs', 'Dead bugs')]] : PICKS[k];
+  }
   function drawSetup(){
-    // A pick you've renamed in Settings shows your name.
-    const own = (id, std) => { const v = mv(id, setup.kit); return v && v !== DEFAULTS.moves[id][setup.kit] ? v : std; };
-    PICKS.b4 = [['deadlift', own('b4d', 'Deadlift')], ['lunge', own('b4l', 'Lunge')]];
-    PICKS.b2 = [['flye', own('b2f', 'Shoulder flyes')], ['shrug', own('b2s', 'Shrugs')]];
-    PICKS.leg = [['drops', own('legdrops', 'Leg drops')], ['bugs', own('legbugs', 'Dead bugs')]];
     document.querySelectorAll('[data-pick]').forEach(box => {
-      const k = box.dataset.pick;
-      box.innerHTML = PICKS[k].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${setup[k] === v}">${esc(l)}</button>`).join('');
-      box.querySelectorAll('button').forEach(b => b.onclick = () => {
-        setup[k] = b.dataset.v;
-        try { localStorage.setItem(KEY, JSON.stringify(setup)); } catch (e) {}
-        drawSetup(); drawNow(true);
-      });
+      const k = box.dataset.pick, r = box.dataset.side ? second : first;
+      box.innerHTML = picks(k, r).map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${r.setup[k] === v}">${esc(l)}</button>`).join('');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { r.setup[k] = b.dataset.v; saveRules(r); drawSetup(); drawNow(true); });
     });
-    $('b2-pick').hidden = setup.kit === 'loaded';
+    $('b2-pick').hidden = first.setup.kit === 'loaded';
+    $('b4-pick').hidden = second.on;   // block 4 is in the second half
+    drawHalf2Rows();
   }
 
   const mv = (id, kit) => (C.moves[id] && C.moves[id][kit]) || '';
-  function movement(i){
-    const k = setup.kit;
-    switch (i){
-      case 0: return mv('b1', k);
-      case 1: return k === 'loaded' ? mv('b2', k) : mv(setup.b2 === 'shrug' ? 'b2s' : 'b2f', k);
-      case 2: return mv('b3', k);
-      case 3: return mv(setup.b4 === 'lunge' ? 'b4l' : 'b4d', k);
-      case 4: return mv('b5', k);
-      case 5: return mv('b6', k);
-    }
-  }
+  const movement = i => { const r = rulesFor(i); return r.C.moves[rowOf(i, r)][r.setup.kit] || ''; };
   const EVENTS = [
     { id: 'yellow', label: 'Yellow card', cls: 'ev-yellow' },
     { id: 'tug', label: 'Free kick: tugging' },

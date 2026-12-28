@@ -25,17 +25,17 @@
     arc.style.strokeDashoffset=RING*(1-(rest?rest.part:left/60));
     showText('ring-label',state+' · '+BLOCKS[i].name);
     showText('ring-move',replaced?'Rest until next set':work?movement(i):'Rest');
-    showText('ring-dose',replaced?'Consequences done':work?C.reps[setup.tier][i]+' reps':rest?'Set done':'Catch your breath');
+    showText('ring-dose',replaced?'Consequences done':work?repsFor(i)+' reps':rest?'Set done':'Catch your breath');
     $('ring-dose').style.color=tone;
     showText('ring-count',rest?restCount(left):String(Math.ceil(left)));
     showText('ring-sub',startedAt?(rest?'to next set':'sec left'):'paused');
     showText('up-label',next>=end?'Next set if play continues':'Next set in');
-    showText('up-move',movement(j)+' · '+C.reps[setup.tier][j]+' reps');
+    showText('up-move',movement(j)+' · '+repsFor(j)+' reps');
     showText('up-time',fmt(until));
     $('up-time').style.color=until<=10?'var(--gold)':'var(--text)';
   }
   function drawEventHints(min){
-    const key=[min,setup.kit,setup.leg,setup.tier,C.holdCap[setup.tier],C.burpees[setup.tier]].join('/');
+    const key=[min,half,setup.kit,setup.leg,setup.tier,C.holdCap[setup.tier],C.burpees[setup.tier]].join('/');
     if($('mv-events').dataset.cue!==key){
       $('mv-events').dataset.cue=key;
       document.querySelectorAll('#mv-events [data-ev],#sheet-events [data-ev]').forEach(btn=>{
@@ -83,7 +83,7 @@
     $('sheet').hidden=true;
     eventSource?.focus({preventScroll:true});
   };
-  $('ev-edit').onclick=()=>{$('sheet').hidden=true;try{localStorage.setItem('fitball-settings-tab','tab-Train')}catch(e){}$('tab-Train').click();setTimeout(()=>$('events-edit')?.scrollIntoView(),50)};
+  $('ev-edit').onclick=()=>{$('sheet').hidden=true;editHalf=rulesNow()===second?2:1;try{localStorage.setItem('fitball-settings-tab','tab-Train')}catch(e){}$('tab-Train').click();setTimeout(()=>$('events-edit')?.scrollIntoView(),50)};
   $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet-x').click()};
   $('sheet').addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.stopPropagation();$('sheet-x').click()}

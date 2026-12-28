@@ -9,7 +9,7 @@
     const t = secs(), min = Math.floor(t / 60), sp = (h, c) => `<span${c ? ' class="' + c + '"' : ''}>${h}</span>`;
     const out = news.filter(n => Date.now() - n.at < 120000).map(n => sp(esc(n.text), 'news'));
     const home = score.home || 'Home', away = score.away || 'Away';
-    const blk = (i, at) => sp(`Next · <b>Block ${i + 1} at ${BLOCKS[i].from}'</b> ${esc(movement(i))} <small>· ${C.reps[setup.tier][i]} reps ${esc(everyText())}</small>`, 'next');
+    const blk = (i, at) => sp(`Next · <b>Block ${i + 1} at ${BLOCKS[i].from}'</b> ${esc(movement(i))} <small>· ${repsFor(i)} reps ${esc(everyText(i))}</small>`, 'next');
     if (half === 'pre'){
       out.push(sp(`<b>${esc(home)} v ${esc(away)}</b> ${kickoffAt && kickoffAt > Date.now() ? '· kickoff ' + esc(whenText(kickoffAt)) : '· press Kick off when the referee blows'}`));
       out.push(blk(0));

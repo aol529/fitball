@@ -1,11 +1,12 @@
   const secs = () => base + (startedAt ? (Date.now() - startedAt) / 1000 : 0);
   const fmt = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const blockAt = min => fitballBlock(min,half,BLOCKS);
-  const every = () => Math.max(1, C.every[setup.tier] || 1);
-  const isSetMinute = (min, i) => (min - BLOCKS[i].from) % every() === 0;
-  const everyText = () => every() === 1 ? 'every minute' : 'every ' + every() + ' minutes';
+  const every = i => { const r = rulesFor(i); return Math.max(1, r.C.every[r.setup.tier] || 1); };
+  const isSetMinute = (min, i) => (min - BLOCKS[i].from) % every(i) === 0;
+  const everyText = i => every(i) === 1 ? 'every minute' : 'every ' + every(i) + ' minutes';
 
   function drawNow(force){
+    useRules(); drawHalf2();
     if (force) {
       saveMatch();
       document.querySelectorAll('#events [data-ev]').forEach(btn=>{
@@ -38,7 +39,7 @@
     $('ht').title = half === 'pre' ? 'Joining at the break? Start Fitball at half-time' : '';
     drawLiveClock(t, min);   // the Live page copies these buttons: refresh it now, not on the next tick
     document.querySelectorAll('[data-nudge]').forEach(b => { b.hidden = !live; });
-    $('custom-note').hidden = !isCustom();
+    $('custom-note').hidden = !isCustom(first) && !second.on;
     const now = $('now');
     if (half === 'ht' || half === 'full'){
       now.classList.add('rest');
@@ -49,12 +50,12 @@
       $('now-next').textContent = half === 'full' && kickoffAt ? 'Next match starts by itself ' + whenText(kickoffAt) + (weekly ? ' (every week).' : '.') : '';
       return;
     }
-    const i = blockAt(min), b = BLOCKS[i], set = isSetMinute(min, i) && !setRest(t), reps = C.reps[setup.tier][i];
+    const i = blockAt(min), b = BLOCKS[i], set = isSetMinute(min, i) && !setRest(t), reps = repsFor(i);
     now.classList.toggle('rest', !set && half !== 'pre');
     const end = i === 2 ? '45' : i === 5 ? '90' : String(b.from + 15);
     $('now-block').textContent = 'Block ' + (i + 1) + ' · ' + String(b.from).padStart(2, '0') + '–' + end + ' · ' + b.name;
     $('now-move').textContent = movement(i);
-    $('now-dose').textContent = half === 'pre' ? reps + ' reps ' + everyText() : set ? reps + ' reps now, then rest' : 'Rest this minute';
+    $('now-dose').textContent = half === 'pre' ? reps + ' reps ' + everyText(i) : set ? reps + ' reps now, then rest' : 'Rest this minute';
     $('now-bar').style.width = (half === 'pre' ? 0 : (t % 60) / 60 * 100) + '%';
     const nb = BLOCKS[i + 1];
     const left = kickoffAt ? Math.max(0, (kickoffAt - Date.now()) / 1000) : 0;
@@ -95,12 +96,12 @@
     if (evAt(n)) return;
     if (voice.halfway && hit(start + gap / 2)){
       sfx('halfway');
-      say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] })), false, true, 'time');
+      say(line('halfway', lineVars({ left: leftText(gap / 2), exercise: movement(blockAt(n)), reps: repsFor(blockAt(n)) })), false, true, 'time');
     }
     // The timer voice says the warning; after the first (longest) one the exercise voice says what's next.
     const first = Math.max(...voice.warns.filter(w => w < gap));
     for (const w of voice.warns) if (w < gap && hit(next - w)){
-      const v = lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: C.reps[setup.tier][blockAt(n)] });
+      const v = lineVars({ seconds: w, exercise: movement(blockAt(n)), reps: repsFor(blockAt(n)) });
       sfx('warn'); say(line('warning', v), false, false, 'time');
       if (voice.next !== false && w === first && w > 4) say(line('next', v), false, true);
     }

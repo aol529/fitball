@@ -7,6 +7,7 @@
     document.querySelectorAll('.page').forEach(p => { p.hidden = p.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(a => a.setAttribute('aria-current', a.dataset.page === page ? 'page' : 'false'));
     if(['play','progress','history'].includes(page))renderResults();
+    if (page !== 'settings') editHalf = 0;
     if (page === 'settings'){ drawSettings(); drawVoiceSettings(); }
     if (page === 'play') drawSetup();   // names changed in Settings
     if (page === 'rules') drawRules();

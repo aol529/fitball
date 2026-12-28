@@ -20,7 +20,7 @@
   }
   function setAt(min){
     const i = blockAt(min);
-    return { stamp: setStamp(min), min, reps: firstNum(C.reps[setup.tier][i]), move: movement(i) };
+    return { stamp: setStamp(min), min, reps: firstNum(repsFor(i)), move: movement(i) };
   }
   function settleSet(){
     const s = stats.open;

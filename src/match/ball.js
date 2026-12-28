@@ -9,7 +9,7 @@
   ];
   let previewIndex=null, dayState='';
   function describeBlock(i){
-    return BLOCKS[i].from+'–'+(BLOCKS[i].from+15)+' min · '+movement(i)+' · '+C.reps[setup.tier][i]+' reps '+everyText();
+    return BLOCKS[i].from+'–'+(BLOCKS[i].from+15)+' min · '+movement(i)+' · '+repsFor(i)+' reps '+everyText(i);
   }
   function previewBlock(i){
     previewIndex=i;

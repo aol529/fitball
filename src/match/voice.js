@@ -32,7 +32,7 @@
     const t = typeof secs === 'function' ? secs() : 0, min = Math.floor(t / 60);
     const live = half === 'first' || half === 'second';
     const i = live ? blockAt(min) : 0;
-    return Object.assign({ exercise: movement(i), reps: C.reps[setup.tier][i], block: i + 1, blockname: BLOCKS[i].name,
+    return Object.assign({ exercise: movement(i), reps: repsFor(i), block: i + 1, blockname: BLOCKS[i].name,
       time: Math.floor(t / 60) + ' minutes', score: (score.home || 'Home') + ' ' + score.h + ', ' + (score.away || 'Away') + ' ' + score.a }, extra || {});
   }
   /* Sounds, made here (Web Audio). Each moment has its own: a beep to start a set, a double pip for a
@@ -147,7 +147,7 @@
   // What to say at the start of a minute.
   function sayMinute(min, i, set, newBlock){
     if (!startedAt) return;
-    const what = movement(i), reps = C.reps[setup.tier][i];
+    const what = movement(i), reps = repsFor(i);
     const v = lineVars({ exercise: what, reps, block: i + 1, blockname: BLOCKS[i].name });
     if (newBlock) say(line('block', v) + ' ' + (set ? line('set', v) : what + ' next minute.'));
     else if (set) say(line('set', v));
@@ -205,7 +205,7 @@
     $('v-pitch').oninput = () => { voice.pitch = parseFloat($('v-pitch').value) || 1; saveVoice(); };
     $('v-rate2').oninput = () => { voice.rate2 = parseFloat($('v-rate2').value) || 1; saveVoice(); };
     $('v-pitch2').oninput = () => { voice.pitch2 = parseFloat($('v-pitch2').value) || 1; saveVoice(); };
-    $('v-two-test').onclick = () => { const v = lineVars({ seconds: 10, exercise: movement(1), reps: C.reps[setup.tier][1] });
+    $('v-two-test').onclick = () => { const v = lineVars({ seconds: 10, exercise: movement(1), reps: repsFor(1) });
       say(line('warning', v), true, false, 'time'); say(line('next', v), true, true); };
-    $('v-test').onclick = () => { const v = lineVars({ exercise: movement(1), reps: C.reps[setup.tier][1], block: 2, blockname: BLOCKS[1].name }); say(line('block', v) + ' ' + line('set', v), true); };
+    $('v-test').onclick = () => { const v = lineVars({ exercise: movement(1), reps: repsFor(1), block: 2, blockname: BLOCKS[1].name }); say(line('block', v) + ' ' + line('set', v), true); };
   }

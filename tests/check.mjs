@@ -58,6 +58,7 @@ console.log('PASS assets, IDs, match timing, history, records and offline naviga
  runInNewContext(['src/timing.js','src/match/sets.js'].map(text).join('\n').replace('$(\'mv-set\').onclick = $(\'s-set\').onclick = setDone;','')+`
 var BLOCKS=[0,15,30,45,60,75].map(from=>({from})),half='first',now=0,gap=2,replacedMin=-1,stats={reps:0,feed:[]};
 var C={reps:{t:[6,6,6,'3–5',6,6]}},setup={tier:'t'};
+var repsFor=i=>C.reps[setup.tier][i];
 var blockAt=m=>fitballBlock(m,half,BLOCKS),isSetMinute=(m,i)=>(m-BLOCKS[i].from)%gap===0,secs=()=>now,isLive=()=>half==='first'||half==='second';
 var results=[],duty=()=>null,firstNum=v=>parseInt(v,10),movement=()=>'squats',saveStats=()=>{},say=()=>{},drawNow=()=>{};
 var upcomingSet=m=>{do m++;while(!isSetMinute(m,blockAt(m)));return m};
@@ -137,4 +138,35 @@ half='second';added=null;assert.equal(clockText(2700),'45:00');assert.equal(cloc
 setAdded(0);assert.equal(needAdded(90),false);assert.equal(clockText(5405),'+00:05');
 `,{assert,$:id=>nodes[id]||(nodes[id]=node()),document:{addEventListener(){},activeElement:node()},matchMedia:()=>({matches:false})});
  console.log('PASS countdown and minutes added');
+}
+
+// Rules for each half: off = one set for the match; on = blocks 4–6, the break and the second half's events have their own.
+{
+ const node=()=>({classList:{toggle(){},add(){}},style:{},dataset:{},textContent:'',innerHTML:'',querySelectorAll:()=>[],click(){}}),nodes={},disk={};
+ const src=['src/timing.js','src/match/core.js','src/match/rules.js','src/match/preferences.js','src/match/equipment.js','src/match/halves.js'].map(text).join('\n').replace(/const \$ = .*/,'');
+ const world={assert,disk,location:{},setTimeout(){},$:id=>nodes[id]||(nodes[id]=node()),document:{querySelectorAll:()=>[]},localStorage:{getItem:k=>disk[k]??null,setItem:(k,v)=>disk[k]=v}};
+ const rest=text('src/match/clock.js').split('\n').slice(2,7).join('\n');
+ runInNewContext(`var half='first',page='play',editHalf=0,drawNow=()=>useRules(),drawStatus=()=>{},drawSettings=()=>{},firstNum=v=>parseInt(v,10)||0,showText=(id,v)=>{$(id).textContent=v};
+`+src+'\n'+rest+`
+const yellow=EVENTS[0],hint=()=>eventHint(yellow,10);
+setCustom(['moves','b4d','body'],'Kettlebell swings',first);
+half='ht';drawNow();assert.equal(rulesNow(),first);assert.equal(movement(3),'Kettlebell swings');   // off: one set of rules
+setTwo(true);assert.equal(movement(3),'Kettlebell swings');                                          // switched on: starts as a copy
+setCustom(['moves','b4d','body'],'Step-ups',second);setCustom(['moves','yellow','body'],'Plank',second);
+second.setup.tier='strong';saveRules(second);setCustom(['reps','strong',4],'10',second);
+assert.equal(movement(3),'Step-ups');assert.equal(first.C.moves.b4d.body,'Kettlebell swings');
+assert.equal(repsFor(0),'8');assert.equal(repsFor(4),'10');assert.equal(repsFor(5),'8');
+assert.equal(every(0),2);assert.equal(every(4),1);assert.equal(isSetMinute(1,0),false);assert.equal(isSetMinute(46,3),true);
+half='first';drawNow();assert.equal(hint(),'Wall sit · 30s');
+half='second';drawNow();assert.equal(hint(),'Plank · 45s');
+assert.equal(withRules(first,hint),'Wall sit · 30s');assert.equal(hint(),'Plank · 45s');
+half='full';drawNow();half='pre';drawNow();assert.equal(hint(),'Wall sit · 30s');                    // the next match starts with the first half's
+setTwo(false);assert.equal(movement(3),'Kettlebell swings');half='second';drawNow();assert.equal(hint(),'Wall sit · 30s');
+setTwo(true);assert.equal(movement(3),'Step-ups');                                                    // off and on keeps them
+copyFirst();assert.equal(movement(3),'Kettlebell swings');setCustom(['moves','b5','body'],'Band rows',second);
+`,{...world});
+ runInNewContext("var half='second',page='play',editHalf=0,drawNow=()=>{},drawStatus=()=>{};\n"+src+`
+assert.equal(second.on,true);assert.equal(movement(4),'Band rows');assert.equal(first.C.moves.b5.body,'Inverted row under a table');   // after a reload
+`,{...world});
+ console.log('PASS rules for each half');
 }

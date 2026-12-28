@@ -1,8 +1,8 @@
   // Centre camera layout: the rules on the left of the Live page.
   function drawLiveRules(){
     const r = $('s-rules'), t = startedAt || half !== 'pre' ? secs() : 0, min = Math.floor(t / 60);
-    r.innerHTML = '<h3>Rules · ' + esc(everyText()) + '</h3>' + BLOCKS.map((b, i) =>
-      `<div data-blk="${i}"><b>${i + 1} · ${String(b.from).padStart(2, '0')}'</b> ${esc(movement(i))} <small>${C.reps[setup.tier][i]} reps · ${esc(b.name)}</small></div>`).join('');
+    r.innerHTML = '<h3>Rules' + (every(0) === every(3) ? ' · ' + esc(everyText(0)) : '') + '</h3>' + BLOCKS.map((b, i) =>
+      `<div data-blk="${i}"><b>${i + 1} · ${String(b.from).padStart(2, '0')}'</b> ${esc(movement(i))} <small>${repsFor(i)} reps · ${esc(b.name)}</small></div>`).join('');
     markLiveRules(min, true);
   }
   let rulesOn = -2;

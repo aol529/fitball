@@ -28,10 +28,10 @@
     $(p + 'ring-label').textContent = stoppage(min) ? 'Stoppage · block ' + (i + 1) : 'Block ' + (i + 1) + ' · ' + BLOCKS[i].name;
     $(p + 'ring-label').classList.toggle('stop', stoppage(min));
     $(p + 'ring-move').textContent = movement(i);
-    $(p + 'ring-dose').textContent = set ? C.reps[setup.tier][i] + ' reps' : 'Rest';
+    $(p + 'ring-dose').textContent = set ? repsFor(i) + ' reps' : 'Rest';
     $(p + 'ring-dose').style.color = color;
     $(p + 'ring-count').textContent = rest ? restCount(left) : Math.min(60, Math.max(1, Math.ceil(left)));
-    $(p + 'ring-sub').textContent = !startedAt ? 'Paused' : set ? 'sec left' : rest ? 'to next set' : setNext ? 'next set: ' + C.reps[setup.tier][ni] + ' reps' : 'seconds';
+    $(p + 'ring-sub').textContent = !startedAt ? 'Paused' : set ? 'sec left' : rest ? 'to next set' : setNext ? 'next set: ' + repsFor(ni) + ' reps' : 'seconds';
   }
   function drawLiveClock(t, min){
     if (page !== 'live') return;
@@ -39,7 +39,7 @@
     $('s-report-link').hidden=half!=='ht'&&half!=='full';
     $('s-clock').textContent = clockText(t);
     paintRing('s-', t, min);
-    markLiveRules(min); drawPlan(min);
+    markLiveRules(min); drawPlan(min); drawEventHints(min);
     $('s-go').textContent = $('go').textContent; $('s-go').hidden = $('go').hidden;
     $('s-ht').textContent = (stoppage(min) ? '🔔 ' : '') + $('ht').textContent; $('s-ht').hidden = $('ht').hidden;
     $('s-voice').textContent = $('voice-btn').textContent;
