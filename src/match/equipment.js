@@ -58,6 +58,7 @@
   const moveOf = e => e.id === 'legsave' ? (setup.leg === 'bugs' ? 'legbugs' : 'legdrops') : e.id;
   const kindOf = e => C.doses[moveOf(e)].kind;
   const holdOf = e => kindOf(e) === 'hold' ? C.doses[moveOf(e)].n || C.holdCap[setup.tier] : 0;
+  const mostOf = id => C.doses[id].n || C.burpees[setup.tier];   // the limit on one per minute left
   const isBurpees = name => /burpee/i.test(name);
   const usesBurpees = () => EVENTS.some(e => isBurpees(mv(moveOf(e), setup.kit)));
   const burpeeText = n => n ? ' · ' + n + ' burpees' : '';
@@ -66,7 +67,7 @@
   function repsOf(e, min){
     const id = moveOf(e), d = C.doses[id];
     if (d.kind === 'hold') return 0;
-    if (d.kind === 'left') return Math.min(Math.max(1, 90 - min), C.burpees[setup.tier]);
+    if (d.kind === 'left') return Math.min(Math.max(1, 90 - min), mostOf(id));
     return ownNumber(id) ? firstNum(mv(id, setup.kit)) : d.n;
   }
   function eventDo(e, min){
@@ -77,4 +78,4 @@
   }
   const eventHint = (e, min) => eventDo(e, min) + (kindOf(e) === 'hold' ? ' · ' + holdOf(e) + 's' : '');
   // The same for the Rules page: no match minute yet.
-  const eventRule = e => kindOf(e) === 'left' ? '1 × ' + mv(moveOf(e), setup.kit) + ' per minute left in the match, up to ' + C.burpees[setup.tier] : eventHint(e, 0);
+  const eventRule = e => kindOf(e) === 'left' ? '1 × ' + mv(moveOf(e), setup.kit) + ' per minute left in the match, up to ' + mostOf(moveOf(e)) : eventHint(e, 0);

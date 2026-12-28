@@ -59,7 +59,7 @@
       red:      all('Burpees')
     },
     // How each event is done: 'hold' (n seconds, 0 = your tier's hold time), 'set' (n reps) or
-    // 'left' (one rep per minute left in the match, up to your tier's cap).
+    // 'left' up to n, 0 = your tier's limit.
     doses: {
       yellow: { kind: 'hold', n: 0 }, tug: { kind: 'hold', n: 0 }, legfoul: { kind: 'hold', n: 0 }, hand: { kind: 'hold', n: 0 },
       header: { kind: 'hold', n: 0 }, handsave: { kind: 'hold', n: 0 }, legdrops: { kind: 'set', n: 8 }, legbugs: { kind: 'set', n: 8 },

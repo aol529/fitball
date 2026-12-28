@@ -107,6 +107,7 @@ assert.deepEqual({...results[0]},{at:7,reps:8,burpees:30,held:30});assert.equal(
 // Any event can be changed: reps in place of burpees or a hold, a hold in place of reps, its own seconds.
 C.moves.red.body='Mountain climbers';half='first';now=600;stats.owed=[];
 let o=owe(ev('red'),10);assert.equal(o.what,'30 × Mountain climbers (cut from 80)');assert.equal(o.reps,30);assert.equal(o.burpees,0);assert.equal(usesBurpees(),false);
+C.doses.red={kind:'left',n:15};assert.equal(repsOf(ev('red'),10),15);assert.equal(repsOf(ev('red'),85),5);
 C.doses.red={kind:'set',n:12};o=owe(ev('red'),10);assert.equal(o.what,'12 × Mountain climbers');assert.equal(o.reps,12);
 C.doses.red={kind:'hold',n:0};assert.equal(owe(ev('red'),10).hold,30);
 C.doses.yellow={kind:'hold',n:20};assert.equal(owe(ev('yellow'),10).hold,20);

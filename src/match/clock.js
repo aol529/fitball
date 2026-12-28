@@ -10,7 +10,7 @@
       saveMatch();
       document.querySelectorAll('#events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(item=>item.id===btn.dataset.ev);
-        btn.querySelector('span').textContent=kindOf(e)==='left' ? mv(moveOf(e),setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventHint(e,0);
+        btn.querySelector('span').textContent=kindOf(e)==='left' ? mv(moveOf(e),setup.kit)+' · '+mostOf(moveOf(e))+' max' : eventHint(e,0);
       });
     }
     const t = secs(), min = Math.floor(t / 60);

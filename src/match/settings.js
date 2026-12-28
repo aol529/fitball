@@ -53,13 +53,12 @@
     // Timers: a row per setting, a column per tier.
     const timerRows = [
       ['every', 'Set every … minutes', 1, 5],
-      ['holdCap', 'Hold time (seconds)', 5, 120],
-      ['burpees', 'Red card: most reps', 1, 90]
+      ['holdCap', 'Hold time (seconds)', 5, 120]
     ];
     $('set-timers').innerHTML = '<div class="timer-row head"><span></span>' + TIERS.map(t => `<span>${TIER_NAME[t]}</span>`).join('') + '</div>' +
       timerRows.map(([k, label, min, max]) => `<div class="timer-row"><span class="small">${label}</span>` +
         TIERS.map(t => `<input type="number" min="${min}" max="${max}" data-timer="${k}" data-t="${t}" value="${esc(C[k][t])}" aria-label="${esc(label)}, ${TIER_NAME[t]}">`).join('') + '</div>').join('') +
-      '<p class="small muted" style="margin:6px 0 0">The hold time is for holds without their own seconds. The most reps is for events set to one per minute left.</p>';
+      '<p class="small muted" style="margin:6px 0 0">The hold time is for holds without their own seconds.</p>';
     for(const number of $('set-timers').querySelectorAll('[data-timer]')){
       const row=document.createElement('div'),slider=document.createElement('input');
       row.className='timer-edit';slider.type='range';slider.min=number.min;slider.max=number.max;slider.value=number.value;
@@ -83,9 +82,8 @@
     function drawDose(list, id){
       const d = C[list][id], std = DEFAULTS[list][id], inp = number(id), sel = $('set-moves').querySelector('[data-dose][data-id="' + id + '"]');
       sel.value = d.kind; sel.classList.toggle('changed', d.kind !== std.kind);
-      inp.parentElement.hidden = d.kind === 'left';
-      inp.previousElementSibling.textContent = d.kind === 'hold' ? 'Seconds' : 'Reps';
-      inp.placeholder = d.kind === 'hold' ? "your tier's hold time" : '';
+      inp.previousElementSibling.textContent = d.kind === 'hold' ? 'Seconds' : d.kind === 'left' ? 'Most reps' : 'Reps';
+      inp.placeholder = d.kind === 'hold' ? "your tier's hold time" : d.kind === 'left' ? C.burpees[setup.tier] + ' (your tier)' : '';
       if (document.activeElement !== inp) inp.value = d.n || '';
       inp.classList.toggle('changed', d.n !== std.n);
     }
