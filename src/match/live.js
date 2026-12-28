@@ -44,7 +44,7 @@
     $('ov-team-h').textContent = '1 · ' + (score.home || 'Home'); $('ov-team-a').textContent = '2 · ' + (score.away || 'Away');
     $('ov-team').hidden = false;
   }
-  function pickTeam(k){ if (!teamFor) return; giveCard(teamFor, k); teamFor = null; $('ov-team').hidden = true; }
+  function pickTeam(k){ if (!teamFor) return; giveCard(teamFor, k); teamFor = null; $('ov-team').hidden = true; if (isLive() && !ovHold) $('ov-done').click(); }
   document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => pickTeam(b.dataset.team));
   document.addEventListener('keydown', e => {
     if (!teamFor || $('overlay').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -71,7 +71,7 @@
   $('s-hide').onclick = () => setClean(true);
   $('s-show').onclick = () => setClean(false);
   $('s-bg').onchange = () => { document.body.classList.toggle('st-green', $('s-bg').value === 'green'); document.body.classList.toggle('st-clear', $('s-bg').value === 'clear'); };
-  $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [] }; saveStats(); };
+  $('s-clear').onclick = () => { stats = { reps: 0, burpees: 0, held: 0, feed: [], owed: stats.owed }; saveStats(); };
 
   /* Live controls in tabs: Match, Viewers, Pictures, Stream. Wide screens always show one
      (the last used); narrow screens start closed and a second tap closes the open one. */

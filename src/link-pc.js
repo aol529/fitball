@@ -16,7 +16,8 @@
       reps: txt('s-reps'), burpees: txt('s-burp'), held: txt('s-held'),
       move: txt(overlay ? 'ov-do' : 's-ring-move'), dose: overlay ? txt('ov-timer') : txt('s-ring-dose'),
       go: $('s-go').hidden ? '' : txt('s-go'), whistle: $('s-ht').hidden ? '' : txt('s-ht'),
-      clean: document.body.classList.contains('clean'), overlay, team: overlay && !$('ov-team').hidden };
+      clean: document.body.classList.contains('clean'), overlay, team: overlay && !$('ov-team').hidden,
+      duty: !overlay && document.body.classList.contains('on-duty') ? txt('s-set') : '' };
   }
   function act(cmd) {
     const s = state(); if (!s.live) return;
@@ -28,8 +29,9 @@
     if (/^[ha][+-]$/.test(cmd)) return document.querySelector('[data-goal="' + cmd[0] + '"][data-d="' + (cmd[1] === '+' ? 1 : -1) + '"]').click();
     if (s.team && (cmd === 'home' || cmd === 'away')) return $('ov-team-' + cmd[0]).click();
     if (s.overlay && cmd === 'done') return $('ov-done').click();
+    if (s.duty && cmd === 'done') return $('s-set').click();
     if (!s.overlay && ['Pause', 'Resume'].includes(s.go)) {
-      const btn = Array.from($('s-events').querySelectorAll('button')).find((b) => b.dataset.ev === cmd);
+      const btn = Array.from($('sheet-events').querySelectorAll('button')).find((b) => b.dataset.ev === cmd);
       if (btn) btn.click();
     }
   }

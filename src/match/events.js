@@ -8,35 +8,35 @@
   $('sheet-events').innerHTML = $('mv-events').innerHTML = tiles;
   document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { $('event-list').open=false; $('sheet').hidden = true; openEvent(b.dataset.ev); });
   let ovHold = null;   // the hold in the overlay, counted on Done
-  // A match event waits for the top of the next minute, then replaces that minute's set.
-  let pendingEv = null, replacedMin = -1;
+  // The stoppage minute given to consequences instead of a set (-1 = none).
+  let replacedMin = -1;
   function openEvent(id, card){
     const e = card || EVENTS.find(x => x.id === id);
     teamFor = null; $('ov-team').hidden = true;
-    if (!card && (e.id === 'yellow' || e.id === 'red')) setTimeout(() => askTeam(e.id === 'yellow' ? 'y' : 'r'));
-    $('ov-done').textContent = 'Done';
-    if (card || !isLive()) return startEvent(e, Math.floor(secs() / 60), card);
-    const at = Math.floor(secs() / 60) + 1;
-    pendingEv = { id: e.id, min: at };
-    $('ov-event').textContent = e.label + ' · ' + at + "'";
-    $('ov-do').textContent = eventDo(e, at);
-    $('ov-until').textContent = 'Finish this minute. It starts at ' + at + ':00' + (e.kind === 'hold' ? ', then hold ' + e.until : '') + '.';
-    say(e.label + ', next minute. ' + $('ov-do').textContent + '.');
-    ovHold = null; clearInterval(ovTimer);
-    const el = $('ov-timer'); el.hidden = false; el.classList.remove('capped'); el.classList.add('waiting');
-    $('ov-done').textContent = 'Cancel';
-    const wait = () => {
-      const left = at * 60 - secs();
-      if (left <= 0 || !pendingEv){ clearInterval(ovTimer); if (pendingEv){ pendingEv = null; replacedMin = at; replaceSet(at); beep(); startEvent(e, at); } return; }
-      el.textContent = 'in ' + Math.ceil(left) + ' s' + (startedAt ? '' : ' (paused)');
-    };
-    wait(); ovTimer = setInterval(wait, 250);
-    $('overlay').hidden = false;
-    $('ov-done').focus();
+    const kind = card ? '' : e.id === 'yellow' ? 'y' : e.id === 'red' ? 'r' : '';
+    if (card || !isLive()){ if (kind) setTimeout(() => askTeam(kind)); return startEvent(e, Math.floor(secs() / 60), card); }
+    // During a half: save it for stoppage time and carry on with the block.
+    const min = Math.floor(secs() / 60), o = owe(e, min), when = inStoppage(min) ? 'now' : 'in stoppage time';
+    say(e.label + '. ' + o.what + ' ' + when + '.');
+    drawNow();
+    if (!kind) return notice(e.label + ' · ' + dutyText(o) + ' ' + when);
+    // A card asks whose it was; the answer closes the question.
+    clearInterval(ovTimer); ovHold = null;
+    $('ov-event').textContent = e.label + ' · ' + min + "'";
+    $('ov-do').textContent = dutyText(o);
+    $('ov-until').textContent = inStoppage(min) ? 'Added to your list.' : 'Saved for stoppage time. Carry on.';
+    $('ov-timer').hidden = true; $('ov-done').textContent = 'Skip';
+    askTeam(kind); $('overlay').hidden = false; $('ov-done').focus();
+  }
+  // A short message over the page; taps go through it.
+  let noticeTimer;
+  function notice(text){
+    const pop = $('goal-pop'); pop.textContent = text; pop.hidden = false;
+    clearTimeout(goalTimer); clearTimeout(noticeTimer); noticeTimer = setTimeout(() => pop.hidden = true, 2200);
   }
   function startEvent(e, min, card){
     const live = isLive();
-    $('ov-done').textContent = 'Done'; $('ov-timer').classList.remove('waiting');
+    $('ov-done').textContent = 'Done';
     $('ov-event').textContent = (card ? '🎁 Viewer card' + (card.from ? ' from ' + card.from : '') : e.label) + (live ? ' · ' + min + "'" : '');
     $('ov-do').textContent = card ? card.what : eventDo(e, min);
     const cap = card ? card.cap : C.holdCap[setup.tier];
@@ -50,10 +50,10 @@
       logFeed({ min: live ? min : null, text: (card ? '🎁 ' + (card.from ? card.from + ': ' : '') : e.label + ': ') + $('ov-do').textContent,
         cls: card ? 'gift' : e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : '' });
     }
-    $('ov-until').textContent = e.kind === 'hold' ? 'Hold ' + e.until + (e.capped ? ' (cap ' + cap + ' s)' : '') : 'Then back to the block next minute';
-    say(e.label + '! ' + $('ov-do').textContent + (e.kind === 'hold' ? ', ' + e.until + '.' : '.'));
+    $('ov-until').textContent = e.kind === 'hold' ? 'Hold for ' + cap + ' s' : '';
+    say(e.label + '! ' + $('ov-do').textContent + (e.kind === 'hold' ? ', ' + cap + ' seconds.' : '.'));
     const t0 = Date.now(), el = $('ov-timer');
-    ovHold = e.kind === 'hold' && (live || card) ? { t0, cap: e.capped ? cap : 0 } : null;
+    ovHold = e.kind === 'hold' && (live || card) ? { t0, cap } : null;
     clearInterval(ovTimer);
     el.hidden = e.kind !== 'hold';
     el.classList.remove('capped');
@@ -61,7 +61,7 @@
       const tick = () => {
         const s = Math.floor((Date.now() - t0) / 1000);
         el.textContent = s + ' s';
-        if (e.capped && s >= cap){ el.classList.add('capped'); el.textContent = cap + ' s: come down'; beep('warn'); say('Time. Come down.', false, false, 'time'); clearInterval(ovTimer); }
+        if (s >= cap){ el.classList.add('capped'); el.textContent = cap + ' s: come down'; beep('warn'); say('Time. Come down.', false, false, 'time'); clearInterval(ovTimer); }
       };
       tick(); ovTimer = setInterval(tick, 250);
     }
@@ -69,7 +69,7 @@
     $('ov-done').focus();
   }
   $('ov-done').onclick = () => {
-    clearInterval(ovTimer); $('overlay').hidden = true; pendingEv = null;   // while waiting, Done is Cancel
+    clearInterval(ovTimer); $('overlay').hidden = true;
     if (ovHold){ let s = Math.floor((Date.now() - ovHold.t0) / 1000); if (ovHold.cap) s = Math.min(s, ovHold.cap); stats.held += s; ovHold = null; saveStats(); }
   };
   document.addEventListener('keydown', e => {

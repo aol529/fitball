@@ -1,7 +1,7 @@
   /* ---------- Match view: the ring, and every button in thumb reach ---------- */
   const RING = 2 * Math.PI * 92;
   $('ring-arc').style.strokeDasharray = RING; $('s-ring-arc').style.strokeDasharray = RING;
-  const stoppage = min => (half === 'first' && min >= 45) || (half === 'second' && min >= 90);
+  const stoppage = inStoppage;
   // Paint a ring (ids with prefix p: '' for the match view, 's-' for Live).
   function paintRing(p, t, min){
     if (!isLive()){
@@ -16,6 +16,8 @@
       $(p + 'ring-sub').textContent = half === 'pre' ? (k > 0 ? 'starts by itself ' + whenText(kickoffAt) : 'when the referee blows') : '';
       return;
     }
+    const owing = duty(min);
+    if (owing) return paintDuty(p, owing);
     const i = blockAt(min), rest = setRest(t), set = !rest && replacedMin!==min && isSetMinute(min, i), left = rest ? rest.left : 60 - (t % 60);
     const ni = blockAt(min + 1), setNext = isSetMinute(min + 1, ni);
     const color = set ? 'var(--pitch)' : (setNext || rest) && left <= 10 ? 'var(--gold)' : 'var(--muted)';

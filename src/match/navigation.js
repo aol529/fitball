@@ -12,4 +12,6 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showPage);
+  // Matchday in the menu goes back to the match, also from its own More page.
+  document.querySelector('.pages [data-page=play]').addEventListener('click', () => { if (peek){ peek = false; drawNow(); } });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['play','progress','history'].includes(page))renderResults()});

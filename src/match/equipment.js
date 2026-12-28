@@ -40,12 +40,12 @@
     }
   }
   const EVENTS = [
-    { id: 'yellow', label: 'Yellow card', cls: 'ev-yellow', kind: 'hold', until: 'until play restarts' },
-    { id: 'tug', label: 'Free kick: tugging', kind: 'hold', until: 'until the kick is taken' },
-    { id: 'legfoul', label: 'Free kick: leg foul', kind: 'hold', until: 'until the kick is taken' },
-    { id: 'hand', label: 'Handball', kind: 'hold', until: 'until you come down', capped: true },
-    { id: 'header', label: 'Headed goal', kind: 'hold', until: 'until you come down', capped: true },
-    { id: 'handsave', label: 'Keeper save: hands', kind: 'hold', until: 'until the ball is back in play', capped: true },
+    { id: 'yellow', label: 'Yellow card', cls: 'ev-yellow', kind: 'hold' },
+    { id: 'tug', label: 'Free kick: tugging', kind: 'hold' },
+    { id: 'legfoul', label: 'Free kick: leg foul', kind: 'hold' },
+    { id: 'hand', label: 'Handball', kind: 'hold' },
+    { id: 'header', label: 'Headed goal', kind: 'hold' },
+    { id: 'handsave', label: 'Keeper save: hands', kind: 'hold' },
     { id: 'legsave', label: 'Keeper save: legs', kind: 'set' },
     { id: 'red', label: 'Red card', cls: 'ev-red', kind: 'set' }
   ];

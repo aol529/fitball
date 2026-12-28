@@ -59,7 +59,7 @@ console.log('PASS assets, IDs, match timing, history, records and offline naviga
 var BLOCKS=[0,15,30,45,60,75].map(from=>({from})),half='first',now=0,gap=2,replacedMin=-1,stats={reps:0,feed:[]};
 var C={reps:{t:[6,6,6,'3–5',6,6]}},setup={tier:'t'};
 var blockAt=m=>fitballBlock(m,half,BLOCKS),isSetMinute=(m,i)=>(m-BLOCKS[i].from)%gap===0,secs=()=>now,isLive=()=>half==='first'||half==='second';
-var results=[],firstNum=v=>parseInt(v,10),movement=()=>'squats',saveStats=()=>{},say=()=>{},drawNow=()=>{};
+var results=[],duty=()=>null,firstNum=v=>parseInt(v,10),movement=()=>'squats',saveStats=()=>{},say=()=>{},drawNow=()=>{};
 var upcomingSet=m=>{do m++;while(!isSetMinute(m,blockAt(m)));return m};
 openSet(0);assert.equal(stats.reps,0);
 now=20;setDone();assert.equal(stats.reps,6);assert.equal(setRest(20).left,100);assert.equal(setRest(70).part,.5);
@@ -80,4 +80,30 @@ assert.deepEqual({...moveMarks('plank')},{now:0,last:0,best:0});
 half='ht';assert.equal(canSetDone(45),false);assert.equal(setRest(2710),null);
 `,c);
  console.log('PASS set done, rest and rep total');
+}
+
+// Consequences: saved during the half, done in its stoppage time, leftovers at the break and after full time.
+{
+ const nodes={},node=()=>({classList:{toggle(){},add(){}},style:{},dataset:{},textContent:'',replaceChildren(){}});
+ runInNewContext(['src/match/core.js','src/match/rules.js','src/match/equipment.js'].map(text).join('\n').replace(/const \$ = .*/,'')
+  .replace(/\n  const KEY = [\s\S]*?function drawSetup[\s\S]*?\n  }\n/,"\n  let setup={tier:'regular',kit:'body',b4:'deadlift',b2:'flye',leg:'drops'};\n")+'\n'+text('src/match/owed.js')+`
+var C=clone(DEFAULTS),half='first',now=0,clock=0,page='play',stats={reps:0,burpees:0,held:0,feed:[]},spoken='',saves=0;
+var Date={now:()=>clock},RING=1,participation={reportAt:7},results=[{at:7,reps:0,burpees:0,held:0}];
+var secs=()=>now,isLive=()=>half==='first'||half==='second',saveStats=()=>{},saveResults=()=>saves++,drawNow=()=>{},beep=()=>{},say=t=>spoken=t;
+var logFeed=f=>stats.feed.unshift(f),firstNum=v=>parseInt(v,10)||0,showText=(id,v)=>{$(id).textContent=v},blockAt=()=>2;
+var ev=id=>EVENTS.find(e=>e.id===id);
+owe(ev('yellow'),10);owe(ev('red'),20);owe(ev('legsave'),30);owe(ev('hand'),31);
+now=44*60+59;assert.equal(dutyNow(),null);                                 // not before 45:00
+dropOwed(4);assert.equal(owedLeft().length,3);                              // a mistaken tap
+now=45*60;assert.equal(dutyNow().what,'Wall sit');assert.equal(dutyButton(dutyNow()),'Start hold');
+dutyTap();clock=500;dutyTap();assert.equal(owedLeft().length,3);            // a double tap doesn't end the hold
+clock=30000;dutyTick();assert.equal(stats.held,30);assert.equal(dutyNow().burpees,30);
+dutyTap();assert.equal(stats.burpees,30);
+half='ht';assert.equal(dutyNow().what,'8 leg drops');                       // the whistle went first
+half='second';now=46*60;assert.equal(dutyNow(),null);                       // 46' of the second half is not stoppage time
+now=90*60;assert.equal(dutyNow().label,'Keeper save: legs');
+half='full';dutyTap();assert.equal(stats.reps,8);assert.equal(dutyNow(),null);
+assert.deepEqual({...results[0]},{at:7,reps:8,burpees:30,held:30});assert.equal(saves,1);   // added to the saved match
+`,{assert,$:id=>nodes[id]||(nodes[id]=node()),document:{body:node(),querySelectorAll:()=>[],createElement:()=>({...node(),setAttribute(){},append(){}})},localStorage:{getItem:()=>null}});
+ console.log('PASS consequences in stoppage time');
 }

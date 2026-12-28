@@ -34,7 +34,7 @@
     if (!isSetMinute(min, blockAt(min)) || setCounted(setStamp(min))) return;
     stats.open = setAt(min); stats.rest = null; saveStats();
   }
-  // A match event took this minute: its set is not done, now or after a rewind.
+  // Consequences took this minute: its set is not done, now or after a rewind.
   function replaceSet(min){
     settleSet();
     if (!setCounted(setStamp(min))) (stats.counted || (stats.counted = [])).push(setStamp(min));
@@ -46,6 +46,7 @@
   }
   function setDone(){
     const t = secs(), min = Math.floor(t / 60);
+    if (duty(min)) return dutyTap();
     if (!canSetDone(min)) return;
     const p = lastSetMin(min);
     if (stats.open && stats.open.stamp !== setStamp(p)) settleSet();   // the clock was moved on
@@ -81,11 +82,11 @@
   }
   function drawSetDone(min){
     drawMoveMarks(min);
-    const on = canSetDone(min);
+    const owing = duty(min), on = !!owing || canSetDone(min);
     for (const id of ['mv-set', 's-set']){
-      const b = $(id), text = on || !isLive() ? 'Set done' : replacedMin === min ? 'Event minute' : '✓ ' + stats.reps + ' reps total';
+      const b = $(id), text = owing ? dutyButton(owing) : on || !isLive() ? 'Set done' : replacedMin === min ? 'Consequences done' : '✓ ' + stats.reps + ' reps total';
       b.disabled = !on; showText(id, text);
     }
-    $('s-set').hidden = !isLive();
+    $('s-set').hidden = !isLive() && !owing;
   }
   $('mv-set').onclick = $('s-set').onclick = setDone;

@@ -9,11 +9,15 @@
     if(node.textContent!==value) node.textContent=value;
   }
   function paintWorkout(t,min){
+    drawEventHints(min);
+    const owing=duty(min);
+    if(owing) return paintDuty('',owing);
+    $('ring-label').classList.remove('stop');
     const i=blockAt(min), rest=setRest(t), left=rest?rest.left:60-t%60, replaced=replacedMin===min;
     const work=!replaced && !rest && isSetMinute(min,i);
     const next=upcomingSet(min), j=blockAt(next), until=Math.ceil(next*60-t);
     const end=half==='first'?45:90;
-    const state=!startedAt?'Paused':replaced?'Event minute':work?'Work':'Recover';
+    const state=!startedAt?'Paused':replaced?'Consequences done':work?'Work':'Recover';
     const tone=!startedAt?'var(--gold)':work?'var(--pitch)':until<=10?'var(--gold)':'var(--muted)';
     const arc=$('ring-arc');
     arc.style.transition=left>59.5||!startedAt||matchMedia('(prefers-reduced-motion: reduce)').matches?'none':'stroke-dashoffset .24s linear';
@@ -21,7 +25,7 @@
     arc.style.strokeDashoffset=RING*(1-(rest?rest.part:left/60));
     showText('ring-label',state+' · '+BLOCKS[i].name);
     showText('ring-move',replaced?'Rest until next set':work?movement(i):'Rest');
-    showText('ring-dose',replaced?'Event replaced this minute':work?C.reps[setup.tier][i]+' reps':rest?'Set done':'Catch your breath');
+    showText('ring-dose',replaced?'Consequences done':work?C.reps[setup.tier][i]+' reps':rest?'Set done':'Catch your breath');
     $('ring-dose').style.color=tone;
     showText('ring-count',rest?restCount(left):String(Math.ceil(left)));
     showText('ring-sub',startedAt?(rest?'to next set':'sec left'):'paused');
@@ -29,12 +33,14 @@
     showText('up-move',movement(j)+' · '+C.reps[setup.tier][j]+' reps');
     showText('up-time',fmt(until));
     $('up-time').style.color=until<=10?'var(--gold)':'var(--text)';
+  }
+  function drawEventHints(min){
     const key=[min,setup.kit,setup.leg,setup.tier,C.holdCap[setup.tier],C.burpees[setup.tier]].join('/');
     if($('mv-events').dataset.cue!==key){
       $('mv-events').dataset.cue=key;
       document.querySelectorAll('#mv-events [data-ev],#sheet-events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(x=>x.id===btn.dataset.ev);
-        const hint=eventDo(e,min+1)+(e.capped?' · '+C.holdCap[setup.tier]+'s max':'');
+        const hint=eventDo(e,min)+(e.kind==='hold'?' · '+C.holdCap[setup.tier]+'s':'');
         let label=btn.querySelector('small');
         if(!label){label=document.createElement('small');btn.append(label)}
         label.textContent=hint;

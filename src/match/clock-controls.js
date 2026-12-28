@@ -24,10 +24,10 @@
     $('sheet').hidden = true;
     run(false);
     peek = false;
-    if (half === 'first'){ half = 'ht'; sfx('halftime'); say(line('halftime', lineVars())); }
-    else if (half === 'second'){ half = 'full'; archiveResult(participation.fromKickoff===null?'Completed':participation.fromKickoff?'Full match':'Partial match'); sfx('fulltime'); say(line('fulltime', lineVars())); }
+    if (half === 'first'){ half = 'ht'; sfx('halftime'); say(line('halftime', lineVars()) + dutyCall()); }
+    else if (half === 'second'){ half = 'full'; archiveResult(participation.fromKickoff===null?'Completed':participation.fromKickoff?'Full match':'Partial match'); sfx('fulltime'); say(line('fulltime', lineVars()) + dutyCall()); }
     drawNow(true);
-    if(page==='play') $('report').scrollIntoView({block:'center'});
+    if(page==='play') $(dutyNow()?'duty':'report').scrollIntoView({block:'center'});
   };
   $('reset').onclick = () => {
     if (isLive() || half === 'ht'){

@@ -3,7 +3,7 @@
   const scoreGoal = k => { if (score[k] >= 99) return; score[k]++; goalLog.push(k); celebrateGoal(k === 'h' ? score.home : score.away); saveScore(); say('Goal! ' + score.h + ' ' + score.a + '.'); };
   const KEYS = [
     ['Space', 'Kick off · pause / play · start the second half (Done on a hold)', () => $('go').click()],
-    ['Shift+D', 'Set done: add the reps and start the rest', () => setDone()],
+    ['Shift+D', 'Set done · in stoppage time: start a hold, or finish a consequence', () => setDone()],
     ['Shift+W', 'Whistle: half-time, then full time', () => $('ht').click()],
     ['←', 'Clock back 10 seconds', () => nudge(-10)],
     ['→', 'Clock forward 10 seconds', () => nudge(10)],
@@ -51,8 +51,7 @@
     }
     const hit = name && KEYS.find(x => x[0] === name && x[2]);
     if (!hit) return;
-    if (name === 'Space' && !$('overlay').hidden){   // Space = Done on a hold; on a waiting event, pause / play (never cancel)
-      if (pendingEv){ e.preventDefault(); $('go').click(); }
+    if (name === 'Space' && !$('overlay').hidden){   // Space = Done on a hold, Skip on a card's question
       return;
     }
     e.preventDefault();

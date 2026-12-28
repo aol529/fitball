@@ -55,7 +55,7 @@ function draw(s){
  el('go').hidden=!cmd;el('go').dataset.action=cmd||'';text('go',s.go||'');
  el('whistle').hidden=!s.whistle;el('whistle').dataset.action=(s.whistle||'').includes('Full')?'finish':'break';text('whistle',s.whistle||'');
  el('controls').dataset.action=s.clean?'show':'hide';text('controls',s.clean?'Show controls':'Hide controls');
- el('eventPanel').hidden=s.overlay||!['pause','resume'].includes(cmd);if(el('eventPanel').hidden&&el('choices').open)el('choices').close();el('hold').hidden=!s.overlay;el('teams').hidden=!s.team;
+ el('eventPanel').hidden=s.overlay||!['pause','resume'].includes(cmd);if(el('eventPanel').hidden&&el('choices').open)el('choices').close();el('hold').hidden=!s.overlay&&!s.duty;text('hold',s.duty||'Done');el('teams').hidden=!s.team;
 }
 document.addEventListener('click',e=>{
  const cmd=e.target.dataset&&e.target.dataset.action;if(!cmd||!peer||!peer.open)return;

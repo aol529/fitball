@@ -21,7 +21,7 @@
       const i = blockAt(min);
       if (BLOCKS[i + 1] && !(half === 'first' && i === 2)) out.push(blk(i + 1));
     }
-    EVENTS.forEach(e => out.push(sp(`${e.id === 'yellow' ? '🟨 ' : e.id === 'red' ? '🟥 ' : '⚽ '}<b>${esc(e.label)}</b> ${esc(eventDo(e, min))}${e.kind === 'hold' ? ' <small>· hold ' + esc(e.until) + '</small>' : ''}`)));
+    EVENTS.forEach(e => out.push(sp(`${e.id === 'yellow' ? '🟨 ' : e.id === 'red' ? '🟥 ' : '⚽ '}<b>${esc(e.label)}</b> ${esc(eventDo(e, min))}${e.kind === 'hold' ? ' <small>· ' + C.holdCap[setup.tier] + ' s in stoppage time</small>' : ''}`)));
     return out.join('');
   }
   function drawTicker(){

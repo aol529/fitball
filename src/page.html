@@ -40,6 +40,7 @@
   <div class="fixture-row"><span id="md-home"></span><strong id="md-score"></strong><span id="md-away"></span></div>
   <small>Open live scoreboard · Edit teams and goals ↗</small></a>
   </div>
+  <section class="card" id="duty" hidden aria-label="Consequences left"><small id="duty-label"></small><div id="duty-row"><strong id="duty-move"></strong><b id="duty-count"></b></div><button type="button" class="primary" id="duty-btn">Done</button><p class="small muted" id="duty-next"></p></section>
   <section class="card" id="report" hidden><h2 id="report-stage"></h2><strong id="report-score"></strong><div id="report-stats"></div><button id="report-send" type="button">Share report</button> <button id="save-card">Save PNG card</button> <button id="report-progress" type="button">Progress</button></section>
 
   
@@ -90,7 +91,7 @@
     <ol>
       <li><strong>Choose your tier and equipment</strong>. Set your preferred movement options before kickoff.</li>
       <li><strong>Start the match clock</strong> when the football match begins. Fitball assigns the workout block from the match minute.</li>
-      <li><strong>Tap a match event</strong> when it happens. It starts at the top of the next minute and replaces that minute's set; the match clock keeps running.</li>
+      <li><strong>Tap a match event</strong> when it happens. Its hold or set is saved and you do it in the half's stoppage time; until then, carry on with the block.</li>
     </ol>
     <p class="small muted" style="margin:0">You work during the set, then rest for the remainder of the minute. Pause whenever you need to. Choose movements and doses you can perform safely, and stop if you feel pain, dizziness or unusual shortness of breath.</p>
     <p class="small muted safety">Tip: If your TV or stream is ahead of the app, use the clock sync control. Install the Android app if you want match timing to continue with the screen off.</p>
@@ -106,7 +107,7 @@
 
   <details id="event-list"><summary>Match events</summary>
   <div class="events" id="events"></div>
-  <p class="small muted">An event starts at the top of the next minute and replaces that minute's set with one hold or one set. The clock keeps running and the block carries on the minute after. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p></details>
+  <p class="small muted">Each event saves one hold or one set for the half's stoppage time. If the whistle goes first, finish them before you rest. Not events: substitutions, corners, offsides, throw-ins, defensive headers.</p></details>
   <p class="small muted" id="custom-note" hidden>You're playing with your own settings. <a href="#settings" style="color:var(--gold)">See them</a>.</p>
 </section><section class="page" hidden id="page-progress"><h2 id="progress-title" tabindex="-1">My <span>progress</span></h2>
 <section class="card" id="fp"><div id="first-finish" hidden><b>Build your match record</b><a href="#play">Go to Matchday →</a></div><p class="small muted" id="fp-note"></p>
@@ -147,7 +148,7 @@
       <tr><td>5</td><td>60–75</td><td>Horizontal pull</td></tr>
       <tr><td>6</td><td>75–90</td><td>Vertical push</td></tr>
     </table>
-    <p class="small muted">Stoppage time carries on the current block: a 45+3 first half ends with 3 more minutes of horizontal push.</p>
+    <p class="small muted">Stoppage time is for your consequences first (see Events), then it carries on the current block: with nothing saved, a 45+3 first half ends with 3 more minutes of horizontal push.</p>
   </div>
 
   <h2>Before kickoff</h2>
@@ -182,17 +183,17 @@
 
 </section><section>  <h2>Events</h2>
   <div class="card">
-    <p style="margin-top:0">Finish the minute you're in: an event starts at the top of the next minute and replaces that minute's set with exactly one hold or one set. The clock doesn't pause, and the block carries on the minute after.</p>
+    <p style="margin-top:0">Every event is a consequence: one hold or one set. It's saved while you carry on with the block, and you do them all in that half's stoppage time (45+ and 90+), one at a time, in place of the block's sets. When the list is clear, the block carries on. If the whistle goes first, finish them at the start of the break or after full time, then rest.</p>
     <p class="small muted">Choose a version you can perform with control. Stop if you feel pain, dizziness or unusual discomfort; you can skip any event. Do a handstand or headstand only against a wall and only if you already can; hang only from something solid.</p>
-    <h3>Holds · stop at the cue or the time limit</h3>
+    <h3>Holds: for your tier's hold time</h3>
     <table>
-      <tr><th>Event</th><th>Hold</th><th>Until</th></tr>
-      <tr><td>Yellow card</td><td>Wall sit</td><td>Play restarts</td></tr>
-      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td><td>The kick is taken</td></tr>
-      <tr><td>Free kick, leg foul</td><td>Horse stance</td><td>The kick is taken</td></tr>
-      <tr><td>Handball</td><td>Handstand</td><td>You come down, or the cap</td></tr>
-      <tr><td>Headed goal</td><td>Headstand</td><td>You come down, or the cap</td></tr>
-      <tr><td>Keeper save with the hands</td><td>Plank</td><td>Ball back in play, or the cap</td></tr>
+      <tr><th>Event</th><th>Hold</th></tr>
+      <tr><td>Yellow card</td><td>Wall sit</td></tr>
+      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td></tr>
+      <tr><td>Free kick, leg foul</td><td>Horse stance</td></tr>
+      <tr><td>Handball</td><td>Handstand</td></tr>
+      <tr><td>Headed goal</td><td>Headstand</td></tr>
+      <tr><td>Keeper save with the hands</td><td>Plank</td></tr>
     </table>
     <h3>Sets: you know the dose</h3>
     <table>
@@ -207,7 +208,7 @@
       <li><b>Keeper saves</b> count for any save with the hands or the legs.</li>
       <li><b>Red card:</b> a 90th-minute red is 1 burpee; a 10th-minute red is 80, cut to your cap.</li>
     </ul>
-    <p class="small muted">Not events: stoppage time (it just extends the block), substitutions, corners, offsides, throw-ins.</p>
+    <p class="small muted">Not events: substitutions, corners, offsides, throw-ins.</p>
   </div>
 
   <h2 id="keys-help">Keyboard shortcuts</h2>
@@ -406,6 +407,7 @@
   <a href="#play" class="live-return">← Matchday</a><button id="studio-open" type="button">Controls ↓</button>
   <button type="button" id="quick-events" aria-haspopup="dialog" aria-controls="sheet">Events</button>
   <div class="st-ctrl" id="s-ctrl">
+    <nav class="st-nav" aria-label="Pages"><a href="#play" data-page="play">Matchday</a><a href="#live" data-page="live">Live</a><a href="#progress" data-page="progress">Progress</a><a href="#history" data-page="history">History</a><a href="#settings" data-page="settings">Settings</a></nav>
     <div class="st-row st-bar">
       <button type="button" class="primary" id="s-go">Kick off</button>
       <button type="button" class="primary" id="s-set" aria-keyshortcuts="Shift+D" hidden>Set done</button>
@@ -417,7 +419,7 @@
       <button type="button" id="s-hide" aria-keyshortcuts="H">Hide controls · H</button>
       <button type="button" class="kbd-only" data-keys>Keys</button>
       <button type="button" id="st-dock" aria-pressed="false" title="Tuck the controls under the picture, or put them back beside it">Collapse ▸</button>
-      <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a><a class="st-exit" href="#play">✕ Exit</a>
+      <a id="s-report-link" href="#play" style="color:var(--gold)" hidden>Match report</a>
     </div>
     <div class="segments st-tabs" role="tablist" aria-label="Live controls" id="st-tabs"><button type="button" role="tab" id="st-tab-match" aria-controls="st-pane-match" aria-selected="false">Match</button><button type="button" role="tab" id="st-tab-viewers" aria-controls="st-pane-viewers" aria-selected="false">Viewers</button><button type="button" role="tab" id="st-tab-pictures" aria-controls="st-pane-pictures" aria-selected="false">Pictures</button><button type="button" role="tab" id="st-tab-stream" aria-controls="st-pane-stream" aria-selected="false">Stream</button></div>
     <div class="st-panes">
@@ -505,7 +507,7 @@
 <!-- ============ MATCH VIEW (during a half) ============ -->
 <dialog id="blocks-dialog"><button id="close-ball">Close ×</button><h2>Match plan</h2><div class="game-ball" id="plan-ball"></div><p id="plan-note" aria-live="polite"></p><small>Tap a figure to preview its block. The clock keeps its current state.</small></dialog>
 <div class="mv" id="mv" hidden>
-  <div><div class="mv-strip"><button id="open-ball" aria-label="View six exercise blocks"><span class="game-ball" id="tiny-ball"></span></button><b id="mv-score"></b><span id="mv-step"></span><button id="focus-toggle" aria-pressed="false">Focus</button></div><div class="mv-top">
+  <div><div class="mv-strip"><button id="open-ball" aria-label="View six exercise blocks"><span class="game-ball" id="tiny-ball"></span></button><b id="mv-score"></b><span id="mv-step"></span><button type="button" id="mv-owed" hidden></button><button id="focus-toggle" aria-pressed="false">Focus</button></div><div class="mv-top">
     <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
     <div class="mv-tools">
       <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">−10</button>
@@ -547,7 +549,7 @@
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-box" role="dialog" aria-modal="true" aria-label="Events">
     <div class="sheet-head">Match events <button type="button" id="sheet-x">Close</button></div>
-    <p class="muted small">Choose an event to replace the next minute’s set.</p><div class="ev-tiles" id="sheet-events"></div>
+    <p class="muted small">Tap what happened. You do it in stoppage time.</p><div class="ev-tiles" id="sheet-events"></div><div id="owed-box" hidden><h3>Saved for stoppage time</h3><ul id="owed-list"></ul></div>
   </div>
 </div>
 <div class="sheet" id="keys" hidden>
@@ -587,6 +589,7 @@
 @@match/keyboard.js@@
 @@match/score.js@@
 @@match/sets.js@@
+@@match/owed.js@@
 @@match/reports.js@@
 @@match/history.js@@
 @@match/sync.js@@

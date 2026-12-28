@@ -10,7 +10,7 @@
       saveMatch();
       document.querySelectorAll('#events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(item=>item.id===btn.dataset.ev);
-        btn.querySelector('span').textContent=e.kind==='hold' ? mv(e.id,setup.kit)+(e.capped?' · '+C.holdCap[setup.tier]+'s max':'') : e.id==='red' ? mv('red',setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventDo(e,0);
+        btn.querySelector('span').textContent=e.kind==='hold' ? mv(e.id,setup.kit)+' · '+C.holdCap[setup.tier]+'s' : e.id==='red' ? mv('red',setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventDo(e,0);
       });
     }
     const t = secs(), min = Math.floor(t / 60);
@@ -21,7 +21,7 @@
     drawKickoff();
     $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half' + (min >= 45 ? ' · stoppage' : ''), ht: 'Half-time',
       second: 'Second half' + (min >= 90 ? ' · stoppage' : ''), full: 'Full time' }[half];
-    drawMatchView(t, min); drawSetDone(min);
+    drawMatchView(t, min); drawSetDone(min); drawDuty();
     $('go').textContent = half === 'pre' ? 'Kick off' : half === 'ht' ? 'Second half' : startedAt ? 'Pause' : 'Resume';
     const rail=$('md-line'), step=half==='pre'?-1:half==='full'?6:half==='ht'?3:blockAt(min);
     const key=half+step;
@@ -61,16 +61,18 @@
     $('now-next').textContent = half === 'pre' ? (kickoffAt ? 'Starts by itself in ' + (left >= 86400 ? Math.floor(left / 86400) + 'd ' : '') + (left >= 3600 ? Math.floor(left % 86400 / 3600) + 'h ' : '') + fmt(left % 3600) + '. Keep this page open, or add the alarm to your calendar.' : 'Press Kick off when the referee blows, or set the kickoff time.') : nb && !(half === 'first' && i === 2)
       ? 'Next: ' + nb.name + ' at ' + nb.from + ':00' : '';
     if (startedAt && min !== lastMin){
-      const replaced = replacedMin === min || (pendingEv && pendingEv.min === min);
+      const owing = duty(min);   // stoppage time goes to the consequences first
+      if (owing){ replacedMin = min; replaceSet(min); }
+      const replaced = replacedMin === min;
       if (lastMin !== -1){
         if (!replaced){ if (set){ beep(); openSet(min); } sayMinute(min, i, set, blockAt(lastMin) !== i); }
         // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
         const end = half === 'first' ? 45 : 90;
         if (min === end || min === end + 5)
-          say((min === end ? 'Stoppage time.' : 'Still playing?') + ' Tap ' + (end === 45 ? 'half-time' : 'full time') + ' when the whistle goes.', false, true);
+          say((min === end ? 'Stoppage time.' : 'Still playing?') + (owing ? ' ' + owedLeft().length + ' to do. First: ' + owing.what + '.' : '') + ' Tap ' + (end === 45 ? 'half-time' : 'full time') + ' when the whistle goes.', false, true);
       }
       lastMin = min;
-      if (min !== replacedMin) replacedMin = -1;   // the event's minute is over
+      if (min !== replacedMin) replacedMin = -1;   // that minute is over
     }
     if (force) lastMin = min;
     timedCues(t);
@@ -90,7 +92,7 @@
     let n = min + 1; while (n < min + 5 && !isSetMinute(n, blockAt(n))) n++;
     if (!isSetMinute(p, blockAt(p)) || !isSetMinute(n, blockAt(n))) return;
     const gap = (n - p) * 60, start = p * 60, next = n * 60;
-    const evAt = m => (pendingEv && pendingEv.min === m) || replacedMin === m;
+    const evAt = m => !!duty(m) || replacedMin === m;
     const hit = T => prevT < T && T <= t;
     if (voice.sound > 0 && voice.sound < gap && !evAt(p) && hit(start + voice.sound)) cueSound(voice.soundKind);
     if (evAt(n)) return;

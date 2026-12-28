@@ -9,13 +9,13 @@
  }
  function snapshot(){
    if(document.body.dataset.view!=='live')return {live:false};
-   const event=!el('overlay').hidden,waiting=event&&el('ov-timer').classList.contains('waiting');
+   const event=!el('overlay').hidden;
    const css=getComputedStyle(document.documentElement),colour=name=>css.getPropertyValue('--'+name).trim();
    return {live:true,home:txt('s-home'),away:txt('s-away'),score:txt('s-h')+' – '+txt('s-a'),
      clock:txt('s-clock'),half:txt('s-half'),block:txt('s-ring-label'),paused:txt('s-go')==='Resume',
-     move:txt(event?'ov-do':'s-ring-move'),dose:event?(waiting?'Up next':txt('ov-event')):txt('s-ring-dose'),
+     move:txt(event?'ov-do':'s-ring-move'),dose:event?txt('ov-event'):txt('s-ring-dose'),
      count:event?(el('ov-timer').hidden?'':txt('ov-timer')):txt('s-ring-count'),
-     event:event?(waiting?'Next minute':'Match event'):'',
+     event:event?'Match event':'',
      cue:txt(event?'ov-until':'s-ring-sub').replace(/^sec left$/i,''),reps:txt('s-reps'),burpees:txt('s-burp'),held:txt('s-held'),
      homeColour:colour('home'),awayColour:colour('away'),accent:colour('accent')};
  }
