@@ -15,7 +15,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@@styles/base.css@@</style>
-<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style><style>@@styles/hybrid.css@@</style><style>@@styles/system.css@@</style></head>
+<style>@@styles/matchday.css@@</style><style>@@styles/workout.css@@
+@@styles/wall.css@@</style><style>@@styles/reports.css@@</style><style>@@styles/studio.css@@</style><style>@@styles/compatibility.css@@</style><style>@@styles/hybrid.css@@</style><style>@@styles/system.css@@</style></head>
 <body>
 <div id="goal-pop" role="status" hidden></div><header class="topbar">
   <div class="topbar-in">
@@ -311,7 +312,7 @@
     <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cam-on" style="width:auto"> Make room for my camera (Shift+C)</label>
     <p class="small muted" style="margin:6px 0">Adds a column at the side with an empty camera frame; the rest of Fitball moves over, so the camera never covers anything. In OBS, lay your camera exactly over the frame: its size and place in OBS pixels (1280 × 720) are written inside it.</p>
     <div class="cam-opts" style="display:grid;gap:8px">
-      <div><span class="small muted">Side</span> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
+      <div><span class="small muted">Side</span> <button type="button" data-cam="side:wall">Behind everything (Live page)</button> <button type="button" data-cam="side:right">Right</button> <button type="button" data-cam="side:left">Left</button> <button type="button" data-cam="side:centre">Centre (Live page)</button></div>
       <p class="small muted" style="margin:0">Centre: on the 🔴 Live page the camera sits in the middle, the rules on the left and the action (set, totals, events) on the right, with the scoreboard and cards across the top. Other pages use the full width.</p>
       <div><span class="small muted">Size</span> <button type="button" data-cam="size:320">Small</button> <button type="button" data-cam="size:420">Medium</button> <button type="button" data-cam="size:540">Large</button></div>
       <div><span class="small muted">Shape</span> <button type="button" data-cam="shape:16:9">Landscape 16:9</button> <button type="button" data-cam="shape:4:3">A bit wide 4:3</button> <button type="button" data-cam="shape:9:16">Portrait 9:16</button> <button type="button" data-cam="shape:1:1">Square</button></div>
@@ -345,12 +346,14 @@
 <!-- ============ LIVE (stream screen) ============ -->
 <section class="page stream" id="page-live" hidden>
   <div class="st-frame"><div class="st-stage">
+    <button type="button" id="st-menu" aria-label="Menu" aria-controls="s-ctrl" aria-expanded="false">☰</button>
     <div class="st-top">
       <div class="st-clock"><span id="s-half">Ready</span><b id="s-clock">00:00</b></div>
       <div class="st-score"><span id="s-home">Home</span><b id="s-h">0</b><i>–</i><b id="s-a">0</b><span id="s-away">Away</span></div>
     </div>
     <div class="st-mid">
       <aside class="st-rules" id="s-rules" aria-label="Rules"></aside>
+      <section class="st-plan" aria-label="Workout"><h3>Workout</h3><ol id="s-plan-list"></ol></section>
       <div class="st-cam" id="s-cam" aria-hidden="true"><span>Camera<br><small id="s-cam-size"></small></span></div>
       <div class="ring st-ring">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="92"></circle><circle class="arc" id="s-ring-arc" cx="100" cy="100" r="92"></circle></svg>
@@ -361,6 +364,7 @@
           <div class="ring-count" id="s-ring-count"></div>
           <div class="ring-sub" id="s-ring-sub"></div>
         </div>
+        <button type="button" id="s-ring-btn"></button>
       </div>
       <div class="st-side">
         <div class="st-pain-h">Match totals</div>
@@ -373,6 +377,7 @@
           <b id="s-move-name"></b>
           <div><span>This match <i id="s-move-now"></i></span><span>Last session <i id="s-move-last"></i></span><span>Best <i id="s-move-best"></i></span></div>
         </div>
+        <p id="s-last" hidden></p>
         <ol class="st-feed" id="s-feed"></ol>
       </div>
     </div>
@@ -384,6 +389,7 @@
   <a href="#play" class="live-return">← Matchday</a><button id="studio-open" type="button">Controls ↓</button>
   <button type="button" id="quick-events" aria-haspopup="dialog" aria-controls="sheet">Events</button>
   <div class="st-ctrl" id="s-ctrl">
+    <button type="button" id="st-close">Close ✕</button>
     <nav class="st-nav" aria-label="Pages"><a href="#play" data-page="play">Matchday</a><a href="#live" data-page="live">Live</a><a href="#progress" data-page="progress">Progress</a><a href="#history" data-page="history">History</a><a href="#settings" data-page="settings">Settings</a></nav>
     <div class="st-row st-bar">
       <button type="button" class="primary" id="s-go">Kick off</button>
@@ -580,6 +586,7 @@
 @@match/sets.js@@
 @@match/owed.js@@
 @@match/added.js@@
+@@match/plan.js@@
 @@match/reports.js@@
 @@match/history.js@@
 @@match/sync.js@@

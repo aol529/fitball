@@ -114,7 +114,7 @@
 .st-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .st-nav a{flex:1;text-align:center;padding:9px 4px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
 .st-nav a[aria-current=page]{color:var(--gold);background:var(--surface2)}
-body.st-collapsed #page-live .st-nav{order:1;border:0;padding:0}body.st-collapsed .st-nav a{padding:9px 10px}
+body.st-collapsed:not(.cam-wall) #page-live .st-nav{order:1;border:0;padding:0}body.st-collapsed:not(.cam-wall) .st-nav a{padding:9px 10px}
 @media (max-width:899px),(orientation:portrait) and (max-width:1199px){#page-live .st-nav{order:4;border:0;padding:0}}
 /* Consequences saved for stoppage time. */
 #mv-owed{min-height:44px;padding:6px 10px;font-size:14px;white-space:nowrap;color:var(--gold);border-color:var(--gold)}

@@ -3,6 +3,7 @@
   const TK_KEY = 'fitball-ticker-v1';
   let tk = { on: true, speed: 70, pos: 'bottom' }, news = [];
   try { Object.assign(tk, JSON.parse(localStorage.getItem(TK_KEY) || '{}')); } catch (e) {}
+  if (!tk.wall){ tk.wall = 1; tk.pos = 'top'; }   // the camera layout has it along the top; change it in the menu
   function tickNews(text, cls){ news.unshift({ at: Date.now(), text, cls }); news = news.slice(0, 4); drawTicker(); }
   function tickerHtml(){
     const t = secs(), min = Math.floor(t / 60), sp = (h, c) => `<span${c ? ' class="' + c + '"' : ''}>${h}</span>`;

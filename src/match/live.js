@@ -69,6 +69,7 @@
   $('studio-clean').onclick=()=>setClean(true);
   function setClean(on){
     document.body.classList.toggle('clean',on);
+    if(on)document.body.classList.remove('st-menu');
     $('s-show').hidden=!on;
     $('page-live').scrollTop=on?0:$('s-ctrl').offsetTop;
     window.dispatchEvent(new Event('resize'));
@@ -82,8 +83,9 @@
      (the last used); narrow screens start closed and a second tap closes the open one. */
   {
     const tabs = Array.from($('st-tabs').children), KEY = 'fitball-live-tab';
-    const small = () => matchMedia('(max-width:899px),(orientation:portrait) and (max-width:1199px)').matches;
-    const narrow = () => small() || document.body.classList.contains('st-collapsed');
+    const wall = () => document.body.classList.contains('cam-wall');   // the controls are a side menu: always one tab open
+    const small = () => !wall() && matchMedia('(max-width:899px),(orientation:portrait) and (max-width:1199px)').matches;
+    const narrow = () => small() || (!wall() && document.body.classList.contains('st-collapsed'));
     // Collapse: on a wide screen, tuck the side panel under the picture (remembered).
     const dock = $('st-dock'), DOCK = 'fitball-live-collapsed';
     const setDock = on => {
@@ -97,7 +99,7 @@
        the ticker is off) and stops below the scoreboard, so neither is covered. */
     const place = () => {
       const panes = document.querySelector('#page-live .st-panes');
-      if (!document.body.classList.contains('st-collapsed') || small()){ panes.style.bottom = panes.style.maxHeight = ''; return; }
+      if (!document.body.classList.contains('st-collapsed') || wall() || small()){ panes.style.bottom = panes.style.maxHeight = ''; return; }
       const vis = el => el && el.offsetParent && el.getBoundingClientRect().height > 0;
       // Whatever strips sit in the top half (score, a ticker moved up) set the roof; those in the bottom half the floor.
       const st = document.querySelector('#page-live .st-stage').getBoundingClientRect(), mid = (st.top + st.bottom) / 2;

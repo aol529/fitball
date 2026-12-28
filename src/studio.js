@@ -1,11 +1,13 @@
 /* Camera dock (Settings > Streaming): makes room for the OBS camera at the side. Kept in this browser. */
 (function(){
   const dock=document.getElementById('cam-dock'), box=document.getElementById('cam-box'), on=document.getElementById('cam-on'), KEY='fitball-cam-dock-v1';
-  let s={on:false,side:'right',size:420,shape:'16:9',at:'top',ratio:'fill'};
+  let s={on:false,side:'wall',size:420,shape:'16:9',at:'top',ratio:'fill'};
   // OBS canvas for each stream screen shape.
   const CANVAS={'16:9':[1280,720],'4:3':[960,720],'1:1':[720,720],'9:16':[720,1280]};
   const stage=document.querySelector('.st-stage'), ratioSel=document.getElementById('s-ratio'), note=document.getElementById('s-ratio-note');
   try{ Object.assign(s, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+  // Dec 2026: Live is laid out over the camera. Everyone starts there once; the other layouts stay in Settings.
+  if(!s.wall){ delete s.manual; delete s.mode; delete s.autoVoice; s.wall=1; s.side='wall'; }
   const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
   // The frame's size and place in OBS pixels, ready for OBS's Edit Transform: on a 1280 × 720 canvas filled by the
   // page, or with a stream screen shape on that shape's canvas, measured from the stage.
@@ -100,10 +102,20 @@
     } else ['--st-w','--st-h','--st-k'].forEach(v=>b.style.removeProperty(v));
     ratioSel.value=cv? s.ratio : 'fill';
     requestAnimationFrame(cropNote);
+    const wall=!isMode()&&s.side==='wall', was=b.classList.contains('cam-wall');
+    b.classList.toggle('cam-wall',wall); b.classList.toggle('wall-tall',wall&&(cv?cv[1]>=cv[0]:frame.clientHeight>frame.clientWidth));
+    if(!wall)b.classList.remove('st-menu');
+    if(wall!==was)setTimeout(()=>dispatchEvent(new Event('resize')));   // the controls settle into the menu or back
     b.classList.toggle('cam-right', s.on && s.side==='right'); b.classList.toggle('cam-left', s.on && s.side==='left');
     b.classList.toggle('cam-centre', s.on && s.side==='centre');
     on.checked=s.on;
     document.querySelectorAll('[data-cam]').forEach(x=>{ const [k,...v]=x.dataset.cam.split(':'); x.setAttribute('aria-pressed', String(String(s[k])===v.join(':'))); });
+    if(wall){
+      dock.hidden=true; b.style.setProperty('--cam-w','0px');
+      const cam=document.getElementById('s-cam'); cam.style.width=cam.style.height='';
+      document.getElementById('s-cam-size').textContent='';
+      return;
+    }
     if(s.on && s.side==='centre'){
       // The camera takes the middle of the Live page; its width follows Size, kept under 62% of the height.
       dock.hidden=true; b.style.setProperty('--cam-w','0px');

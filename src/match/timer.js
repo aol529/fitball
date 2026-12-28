@@ -39,7 +39,7 @@
     $('s-report-link').hidden=half!=='ht'&&half!=='full';
     $('s-clock').textContent = clockText(t);
     paintRing('s-', t, min);
-    markLiveRules(min);
+    markLiveRules(min); drawPlan(min);
     $('s-go').textContent = $('go').textContent; $('s-go').hidden = $('go').hidden;
     $('s-ht').textContent = (stoppage(min) ? '🔔 ' : '') + $('ht').textContent; $('s-ht').hidden = $('ht').hidden;
     $('s-voice').textContent = $('voice-btn').textContent;

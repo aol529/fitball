@@ -1,0 +1,96 @@
+/* Live over the camera: the camera fills the page and everything sits on top of it.
+   Marquee and ☰ along the top, score, the workout on the left, the ring on the right, totals along the bottom. */
+.st-plan,#st-menu,#st-close,#s-ring-btn,#s-last{display:none}
+body.cam-wall #page-live.stream{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.cam-wall #page-live .st-stage{display:grid;gap:0;padding:0 0 env(safe-area-inset-bottom);overflow:hidden;
+  grid-template:"tka tka" auto "top top" auto "tkb tkb" auto "plan ring" minmax(0,1fr) "tkc tkc" auto "side side" auto "brand brand" auto "tkd tkd" auto/minmax(0,1fr) minmax(0,1fr)}
+body.cam-wall #page-live .st-stage>*,body.cam-wall #page-live :is(.st-plan,.st-ring,.st-side){position:relative;z-index:1;min-width:0}
+body.cam-wall .st-mid{display:contents!important}
+/* The camera, with a shade under the words so they read over any picture. */
+body.cam-wall #page-live .st-cam{display:block;position:absolute;inset:0;z-index:0;border:0;border-radius:0;background:linear-gradient(#0007,#0009),url(stadium.webp) center/cover}
+body.cam-wall #page-live .st-cam>span{display:none}
+body.cam-wall #page-live .st-cam .slot-video{object-fit:cover;border-radius:0}
+body.cam-wall #page-live .st-cam:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0008 34%,#0000 62%),linear-gradient(0deg,#000b,#0000 30%)}
+body.cam-wall:is(.st-green,.st-clear) #page-live .st-cam:not(.live){background:none}
+body.cam-wall:is(.st-green,.st-clear) #page-live .st-cam:not(.live):after{display:none}
+body.cam-wall #page-live .st-stage{text-shadow:0 1px 4px #000c}
+/* Top: marquee, ☰, score and clock. */
+body.cam-wall #page-live .st-ticker{margin:0;grid-area:tkc;background:#0b0c0ecc;text-shadow:none}
+body.cam-wall[data-tk-pos=top] #page-live .st-ticker{grid-area:tka;margin-right:68px;border-top:0}
+body.cam-wall[data-tk-pos=score] #page-live .st-ticker{grid-area:tkb}
+body.cam-wall[data-tk-pos=end] #page-live .st-ticker{grid-area:tkd}
+body.cam-wall #page-live #st-menu{display:grid;place-items:center;position:absolute;top:0;right:0;z-index:4;width:68px;height:48px;min-height:0;padding:0;font-size:26px;border-radius:0 0 0 14px;background:#0b0c0ee6;color:var(--gold);border:0;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+body.cam-wall.clean #page-live #st-menu{display:none}
+body.cam-wall.clean[data-tk-pos=top] #page-live .st-ticker{margin-right:0}
+body.cam-wall #page-live .st-top{grid-area:top;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 22px;padding:12px 84px 4px 24px}
+body.cam-wall #page-live .st-top .st-score{order:0;background:#0d0e10b3}
+body.cam-wall #page-live .st-top .st-clock{order:1;text-align:left}
+body.cam-wall #page-live .st-clock b{font-size:clamp(26px,6cqmin,60px)}
+/* Left: the workout. */
+body.cam-wall #page-live .st-plan{display:flex;flex-direction:column;grid-area:plan;padding:6px 0 6px 24px;justify-content:center;min-height:0}
+.st-plan h3{margin:0 0 4px;font:700 clamp(14px,3.2cqmin,30px)/1.2 oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.st-plan ol{list-style:none;margin:0;padding:0;display:grid;gap:clamp(2px,.7cqmin,7px)}
+.st-plan li{display:grid;grid-template-columns:1.1em 2em minmax(0,1fr);gap:.4em;align-items:baseline;padding:.16em .5em;border-left:4px solid #0000;border-radius:8px;font-size:clamp(13px,2.75cqmin,27px);line-height:1.2}
+.st-plan li b,.st-plan li i{font-family:oswald,sans-serif;font-style:normal;color:var(--gold)}
+.st-plan li small{font-size:.72em;color:#dcdcdc;margin-left:.6em}
+.st-plan li.stop i{display:none}.st-plan li.stop{grid-template-columns:1.1em minmax(0,1fr);color:#ffe6a3}
+.st-plan li.done{opacity:.6}
+.st-plan li.on{background:#0b0c0ecc;border-left-color:var(--pitch);font-weight:700}
+.st-plan li.on.stop{border-left-color:var(--gold)}
+/* Right: the ring. Tap it for the next step. */
+body.cam-wall #page-live .st-ring{grid-area:ring;place-self:center;width:min(42cqw,56cqh);height:auto;border-radius:50%;background:radial-gradient(circle,#0009 60%,#0006 100%)}
+body.cam-wall #page-live #s-ring-btn{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:50%;background:none;cursor:pointer;z-index:2}
+body.cam-wall #page-live #s-ring-btn:disabled{cursor:default;opacity:0}
+body.cam-wall #page-live #s-ring-btn:focus-visible{outline:4px solid var(--gold)}
+/* Bottom: totals and results in one row. */
+body.cam-wall #page-live .st-side{grid-area:side;width:auto;display:flex;flex-direction:row;align-items:center;gap:8px 22px;margin:0 24px;padding:8px 0 10px;border-top:2px solid #fff9;overflow:hidden}
+body.cam-wall #page-live .st-pain-h{margin:0;flex:none;font-size:clamp(12px,2.2cqmin,20px)}
+body.cam-wall #page-live .st-pain{display:flex;gap:18px;flex:none}
+body.cam-wall #page-live .st-pain div{background:none;border:0;padding:0;display:flex;align-items:baseline;gap:6px}
+body.cam-wall #page-live .st-pain b{font-size:clamp(20px,4.4cqmin,44px)}
+body.cam-wall #page-live .st-pain span{font-size:clamp(11px,1.9cqmin,17px);color:#ddd}
+body.cam-wall #page-live .st-move{background:none;border:0;padding:0;flex:none;font-size:clamp(11px,1.9cqmin,17px)}
+body.cam-wall #page-live .st-move div{color:#ddd;gap:2px 10px}
+body.cam-wall #page-live #s-last{display:block;margin:0;font-size:clamp(12px,2.1cqmin,19px);min-width:0}
+body.cam-wall #page-live .st-feed{flex:1;min-width:0}
+body.cam-wall #page-live .st-feed li{background:none;padding:0 0 0 10px;font-size:clamp(12px,2.1cqmin,19px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cam-wall #page-live .st-feed li:nth-child(n+2),body.cam-wall #page-live #s-last:not([hidden])~.st-feed{display:none}
+body.cam-wall #page-live .st-brand{display:none}
+/* Tall screens: ring on top, the two halves of the workout side by side under it. */
+body.cam-wall.wall-tall #page-live .st-stage{grid-template:"tka" auto "top" auto "tkb" auto "ring" minmax(0,1fr) "plan" auto "tkc" auto "side" auto "brand" auto "tkd" auto/minmax(0,1fr)}
+body.cam-wall.wall-tall #page-live .st-ring{width:min(78cqw,42cqh)}
+body.cam-wall.wall-tall #page-live .st-top{padding:10px 14px 4px}
+body.cam-wall.wall-tall #page-live .st-plan{padding:4px 14px}
+.wall-tall .st-plan ol{grid-template:repeat(4,auto)/minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;gap:4px 8px}
+.wall-tall .st-plan li{font-size:clamp(12px,3.3cqw,24px);padding:.16em .3em}.wall-tall .st-plan li small{display:block;margin:0}
+body.cam-wall.wall-tall #page-live .st-side{flex-wrap:wrap;margin:0 14px;gap:4px 16px}
+body.cam-wall.wall-tall #page-live .st-pain-h{width:100%}
+body.cam-wall.wall-tall #page-live .st-feed{flex-basis:100%}
+body.cam-wall.wall-tall #page-live .st-cam:after{background:linear-gradient(0deg,#000d,#0009 45%,#0003 75%,#0008)}
+/* ☰: every control, in a panel over the right side. */
+body.cam-wall #page-live .st-ctrl{display:none;position:absolute;top:0;right:0;bottom:0;z-index:8;width:min(400px,100%);overflow:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;border-top:0;border-left:2px solid var(--gold);padding:10px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:-10px 0 40px #000a}
+body.cam-wall.st-menu:not(.clean) #page-live .st-ctrl{display:flex}
+body.cam-wall #page-live #st-close{display:block;align-self:flex-end;order:0;min-height:44px}
+body.cam-wall #page-live .st-ctrl :is(.st-nav,.st-bar,.st-tabs,.st-panes){order:0;max-height:none;overflow:visible}
+body.cam-wall #page-live .st-ctrl .st-tabs{flex:none;max-width:none}
+body.cam-wall #page-live #st-dock{display:none}
+body.cam-wall #page-live .st-ctrl{background:#131416;text-shadow:none}
+body.cam-wall:not(.wall-tall) #page-live .st-plan li{justify-self:start;padding-right:1em}
+body.cam-wall #page-live .ring-label{max-width:74%;margin-inline:auto;letter-spacing:.02em}
+body.cam-wall #page-live .ring-label{font-size:clamp(8px,4cqw,16px);letter-spacing:0;max-width:80%}
+/* Small phones, upright and sideways. */
+@container (orientation:portrait) and (max-height:760px){
+  body.cam-wall.wall-tall #page-live .st-ring{width:min(70cqw,33cqh)}
+  body.cam-wall #page-live :is(.st-move,.st-plan li:not(.stop) small){display:none}
+  body.cam-wall #page-live .st-plan ol{gap:1px 8px}
+}
+@container (orientation:landscape) and (max-height:480px){
+  body.cam-wall #page-live .st-top{padding-top:4px;padding-bottom:0}
+  body.cam-wall #page-live .st-top .st-score{padding-block:2px}
+  body.cam-wall #page-live .st-plan{padding-block:2px}
+  body.cam-wall #page-live .st-plan h3{font-size:12px;margin:0}
+  body.cam-wall #page-live .st-plan ol{gap:0}
+  body.cam-wall #page-live .st-plan li{font-size:clamp(11px,3.3cqh,14px);padding-block:.1em}
+  body.cam-wall #page-live .st-side{padding:3px 0 4px}
+  body.cam-wall #page-live .st-move{display:none}
+}
