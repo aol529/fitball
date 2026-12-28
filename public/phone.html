@@ -24,6 +24,7 @@ video{width:100%;max-height:220px;background:#000;border-radius:12px;margin-top:
 <div class="grid"><button data-action="minus">−10 seconds</button><button data-action="plus">+10 seconds</button></div>
 <div class="row" style="margin-top:8px"><button id="whistle"></button><button id="controls"></button></div></section>
 <div id="eventPanel"><button id="pick" aria-haspopup="dialog">Match events</button><dialog id="choices" aria-label="Match events"><form method="dialog"><button style="width:100%">Close events</button></form><div class="grid" id="events"></div></dialog></div>
+<section id="ask" hidden><h2>How many minutes added?</h2><div class="grid" id="mins" style="grid-template-columns:repeat(4,1fr)"></div></section>
 <section id="hold" hidden><div id="teams" class="grid"><button data-action="home">Home card</button><button data-action="away">Away card</button></div><button data-action="done" id="done" style="margin-top:8px;width:100%">Done / cancel event</button></section>
 <small>SCORE</small><div class="grid"><button data-action="h+">Home +1</button><button data-action="a+">Away +1</button><button data-action="h-">Home −1</button><button data-action="a-">Away −1</button></div>
 </div>
@@ -44,13 +45,14 @@ const saved=JSON.parse(sessionStorage.getItem('fitball-phone')||'null');
 for(const [name,label] of Object.entries({yellow:'Yellow card',red:'Red card',tug:'Tugging',legfoul:'Leg foul',hand:'Handball',header:'Header goal',handsave:'Hand save',legsave:'Leg save'})){
  const b=document.createElement('button');b.textContent=label;b.dataset.action=name;el('events').append(b);
 }
+for(const n of [1,2,3,4,5,6,7,8,9,10,12,15]){const b=document.createElement('button');b.textContent=n;b.dataset.action='added-'+n;el('mins').append(b)}
 let link=null,peer=null,stream=null,facing='user',sender=null;
 function draw(s){
  el('live').hidden=!s.live;
  if(!s.live){text('note','Connected. Open Live on the computer to use the controls.');return}
- text('note','Connected · Live on the computer');
+ text('note','Connected · Live on the computer');el('ask').hidden=!s.ask;
  for(const name of ['home','score','away','half','clock','move','dose'])text(name,s[name]||'');
- text('stats',s.reps+' est. reps · '+s.burpees+' burpees · '+s.held+' held');
+ text('stats',s.reps+' est. reps'+(+s.burpees?' · '+s.burpees+' burpees':'')+' · '+s.held+' held');
  const cmd={'Kick off':'start',Pause:'pause',Resume:'resume','Second half':'second'}[s.go];
  el('go').hidden=!cmd;el('go').dataset.action=cmd||'';text('go',s.go||'');
  el('whistle').hidden=!s.whistle;el('whistle').dataset.action=(s.whistle||'').includes('Full')?'finish':'break';text('whistle',s.whistle||'');

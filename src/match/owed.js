@@ -15,10 +15,10 @@
   const dutyText = o => o.what + (o.hold ? ' · ' + o.hold + ' s' : '');
   const dutyButton = o => !o.hold ? 'Done' : dutyRunning(o) ? 'Down early' : 'Start hold';
   function owe(e, min){
-    const what = eventDo(e, min), list = stats.owed || (stats.owed = []);
+    const what = eventDo(e, min), reps = repsOf(e, min), burpees = isBurpees(what), list = stats.owed || (stats.owed = []);
     const o = { n: list.reduce((n, x) => Math.max(n, x.n), 0) + 1, label: e.label, min, what, done: false,
-      hold: e.kind === 'hold' ? C.holdCap[setup.tier] : 0, burpees: e.id === 'red' ? firstNum(what) : 0,
-      reps: e.id === 'legsave' ? firstNum(what) : 0, cls: e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : '' };
+      hold: holdOf(e), burpees: burpees ? reps : 0,
+      reps: burpees ? 0 : reps, cls: e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : '' };
     list.push(o);
     logFeed({ min, text: e.label + ': ' + dutyText(o) + (inStoppage(min) ? '' : ' in stoppage time'), cls: o.cls });
     return o;
@@ -62,7 +62,7 @@
     const left = owedLeft().length, on = dutyRunning(o), s = on ? Math.max(0, o.hold - dutySecs()) : o.hold;
     return { label: o.label + " " + o.min + "' · " + left + ' to do', move: o.what,
       dose: !o.hold ? 'One set' : on ? 'Hold' : 'Get set',
-      count: String(o.hold ? Math.ceil(s) : firstNum(o.what) || 1), sub: o.hold ? (on ? 'sec left' : 'sec hold') : 'reps',
+      count: String(o.hold ? Math.ceil(s) : o.burpees + o.reps || 1), sub: o.hold ? (on ? 'sec left' : 'sec hold') : 'reps',
       part: o.hold ? s / o.hold : 1, next: owedLeft()[1] };
   }
   function paintDuty(p, o){

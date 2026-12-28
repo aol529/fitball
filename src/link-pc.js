@@ -16,11 +16,13 @@
       reps: txt('s-reps'), burpees: txt('s-burp'), held: txt('s-held'),
       move: txt(overlay ? 'ov-do' : 's-ring-move'), dose: overlay ? txt('ov-timer') : txt('s-ring-dose'),
       go: $('s-go').hidden ? '' : txt('s-go'), whistle: $('s-ht').hidden ? '' : txt('s-ht'),
-      clean: document.body.classList.contains('clean'), overlay, team: overlay && !$('ov-team').hidden,
+      ask: !$('added').hidden, clean: document.body.classList.contains('clean'), overlay, team: overlay && !$('ov-team').hidden,
       duty: !overlay && document.body.classList.contains('on-duty') ? txt('s-set') : '' };
   }
   function act(cmd) {
     const s = state(); if (!s.live) return;
+    const mins = /^added-(\d+)$/.exec(cmd);
+    if (mins) { if (s.ask) { $('added-min').value = mins[1]; $('added-form').requestSubmit(); } return; }
     const main = { 'Kick off': 'start', Pause: 'pause', Resume: 'resume', 'Second half': 'second' };
     if (main[s.go] === cmd) return $('s-go').click();
     if (s.whistle && (s.whistle.includes('Full') ? 'finish' : 'break') === cmd) return $('s-ht').click();

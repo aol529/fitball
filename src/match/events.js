@@ -2,7 +2,7 @@
   let ovTimer = null;
   const ICON = { yellow: ['🟨', 'Yellow'], tug: ['🤼', 'Tugging'], legfoul: ['🦵', 'Leg foul'], hand: ['✋', 'Handball'],
     header: ['⚽', 'Header goal'], handsave: ['🧤', 'Save: hands'], legsave: ['🦶', 'Save: legs'], red: ['🟥', 'Red card'] };
-  $('events').innerHTML = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}"><b>${e.label}</b><span>${e.kind === 'hold' ? 'Hold' : 'Set'}</span></button>`).join('');
+  $('events').innerHTML = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}"><b>${e.label}</b><span></span></button>`).join('');
   // Big tiles for the match view: in the bottom sheet on phones, beside the ring on wide screens.
   const tiles = EVENTS.map(e => `<button type="button" class="${e.cls || ''}" data-ev="${e.id}" aria-label="${e.label}"><i aria-hidden="true">${ICON[e.id][0]}</i>${ICON[e.id][1]}</button>`).join('');
   $('sheet-events').innerHTML = $('mv-events').innerHTML = tiles;
@@ -39,25 +39,21 @@
     $('ov-done').textContent = 'Done';
     $('ov-event').textContent = (card ? '🎁 Viewer card' + (card.from ? ' from ' + card.from : '') : e.label) + (live ? ' · ' + min + "'" : '');
     $('ov-do').textContent = card ? card.what : eventDo(e, min);
-    const cap = card ? card.cap : C.holdCap[setup.tier];
+    const cap = card ? card.cap : holdOf(e), kind = card ? card.kind : kindOf(e);
     // Match totals: sets count now, holds when you tap Done.
     if (live || card){
-      if (e.kind === 'set'){
-        if (card){ stats.burpees += card.burpees || 0; stats.reps += card.reps || 0; }
-        else if (e.id === 'red') stats.burpees += Math.min(Math.max(1, 90 - min), C.burpees[setup.tier]);
-        else stats.reps += firstNum($('ov-do').textContent);
-      }
+      if (card && kind === 'set'){ stats.burpees += card.burpees; stats.reps += card.reps; }
       logFeed({ min: live ? min : null, text: (card ? '🎁 ' + (card.from ? card.from + ': ' : '') : e.label + ': ') + $('ov-do').textContent,
         cls: card ? 'gift' : e.id === 'yellow' ? 'yellow' : e.id === 'red' ? 'red' : '' });
     }
-    $('ov-until').textContent = e.kind === 'hold' ? 'Hold for ' + cap + ' s' : '';
-    say(e.label + '! ' + $('ov-do').textContent + (e.kind === 'hold' ? ', ' + cap + ' seconds.' : '.'));
+    $('ov-until').textContent = kind === 'hold' ? 'Hold for ' + cap + ' s' : '';
+    say(e.label + '! ' + $('ov-do').textContent + (kind === 'hold' ? ', ' + cap + ' seconds.' : '.'));
     const t0 = Date.now(), el = $('ov-timer');
-    ovHold = e.kind === 'hold' && (live || card) ? { t0, cap } : null;
+    ovHold = kind === 'hold' && (live || card) ? { t0, cap } : null;
     clearInterval(ovTimer);
-    el.hidden = e.kind !== 'hold';
+    el.hidden = kind !== 'hold';
     el.classList.remove('capped');
-    if (e.kind === 'hold'){
+    if (kind === 'hold'){
       const tick = () => {
         const s = Math.floor((Date.now() - t0) / 1000);
         el.textContent = s + ' s';

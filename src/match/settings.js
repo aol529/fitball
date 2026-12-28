@@ -53,13 +53,13 @@
     // Timers: a row per setting, a column per tier.
     const timerRows = [
       ['every', 'Set every … minutes', 1, 5],
-      ['holdCap', 'Hold cap (seconds)', 5, 120],
-      ['burpees', 'Red card burpee cap', 1, 90]
+      ['holdCap', 'Hold time (seconds)', 5, 120],
+      ['burpees', 'Red card: most reps', 1, 90]
     ];
     $('set-timers').innerHTML = '<div class="timer-row head"><span></span>' + TIERS.map(t => `<span>${TIER_NAME[t]}</span>`).join('') + '</div>' +
       timerRows.map(([k, label, min, max]) => `<div class="timer-row"><span class="small">${label}</span>` +
         TIERS.map(t => `<input type="number" min="${min}" max="${max}" data-timer="${k}" data-t="${t}" value="${esc(C[k][t])}" aria-label="${esc(label)}, ${TIER_NAME[t]}">`).join('') + '</div>').join('') +
-      '<p class="small muted" style="margin:6px 0 0">The hold cap is for the handstand, headstand and plank. The other holds end when the match says so.</p>';
+      '<p class="small muted" style="margin:6px 0 0">The hold time is for holds without their own seconds. The most reps is for events set to one per minute left.</p>';
     for(const number of $('set-timers').querySelectorAll('[data-timer]')){
       const row=document.createElement('div'),slider=document.createElement('input');
       row.className='timer-edit';slider.type='range';slider.min=number.min;slider.max=number.max;slider.value=number.value;
@@ -70,10 +70,37 @@
     }
     pickTier(editTier||setup.tier);
     // Exercises: a row per block or event, an input per equipment column.
-    $('set-moves').innerHTML = MOVES.map(m => `<div class="ex-row"><b>${esc(m.label)}</b><div class="ex-kits">` +
+    const KINDS = [['hold', 'Hold'], ['set', 'Reps'], ['left', 'One per minute left']];
+    const dose = (list, id, kinds) => `<div class="ex-dose"><label>How<select data-dose="${list}" data-id="${id}">` +
+      kinds.map(([k, l]) => `<option value="${k}">${l}</option>`).join('') + `</select></label><label><span></span><input type="number" min="1" max="300" data-n="${list}" data-id="${id}"></label></div>`;
+    $('set-moves').innerHTML = MOVES.map(m => (m.id === 'yellow' ? '<h3 id="events-edit">Match events</h3>' : '') + `<div class="ex-row"><b>${esc(m.label)}</b>${C.doses[m.id] ? dose('doses', m.id, KINDS) : ''}<div class="ex-kits">` +
       KITS.map(k => m.kits.includes(k)
         ? `<label>${KIT_NAME[k]}<input type="text" data-move="${m.id}" data-k="${k}" value="${esc(mv(m.id, k))}"></label>`
-        : `<span class="na">${KIT_NAME[k]}: not used</span>`).join('') + '</div></div>').join('');
+        : `<span class="na">${KIT_NAME[k]}: not used</span>`).join('') + '</div></div>').join('') + '<h3>Viewer cards on Live</h3>' +
+      Object.keys(C.cards).map((id, i) => `<div class="ex-row"><b>Card ${i + 1}</b>${dose('cards', id, KINDS.slice(0, 2))}<label class="small muted">Exercise<input type="text" data-card-name="${id}" value="${esc(C.cards[id].what)}"></label></div>`).join('');
+    // How an event or a viewer card is done: a hold or reps, and how many. An empty box is the usual number.
+    const number = id => $('set-moves').querySelector('[data-n][data-id="' + id + '"]');
+    function drawDose(list, id){
+      const d = C[list][id], std = DEFAULTS[list][id], inp = number(id), sel = $('set-moves').querySelector('[data-dose][data-id="' + id + '"]');
+      sel.value = d.kind; sel.classList.toggle('changed', d.kind !== std.kind);
+      inp.parentElement.hidden = d.kind === 'left';
+      inp.previousElementSibling.textContent = d.kind === 'hold' ? 'Seconds' : 'Reps';
+      inp.placeholder = d.kind === 'hold' ? "your tier's hold time" : '';
+      if (document.activeElement !== inp) inp.value = d.n || '';
+      inp.classList.toggle('changed', d.n !== std.n);
+    }
+    $('set-moves').querySelectorAll('[data-dose]').forEach(sel => {
+      const list = sel.dataset.dose, id = sel.dataset.id, inp = number(id);
+      drawDose(list, id);
+      sel.onchange = () => { setCustom([list, id, 'n'], ''); setCustom([list, id, 'kind'], sel.value === DEFAULTS[list][id].kind ? '' : sel.value); drawDose(list, id); };
+      inp.oninput = () => { const n = parseInt(inp.value, 10); setCustom([list, id, 'n'], n >= 1 ? Math.min(300, n) : ''); drawDose(list, id); };
+      inp.onblur = () => drawDose(list, id);
+    });
+    $('set-moves').querySelectorAll('[data-card-name]').forEach(inp => {
+      const id = inp.dataset.cardName, std = DEFAULTS.cards[id].what;
+      mark(inp, std);
+      inp.oninput = () => { mark(inp, std); setCustom(['cards', id, 'what'], inp.value.trim() === std ? '' : inp.value); };
+    });
 
     $('page-settings').querySelectorAll('[data-rep]').forEach(inp => {
       const t = inp.dataset.rep, i = +inp.dataset.i, std = DEFAULTS.reps[t][i];
@@ -103,6 +130,15 @@
       inp.oninput = () => { mark(inp, std); setCustom(['moves', id, k], inp.value.trim() === std ? '' : inp.value); };
     });
     drawStatus();
+  }
+  // The Rules page shows the exercises in use, not only the standard ones.
+  function drawRules(){
+    const row = (name, get) => `<tr><td data-label="Movement">${name}</td>` + KITS.map(k => `<td data-label="${KIT_NAME[k]}">${esc(get(k))}</td>`).join('') + '</tr>';
+    const or = (a, b) => k => mv(a, k) + ' or ' + mv(b, k);
+    $('rules-moves').innerHTML = '<tr><th>Movement</th>' + KITS.map(k => `<th>${KIT_NAME[k]}</th>`).join('') + '</tr>' +
+      row('Squat', k => mv('b1', k)) + row('Vertical pull', k => k === 'loaded' ? mv('b2', k) : or('b2f', 'b2s')(k)) + row('Horizontal push', k => mv('b3', k)) +
+      row('Hinge / Lunge', or('b4d', 'b4l')) + row('Horizontal pull', k => mv('b5', k)) + row('Vertical push', k => mv('b6', k));
+    $('rules-events').innerHTML = '<tr><th>Event</th><th>You do</th></tr>' + EVENTS.map(e => `<tr><td>${esc(e.label)}</td><td>${esc(eventRule(e))}</td></tr>`).join('');
   }
   $('set-reset').onclick = () => {
     custom = {};

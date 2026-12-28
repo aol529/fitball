@@ -14,6 +14,13 @@
       const v = custom.moves[id][k];
       if (v != null && String(v).trim() !== '' && Object.hasOwn(c.moves,id) && KITS.includes(k)) c.moves[id][k] = String(v).trim();
     }));
+    // A changed kind starts from its own number: 10 reps, or your tier's hold time.
+    for (const [list, kinds] of [['doses', ['hold', 'set', 'left']], ['cards', ['hold', 'set']]]) Object.keys(c[list]).forEach(id => {
+      const v = custom[list]?.[id] || {}, d = c[list][id], n = Math.trunc(Number(v.n));
+      if (kinds.includes(v.kind) && v.kind !== d.kind){ d.kind = v.kind; d.n = v.kind === 'set' ? 10 : list === 'cards' ? 30 : 0; }
+      if (n >= 1) d.n = Math.min(300, n);
+      if (list === 'cards' && String(v.what || '').trim()) d.what = String(v.what).trim();
+    });
     return c;
   }
   let C = conf();
@@ -23,6 +30,7 @@
     o[path[path.length - 1]] = value;
     try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch (e) {}
     C = conf();
+    $('mv-events').dataset.cue = '';   // the event buttons show the new exercise straight away
     drawNow(true); drawStatus();
   }
   function isCustom(){

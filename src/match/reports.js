@@ -4,7 +4,7 @@
     return badge+' · Best estimated reps '+Math.max(...rows.map(r=>r.reps))+' · Longest total hold '+mmss(Math.max(...rows.map(r=>r.held)));
   }
   const durationLabel=r=>Number.isFinite(r.activeSeconds)?mmss(r.activeSeconds)+' active · ':'';
-  function reportLine(r){return durationLabel(r)+r.reps+' estimated reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';}
+  function reportLine(r){return durationLabel(r)+r.reps+' estimated reps'+burpeeText(r.burpees)+' · '+mmss(r.held)+' held';}
   function fixtureLine(r){if(typeof r.syncedLine==='string')return r.syncedLine;return r.home+' '+r.h+' – '+r.a+' '+r.away;}
   async function shareResult(r){
     const marks=fbReview(r,results).metrics.filter(x=>x.record).map(x=>x.label);

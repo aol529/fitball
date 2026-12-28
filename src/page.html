@@ -90,7 +90,7 @@
     <summary>New to Fitball? How to play</summary>
     <ol>
       <li><strong>Choose your tier and equipment</strong>. Set your preferred movement options before kickoff.</li>
-      <li><strong>Start the match clock</strong> when the football match begins. Fitball assigns the workout block from the match minute.</li>
+      <li><strong>Start the match clock</strong> when the football match begins. It runs down from 45:00, then asks how many minutes were added. Fitball assigns the workout block from the match minute.</li>
       <li><strong>Tap a match event</strong> when it happens. Its hold or set is saved and you do it in the half's stoppage time; until then, carry on with the block.</li>
     </ol>
     <p class="small muted" style="margin:0">You work during the set, then rest for the remainder of the minute. Pause whenever you need to. Choose movements and doses you can perform safely, and stop if you feel pain, dizziness or unusual shortness of breath.</p>
@@ -133,11 +133,11 @@
 <!-- ============ RULES ============ -->
 <section class="page" id="page-rules" hidden>
   <h1>The <span>Rules</span></h1>
-  <p class="tag">The standard game. Your own reps, timers and exercises live on <a href="#settings" style="color:var(--gold)">Settings</a>.</p>
+  <p class="tag">The game with the exercises you're using. Change any of them on <a href="#settings" style="color:var(--gold)">Settings</a>.</p>
 
 <div class="duo"><section>  <h2>Six 15-minute blocks</h2>
   <div class="card">
-    <p style="margin-top:0">The match clock is split into six blocks. On each set minute, do a set of that block's movement and rest for the rest of the minute.</p>
+    <p style="margin-top:0">The clock runs down from 45:00 in each half. At 00:00 a pop-up asks for the minutes added, and those run down too. The match is split into six blocks. On each set minute, do a set of that block's movement and rest for the rest of the minute.</p>
     <table>
       <tr><th>Block</th><th>Time</th><th>Pattern</th></tr>
       <tr><td>1</td><td>00–15</td><td>Squat</td></tr>
@@ -148,7 +148,7 @@
       <tr><td>5</td><td>60–75</td><td>Horizontal pull</td></tr>
       <tr><td>6</td><td>75–90</td><td>Vertical push</td></tr>
     </table>
-    <p class="small muted">Stoppage time is for your consequences first (see Events), then it carries on the current block: with nothing saved, a 45+3 first half ends with 3 more minutes of horizontal push.</p>
+    <p class="small muted">Added time is for your consequences first (see Events), then it carries on the current block: with nothing saved, a 45+3 first half ends with 3 more minutes of horizontal push.</p>
   </div>
 
   <h2>Before kickoff</h2>
@@ -156,23 +156,13 @@
     <p style="margin-top:0">Decide once, before the match. Nothing changes mid-match.</p>
     <h3>Tier</h3>
     <table class="rule-list">
-      <tr><th>Tier</th><th>Sets</th><th>Reps</th><th>Hold cap</th><th>Burpee cap</th></tr>
-      <tr><td data-label="Tier">Beginner</td><td data-label="Sets">Every 2 minutes</td><td data-label="Reps">Half</td><td data-label="Hold cap">15 s</td><td data-label="Burpee cap">15</td></tr>
-      <tr><td data-label="Tier">Regular</td><td data-label="Sets">Every 2 minutes</td><td data-label="Reps">Squat 8 · Vertical pull 3–5 · others 5</td><td data-label="Hold cap">30 s</td><td data-label="Burpee cap">30</td></tr>
-      <tr><td data-label="Tier">Strong</td><td data-label="Sets">Every minute</td><td data-label="Reps">+50%</td><td data-label="Hold cap">45 s</td><td data-label="Burpee cap">45</td></tr>
+      <tr><th>Tier</th><th>Sets</th><th>Reps</th><th>Hold time</th><th>Red card: most reps</th></tr>
+      <tr><td data-label="Tier">Beginner</td><td data-label="Sets">Every 2 minutes</td><td data-label="Reps">Half</td><td data-label="Hold time">15 s</td><td data-label="Red card: most reps">15</td></tr>
+      <tr><td data-label="Tier">Regular</td><td data-label="Sets">Every 2 minutes</td><td data-label="Reps">Squat 8 · Vertical pull 3–5 · others 5</td><td data-label="Hold time">30 s</td><td data-label="Red card: most reps">30</td></tr>
+      <tr><td data-label="Tier">Strong</td><td data-label="Sets">Every minute</td><td data-label="Reps">+50%</td><td data-label="Hold time">45 s</td><td data-label="Red card: most reps">45</td></tr>
     </table>
     <h3>Equipment</h3>
-    <table class="rule-list">
-      <tr><th>Movement</th><th>Loaded</th><th>Bodyweight</th><th>Minimal</th></tr>
-      <tr><td data-label="Movement">Squat</td><td data-label="Loaded">Barbell squat</td><td data-label="Bodyweight">Bodyweight squat</td><td data-label="Minimal">Chair squat</td></tr>
-      <tr><td data-label="Movement">Vertical pull</td><td data-label="Loaded">Pull-up / pulldown</td><td data-label="Bodyweight">Shoulder flyes or shrugs</td><td data-label="Minimal">Shoulder flyes or shrugs (backpack or bottles)</td></tr>
-      <tr><td data-label="Movement">Horizontal push</td><td data-label="Loaded">Bench / dips</td><td data-label="Bodyweight">Push-ups / dips</td><td data-label="Minimal">Wall push-ups</td></tr>
-      <tr><td data-label="Movement">Hinge / Lunge</td><td data-label="Loaded">Deadlift or lunge</td><td data-label="Bodyweight">Single-leg RDL, backpack deadlift or lunge</td><td data-label="Minimal">Glute bridge or lunge</td></tr>
-      <tr><td data-label="Movement">Horizontal pull</td><td data-label="Loaded">Barbell row</td><td data-label="Bodyweight">Inverted row under a table</td><td data-label="Minimal">Backpack row</td></tr>
-      <tr><td data-label="Movement">Vertical push</td><td data-label="Loaded">Overhead press</td><td data-label="Bodyweight">Pike push-ups</td><td data-label="Minimal">Wall pike push-ups</td></tr>
-      <tr><td data-label="Movement">Dead hang</td><td data-label="Loaded">Bar</td><td data-label="Bodyweight">Doorframe towel hang</td><td data-label="Minimal">Backpack held overhead</td></tr>
-      <tr><td data-label="Movement">Plank</td><td data-label="Loaded">Plank</td><td data-label="Bodyweight">Plank</td><td data-label="Minimal">Knee plank</td></tr>
-    </table>
+    <table class="rule-list" id="rules-moves"></table>
     <h3>One-movement picks</h3>
     <ul>
       <li><b>Block 4:</b> deadlift or lunge</li>
@@ -185,28 +175,15 @@
   <div class="card">
     <p style="margin-top:0">Every event is a consequence: one hold or one set. It's saved while you carry on with the block, and you do them all in that half's stoppage time (45+ and 90+), one at a time, in place of the block's sets. When the list is clear, the block carries on. If the whistle goes first, finish them at the start of the break or after full time, then rest.</p>
     <p class="small muted">Choose a version you can perform with control. Stop if you feel pain, dizziness or unusual discomfort; you can skip any event. Do a handstand or headstand only against a wall and only if you already can; hang only from something solid.</p>
-    <h3>Holds: for your tier's hold time</h3>
-    <table>
-      <tr><th>Event</th><th>Hold</th></tr>
-      <tr><td>Yellow card</td><td>Wall sit</td></tr>
-      <tr><td>Free kick, tugging or holding</td><td>Dead hang</td></tr>
-      <tr><td>Free kick, leg foul</td><td>Horse stance</td></tr>
-      <tr><td>Handball</td><td>Handstand</td></tr>
-      <tr><td>Headed goal</td><td>Headstand</td></tr>
-      <tr><td>Keeper save with the hands</td><td>Plank</td></tr>
-    </table>
-    <h3>Sets: you know the dose</h3>
-    <table>
-      <tr><th>Event</th><th>Set</th></tr>
-      <tr><td>Keeper save with the legs</td><td>8 leg drops or dead bugs</td></tr>
-      <tr><td>Red card</td><td>1 burpee per minute left in the match, up to your tier's cap</td></tr>
-    </table>
+    <h3>What each event costs</h3>
+    <table id="rules-events"></table>
+    <p class="small muted">For the tier and equipment picked on Matchday.</p>
     <h3>Triggers</h3>
     <ul>
       <li><b>Handball</b> counts every time it's called.</li>
       <li><b>Header</b> counts only for a headed goal, not a defensive header.</li>
       <li><b>Keeper saves</b> count for any save with the hands or the legs.</li>
-      <li><b>Red card:</b> a 90th-minute red is 1 burpee; a 10th-minute red is 80, cut to your cap.</li>
+      <li><b>Red card:</b> when it costs one rep per minute left, a 90th-minute red is 1 and a 10th-minute red is 80, cut to your most reps.</li>
     </ul>
     <p class="small muted">Not events: substitutions, corners, offsides, throw-ins.</p>
   </div>
@@ -413,6 +390,7 @@
       <button type="button" class="primary" id="s-set" aria-keyshortcuts="Shift+D" hidden>Set done</button>
       <button type="button" id="live-events" aria-haspopup="dialog" aria-controls="sheet" aria-keyshortcuts="Shift+E">Events</button>
       <button type="button" id="s-ht" hidden>Half-time</button>
+      <button type="button" id="s-added" title="Change the minutes added" hidden></button>
       <button type="button" data-nudge="-10" title="Clock back 10 s (←)">−10 s</button>
       <button type="button" data-nudge="10" title="Clock forward 10 s (→)">+10 s</button>
       <button type="button" id="s-voice">Voice off</button>
@@ -508,7 +486,7 @@
 <dialog id="blocks-dialog"><button id="close-ball">Close ×</button><h2>Match plan</h2><div class="game-ball" id="plan-ball"></div><p id="plan-note" aria-live="polite"></p><small>Tap a figure to preview its block. The clock keeps its current state.</small></dialog>
 <div class="mv" id="mv" hidden>
   <div><div class="mv-strip"><button id="open-ball" aria-label="View six exercise blocks"><span class="game-ball" id="tiny-ball"></span></button><b id="mv-score"></b><span id="mv-step"></span><button type="button" id="mv-owed" hidden></button><button id="focus-toggle" aria-pressed="false">Focus</button></div><div class="mv-top">
-    <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">00:00</div></div>
+    <div><div class="half" id="mv-half"></div><div class="mv-clock" id="mv-clock">45:00</div><button type="button" id="mv-added" title="Change the minutes added" hidden></button></div>
     <div class="mv-tools">
       <button type="button" data-nudge="-10" aria-label="Clock back 10 seconds" title="Back 10 s (←)">−10</button>
       <button type="button" data-nudge="10" aria-label="Clock forward 10 seconds" title="Forward 10 s (→)">+10</button>
@@ -549,7 +527,7 @@
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-box" role="dialog" aria-modal="true" aria-label="Events">
     <div class="sheet-head">Match events <button type="button" id="sheet-x">Close</button></div>
-    <p class="muted small">Tap what happened. You do it in stoppage time.</p><div class="ev-tiles" id="sheet-events"></div><div id="owed-box" hidden><h3>Saved for stoppage time</h3><ul id="owed-list"></ul></div>
+    <p class="muted small">Tap what happened. You do it in stoppage time.</p><div class="ev-tiles" id="sheet-events"></div><p class="small"><a href="#settings" id="ev-edit" style="color:var(--gold)">Change these exercises</a></p><div id="owed-box" hidden><h3>Saved for stoppage time</h3><ul id="owed-list"></ul></div>
   </div>
 </div>
 <div class="sheet" id="keys" hidden>
@@ -572,6 +550,17 @@
   </div>
 </div>
 
+<div class="overlay" id="added" hidden>
+  <form class="ov-box" id="added-form" role="dialog" aria-modal="true" aria-labelledby="added-title added-ask">
+    <div class="ov-event" id="added-title"></div>
+    <div class="ov-do" id="added-ask">How many minutes added?</div>
+    <div id="added-quick"></div>
+    <label class="small muted">Or type it (0 to 30) <input type="number" id="added-min" min="0" max="30" step="1" inputmode="numeric" required></label>
+    <button class="primary" id="added-ok">Start added time</button>
+    <button type="button" id="added-cancel" hidden>Keep it as it is</button>
+  </form>
+</div>
+
 <script>@@compatibility.js@@</script>
 <script>@@progress.js@@</script>
 <script>@@clubs.js@@</script>
@@ -590,6 +579,7 @@
 @@match/score.js@@
 @@match/sets.js@@
 @@match/owed.js@@
+@@match/added.js@@
 @@match/reports.js@@
 @@match/history.js@@
 @@match/sync.js@@

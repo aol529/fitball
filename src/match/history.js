@@ -77,13 +77,13 @@
     $('history-delete').disabled=!shown.length;
     $('history-delete').textContent=filtered()? 'Delete these ('+shown.length+')' : 'Delete all';
     $('history-summary').textContent=shown.length?
-      shown.length+' of '+results.length+' matches · '+total('reps')+' estimated reps · '+total('burpees')+' burpees · '+mmss(total('held'))+' held':
+      shown.length+' of '+results.length+' matches · '+total('reps')+' estimated reps'+burpeeText(total('burpees'))+' · '+mmss(total('held'))+' held':
       results.length?'No matches for these filters. Try All dates.':'No saved matches yet.';
     $('md-results').replaceChildren(...shown.slice(historyPage*20,historyPage*20+20).map(r=>{
       const row=document.createElement('div'), title=document.createElement('b'), detail=document.createElement('small');
       row.className='result';
       title.textContent=fixtureLine(r);
-      detail.textContent=r.date+' · '+r.status+' · '+durationLabel(r)+r.reps+' reps · '+r.burpees+' burpees · '+mmss(r.held)+' held';
+      detail.textContent=r.date+' · '+r.status+' · '+durationLabel(r)+r.reps+' reps'+burpeeText(r.burpees)+' · '+mmss(r.held)+' held';
       row.append(title,detail);
       const review=document.createElement('details'),summary=document.createElement('summary'),panel=document.createElement('div');
       summary.textContent='Match report';review.append(summary,panel);

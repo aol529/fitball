@@ -125,3 +125,11 @@ body.on-duty #ring-record{display:none}
 #duty-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:oswald,sans-serif;font-size:32px;margin:6px 0 12px}
 #duty-btn{width:100%;min-height:56px;font-size:18px}#duty-next{margin:8px 0 0}
 @media(min-width:900px) and (max-height:740px){#mv #mv-events button{min-height:58px;padding:4px 6px;font-size:15px}#mv #mv-events button i{font-size:16px;margin:0}#mv #mv-events button{gap:1px}#mv .mv-main{padding:2px 0}#mv .mv-strip{margin:0;padding-bottom:2px}#mv #tiny-ball{width:40px}#mv .ring{width:112px!important;margin:6px auto}}
+/* The minutes added: asked at 00:00, changed from the "+3 min" button. */
+#mv-added,#s-added{color:var(--gold);border-color:var(--gold);white-space:nowrap}#mv .mv-clock{display:inline-block}#mv-added{min-height:36px;padding:2px 10px;font-size:14px;margin-left:10px;vertical-align:top}
+#added{z-index:12}#added-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}#added-quick button{min-height:54px;font-size:20px;font-weight:700;padding:0}
+#added label{display:block;margin-bottom:12px}#added-min{width:90px;margin-left:8px;font-size:20px;text-align:center}#added :is(#added-ok,#added-cancel){width:100%;min-height:54px;margin-top:8px}
+/* Settings: how an event is done. */
+.ex-dose{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px}.ex-dose label{font-size:12px;color:var(--muted);display:block}.ex-dose label[hidden]{display:none}
+#set-moves :is(select,input){width:100%;margin-top:3px;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)}
+#set-moves .changed{border-color:var(--gold)}#set-moves h3{margin:22px 0 4px;scroll-margin-top:90px}

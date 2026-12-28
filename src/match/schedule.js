@@ -7,10 +7,11 @@
     return participation.elapsed + (participation.since == null ? 0 : Math.max(0,Date.now()-participation.since));
   }
   function beginSession(fromKickoff){
-    replacedMin=-1;
+    replacedMin=-1; added=null;
     participation={elapsed:0,since:startedAt?Date.now():null,fromKickoff};
     newMatchStats();
   }
+  let added = null;   // minutes added to this half (added.js)
   let half = 'pre', base = 0, startedAt = null, lastMin = -1, wake = null, warnedMin = -1;
   // peek: during a half, stepped out of the match view to the full page (⋯ More).
   let peek = false;
@@ -42,10 +43,10 @@
   // The match itself, so a reload (or a home-screen app reopened) carries on.
   try {
     const m = JSON.parse(localStorage.getItem(MATCH_KEY) || 'null');
-    if (m && ['pre', 'first', 'ht', 'second', 'full'].includes(m.half)){ half = m.half; base = +m.base || 0; startedAt = m.startedAt || null;
+    if (m && ['pre', 'first', 'ht', 'second', 'full'].includes(m.half)){ half = m.half; base = +m.base || 0; startedAt = m.startedAt || null; added = Number.isInteger(m.added) ? m.added : null;
       if(m.participation) participation=m.participation; }
   } catch (e) {}
-  function saveMatch(){ try { localStorage.setItem(MATCH_KEY, JSON.stringify({ half, base, startedAt, participation })); } catch (e) {} }
+  function saveMatch(){ try { localStorage.setItem(MATCH_KEY, JSON.stringify({ half, base, startedAt, added, participation })); } catch (e) {} }
   // A set kickoff may start a new match: nothing is on (a match left running for hours counts as over).
   const isLive = () => half === 'first' || half === 'second';
   const canKick = () => !isLive() || secs() > 150 * 60;

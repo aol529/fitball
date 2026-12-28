@@ -16,7 +16,7 @@
     const i=blockAt(min), rest=setRest(t), left=rest?rest.left:60-t%60, replaced=replacedMin===min;
     const work=!replaced && !rest && isSetMinute(min,i);
     const next=upcomingSet(min), j=blockAt(next), until=Math.ceil(next*60-t);
-    const end=half==='first'?45:90;
+    const end=lastMinute();
     const state=!startedAt?'Paused':replaced?'Consequences done':work?'Work':'Recover';
     const tone=!startedAt?'var(--gold)':work?'var(--pitch)':until<=10?'var(--gold)':'var(--muted)';
     const arc=$('ring-arc');
@@ -40,7 +40,7 @@
       $('mv-events').dataset.cue=key;
       document.querySelectorAll('#mv-events [data-ev],#sheet-events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(x=>x.id===btn.dataset.ev);
-        const hint=eventDo(e,min)+(e.kind==='hold'?' · '+C.holdCap[setup.tier]+'s':'');
+        const hint=eventHint(e,min);
         let label=btn.querySelector('small');
         if(!label){label=document.createElement('small');btn.append(label)}
         label.textContent=hint;
@@ -60,8 +60,8 @@
     $('back-match').hidden = !(live && page !== 'live' && !show);
     document.body.style.overflow = show ? 'hidden' : '';
     if (!show) return;
-    $('mv-half').textContent = (half === 'first' ? 'First half' : 'Second half') + (stoppage(min) ? ' · stoppage' : '') + (startedAt ? '' : ' · paused');
-    $('mv-clock').textContent = fmt(t);
+    $('mv-half').textContent = (half === 'first' ? 'First half · ' : 'Second half · ') + minuteText(min) + (startedAt ? '' : ' · paused');
+    $('mv-clock').textContent = clockText(t);
     paintWorkout(t,min);
     $('mv-pause').textContent = startedAt ? 'Pause' : 'Resume';
     const w = $('mv-whistle');
@@ -83,11 +83,12 @@
     $('sheet').hidden=true;
     eventSource?.focus({preventScroll:true});
   };
+  $('ev-edit').onclick=()=>{$('sheet').hidden=true;try{localStorage.setItem('fitball-settings-tab','tab-Train')}catch(e){}$('tab-Train').click();setTimeout(()=>$('events-edit')?.scrollIntoView(),50)};
   $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet-x').click()};
   $('sheet').addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.stopPropagation();$('sheet-x').click()}
     if(e.key!=='Tab')return;
-    const buttons=$('sheet').querySelectorAll('button'),last=buttons[buttons.length-1];
+    const buttons=$('sheet').querySelectorAll('button,a'),last=buttons[buttons.length-1];
     if(e.shiftKey&&e.target===buttons[0]){e.preventDefault();last.focus()}
     else if(!e.shiftKey&&e.target===last){e.preventDefault();buttons[0].focus()}
   });

@@ -87,7 +87,7 @@ half='ht';assert.equal(canSetDone(45),false);assert.equal(setRest(2710),null);
  const nodes={},node=()=>({classList:{toggle(){},add(){}},style:{},dataset:{},textContent:'',replaceChildren(){}});
  runInNewContext(['src/match/core.js','src/match/rules.js','src/match/equipment.js'].map(text).join('\n').replace(/const \$ = .*/,'')
   .replace(/\n  const KEY = [\s\S]*?function drawSetup[\s\S]*?\n  }\n/,"\n  let setup={tier:'regular',kit:'body',b4:'deadlift',b2:'flye',leg:'drops'};\n")+'\n'+text('src/match/owed.js')+`
-var C=clone(DEFAULTS),half='first',now=0,clock=0,page='play',stats={reps:0,burpees:0,held:0,feed:[]},spoken='',saves=0;
+var custom={},C=clone(DEFAULTS),half='first',now=0,clock=0,page='play',stats={reps:0,burpees:0,held:0,feed:[]},spoken='',saves=0;
 var Date={now:()=>clock},RING=1,participation={reportAt:7},results=[{at:7,reps:0,burpees:0,held:0}];
 var secs=()=>now,isLive=()=>half==='first'||half==='second',saveStats=()=>{},saveResults=()=>saves++,drawNow=()=>{},beep=()=>{},say=t=>spoken=t;
 var logFeed=f=>stats.feed.unshift(f),firstNum=v=>parseInt(v,10)||0,showText=(id,v)=>{$(id).textContent=v},blockAt=()=>2;
@@ -99,11 +99,41 @@ now=45*60;assert.equal(dutyNow().what,'Wall sit');assert.equal(dutyButton(dutyNo
 dutyTap();clock=500;dutyTap();assert.equal(owedLeft().length,3);            // a double tap doesn't end the hold
 clock=30000;dutyTick();assert.equal(stats.held,30);assert.equal(dutyNow().burpees,30);
 dutyTap();assert.equal(stats.burpees,30);
-half='ht';assert.equal(dutyNow().what,'8 leg drops');                       // the whistle went first
+half='ht';assert.equal(dutyNow().what,'8 × Leg drops');                       // the whistle went first
 half='second';now=46*60;assert.equal(dutyNow(),null);                       // 46' of the second half is not stoppage time
 now=90*60;assert.equal(dutyNow().label,'Keeper save: legs');
 half='full';dutyTap();assert.equal(stats.reps,8);assert.equal(dutyNow(),null);
 assert.deepEqual({...results[0]},{at:7,reps:8,burpees:30,held:30});assert.equal(saves,1);   // added to the saved match
+// Any event can be changed: reps in place of burpees or a hold, a hold in place of reps, its own seconds.
+C.moves.red.body='Mountain climbers';half='first';now=600;stats.owed=[];
+let o=owe(ev('red'),10);assert.equal(o.what,'30 × Mountain climbers (cut from 80)');assert.equal(o.reps,30);assert.equal(o.burpees,0);assert.equal(usesBurpees(),false);
+C.doses.red={kind:'set',n:12};o=owe(ev('red'),10);assert.equal(o.what,'12 × Mountain climbers');assert.equal(o.reps,12);
+C.doses.red={kind:'hold',n:0};assert.equal(owe(ev('red'),10).hold,30);
+C.doses.yellow={kind:'hold',n:20};assert.equal(owe(ev('yellow'),10).hold,20);
+C.doses.hand={kind:'set',n:5};C.moves.hand.body='Burpees';o=owe(ev('hand'),10);assert.equal(o.hold,0);assert.equal(o.burpees,5);assert.equal(eventHint(ev('hand'),10),'5 × Burpees');
+C.moves.legdrops.body='10 crunches';o=owe(ev('legsave'),10);assert.equal(o.what,'10 crunches');assert.equal(o.reps,10);   // a name typed with its number
 `,{assert,$:id=>nodes[id]||(nodes[id]=node()),document:{body:node(),querySelectorAll:()=>[],createElement:()=>({...node(),setAttribute(){},append(){}})},localStorage:{getItem:()=>null}});
  console.log('PASS consequences in stoppage time');
+}
+
+// The countdown: 45:00 down to 00:00, the minutes added are asked for, then they run down too.
+{
+ const node=()=>({hidden:true,classList:{toggle(){}},style:{},dataset:{},focus(){},setAttribute(){}}),nodes={};
+ runInNewContext(`var added=null,half='first',said=[],shown=0;
+var fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+var isLive=()=>half==='first'||half==='second',inStoppage=m=>(half==='first'&&m>=45)||(half==='second'&&m>=90);
+var dutyNow=()=>null,owedLeft=()=>[],beep=()=>{},say=t=>said.push(t),saveMatch=()=>shown++,drawNow=()=>{},showText=(id,v)=>{$(id).textContent=v};
+`+text('src/match/added.js')+`
+assert.equal(clockText(0),'45:00');assert.equal(clockText(.4),'45:00');assert.equal(clockText(60),'44:00');assert.equal(clockText(2699.5),'00:01');
+drawAdded(44);assert.equal($('added').hidden,true);assert.equal(setAdded(-1),false);
+assert.equal(clockText(2712),'00:00');drawAdded(45);assert.equal($('added').hidden,false);   // it waits for a number
+sayEnd(45);assert.match(said[0],/How many minutes added/);
+assert.equal(setAdded(1.5),false);assert.equal(setAdded(3),true);drawAdded(45);assert.equal($('added').hidden,true);assert.equal($('mv-added').textContent,'+3 min');
+assert.equal(clockText(2712),'02:48');assert.equal(clockText(2880),'00:00');assert.equal(clockText(2895),'+00:15');
+assert.equal(clockText(2640),'01:00');                                                      // moved back into the half
+sayEnd(48);assert.match(said.at(-1),/Added time is up.*half-time/);
+half='second';added=null;assert.equal(clockText(2700),'45:00');assert.equal(clockText(5399),'00:01');assert.equal(needAdded(90),true);assert.equal(needAdded(46),false);
+setAdded(0);assert.equal(needAdded(90),false);assert.equal(clockText(5405),'+00:05');
+`,{assert,$:id=>nodes[id]||(nodes[id]=node()),document:{addEventListener(){},activeElement:node()},matchMedia:()=>({matches:false})});
+ console.log('PASS countdown and minutes added');
 }

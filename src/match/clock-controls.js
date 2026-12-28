@@ -7,7 +7,7 @@
     // Phones only allow sound that starts from a tap, so make it here.
     if (!beep.ctx){ try { beep.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
     if (half === 'pre' || half === 'full'){ half = 'first'; base = 0; startedAt = null; lastMin = -1; peek = false; rollKickoff(); run(true); beginSession(true); openSet(0); sayMinute(0, 0, true, true); }
-    else if (half === 'ht'){ replacedMin=-1; half = 'second'; base = 45 * 60; lastMin = -1; peek = false; run(true); openSet(45); sayMinute(45, 3, true, true); }
+    else if (half === 'ht'){ replacedMin=-1; half = 'second'; added = null; base = 45 * 60; lastMin = -1; peek = false; run(true); openSet(45); sayMinute(45, 3, true, true); }
     else { run(!startedAt); say(startedAt ? 'Back on.' : 'Paused.'); }
     drawNow(true);
   };
@@ -35,7 +35,7 @@
       if (!$('overlay').hidden) $('ov-done').click();
       settleSet(); archiveResult('Stopped');
     }
-    run(false); half = 'pre'; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
+    run(false); half = 'pre'; added = null; base = 0; lastMin = -1; peek = false; rollKickoff(); drawNow(true); };
   $('ko-set').onclick = () => {
     const v = $('ko-time').value;
     if (!/^\d{2}:\d{2}$/.test(v)) { $('ko-time').focus(); return; }
@@ -88,6 +88,7 @@
     const fresh = half === 'pre' || half === 'full';
     if (fresh) beginSession(selected==='first' && t===0);
     if(half!==selected||replacedMin!==m)replacedMin=-1;
+    if(half!==selected)added=null;
     half=selected;
     rollKickoff();
     base = t;

@@ -37,7 +37,7 @@
     if (page !== 'live') return;
     $('s-half').textContent = $('half').textContent;
     $('s-report-link').hidden=half!=='ht'&&half!=='full';
-    $('s-clock').textContent = fmt(t);
+    $('s-clock').textContent = clockText(t);
     paintRing('s-', t, min);
     markLiveRules(min);
     $('s-go').textContent = $('go').textContent; $('s-go').hidden = $('go').hidden;

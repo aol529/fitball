@@ -16,12 +16,12 @@
       out.push(sp(`<b>Half-time</b> ${esc(home)} ${score.h} – ${score.a} ${esc(away)} <small>· stretch and recover</small>`));
       out.push(blk(3));
     } else if (half === 'full'){
-      out.push(sp(`<b>Full time</b> ${esc(home)} ${score.h} – ${score.a} ${esc(away)} <small>· ${stats.reps} reps · ${stats.burpees} burpees · ${mmss(stats.held)} held</small>`));
+      out.push(sp(`<b>Full time</b> ${esc(home)} ${score.h} – ${score.a} ${esc(away)} <small>· ${stats.reps} reps${burpeeText(stats.burpees)} · ${mmss(stats.held)} held</small>`));
     } else {
       const i = blockAt(min);
       if (BLOCKS[i + 1] && !(half === 'first' && i === 2)) out.push(blk(i + 1));
     }
-    EVENTS.forEach(e => out.push(sp(`${e.id === 'yellow' ? '🟨 ' : e.id === 'red' ? '🟥 ' : '⚽ '}<b>${esc(e.label)}</b> ${esc(eventDo(e, min))}${e.kind === 'hold' ? ' <small>· ' + C.holdCap[setup.tier] + ' s in stoppage time</small>' : ''}`)));
+    EVENTS.forEach(e => out.push(sp(`${e.id === 'yellow' ? '🟨 ' : e.id === 'red' ? '🟥 ' : '⚽ '}<b>${esc(e.label)}</b> ${esc(eventDo(e, min))}${kindOf(e) === 'hold' ? ' <small>· ' + holdOf(e) + ' s in stoppage time</small>' : ''}`)));
     return out.join('');
   }
   function drawTicker(){

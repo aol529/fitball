@@ -10,18 +10,18 @@
       saveMatch();
       document.querySelectorAll('#events [data-ev]').forEach(btn=>{
         const e=EVENTS.find(item=>item.id===btn.dataset.ev);
-        btn.querySelector('span').textContent=e.kind==='hold' ? mv(e.id,setup.kit)+' · '+C.holdCap[setup.tier]+'s' : e.id==='red' ? mv('red',setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventDo(e,0);
+        btn.querySelector('span').textContent=kindOf(e)==='left' ? mv(moveOf(e),setup.kit)+' · '+C.burpees[setup.tier]+' max' : eventHint(e,0);
       });
     }
     const t = secs(), min = Math.floor(t / 60);
-    $('clock').textContent = fmt(t);
+    $('clock').textContent = clockText(t);
     const live = half === 'first' || half === 'second';
     $('mini-clock').hidden = !live || page === 'play';
-    $('mini-clock').textContent = fmt(t);
+    $('mini-clock').textContent = clockText(t);
     drawKickoff();
-    $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half' + (min >= 45 ? ' · stoppage' : ''), ht: 'Half-time',
-      second: 'Second half' + (min >= 90 ? ' · stoppage' : ''), full: 'Full time' }[half];
-    drawMatchView(t, min); drawSetDone(min); drawDuty();
+    $('half').textContent = { pre: kickoffAt ? 'Kickoff ' + whenText(kickoffAt) : 'Ready', first: 'First half · ' + minuteText(min), ht: 'Half-time',
+      second: 'Second half · ' + minuteText(min), full: 'Full time' }[half];
+    drawMatchView(t, min); drawSetDone(min); drawDuty(); drawAdded(min);
     $('go').textContent = half === 'pre' ? 'Kick off' : half === 'ht' ? 'Second half' : startedAt ? 'Pause' : 'Resume';
     const rail=$('md-line'), step=half==='pre'?-1:half==='full'?6:half==='ht'?3:blockAt(min);
     const key=half+step;
@@ -66,10 +66,7 @@
       const replaced = replacedMin === min;
       if (lastMin !== -1){
         if (!replaced){ if (set){ beep(); openSet(min); } sayMinute(min, i, set, blockAt(lastMin) !== i); }
-        // 45:00 / 90:00, and again 5 minutes on: don't train through the whistle.
-        const end = half === 'first' ? 45 : 90;
-        if (min === end || min === end + 5)
-          say((min === end ? 'Stoppage time.' : 'Still playing?') + (owing ? ' ' + owedLeft().length + ' to do. First: ' + owing.what + '.' : '') + ' Tap ' + (end === 45 ? 'half-time' : 'full time') + ' when the whistle goes.', false, true);
+        sayEnd(min);   // don't train through the whistle
       }
       lastMin = min;
       if (min !== replacedMin) replacedMin = -1;   // that minute is over

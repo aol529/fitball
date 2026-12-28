@@ -14,7 +14,8 @@
   }
   function drawLive(){
     if (page !== 'live') return;
-    drawLiveRules();
+    drawLiveRules(); drawCards();
+    $('s-burp').parentElement.style.display = stats.burpees || usesBurpees() ? '' : 'none';   // no burpees in your game: no tile
     $('s-home').innerHTML = esc(score.home || 'Home') + cardsHtml('h'); $('s-away').innerHTML = cardsHtml('a') + esc(score.away || 'Away');
     $('s-h').textContent = score.h; $('s-a').textContent = score.a;
     $('s-reps').textContent = stats.reps; $('s-burp').textContent = stats.burpees; $('s-held').textContent = mmss(stats.held);
@@ -50,13 +51,17 @@
     if (!teamFor || $('overlay').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === '1' || e.key === '2'){ e.preventDefault(); pickTeam(e.key === '1' ? 'h' : 'a'); }
   });
-  $('s-cards').innerHTML = CARDS.map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${c.short}</button>`).join('');
-  document.querySelectorAll('[data-card]').forEach(b => b.onclick = () => {
-    const c = CARDS.find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
+  function drawCards(){
+    const html = viewerCards().map(c => `<button type="button" class="gift" data-card="${c.id}"><i aria-hidden="true">${c.icon}</i>${esc(c.short)}</button>`).join('');
+    if ($('s-cards').dataset.v !== html){ $('s-cards').dataset.v = html; $('s-cards').innerHTML = html; }
+  }
+  $('s-cards').onclick = e => {
+    const b = e.target.closest('[data-card]'); if (!b) return;
+    const c = viewerCards().find(x => x.id === b.dataset.card), from = $('s-from').value.trim();
     if (!window.confirm((from ? from + ' · ' : '') + c.short + '\nStart this viewer card now?')) return;
     openEvent(null, Object.assign({}, c, { from }));
     $('s-from').value = '';
-  });
+  };
   $('s-go').onclick = () => $('go').click();
   $('s-ht').onclick = () => $('ht').click();
   $('s-voice').onclick = () => $('voice-btn').click();

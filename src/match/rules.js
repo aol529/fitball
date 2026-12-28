@@ -18,15 +18,15 @@
     { id: 'b4l', label: 'Block 4 · lunge pick', kits: KITS },
     { id: 'b5',  label: 'Block 5 · Horizontal pull', kits: KITS },
     { id: 'b6',  label: 'Block 6 · Vertical push', kits: KITS },
-    { id: 'yellow',   label: 'Yellow card (hold)', kits: KITS },
-    { id: 'tug',      label: 'Free kick, tugging (hold)', kits: KITS },
-    { id: 'legfoul',  label: 'Free kick, leg foul (hold)', kits: KITS },
-    { id: 'hand',     label: 'Handball (hold)', kits: KITS },
-    { id: 'header',   label: 'Headed goal (hold)', kits: KITS },
-    { id: 'handsave', label: 'Keeper save, hands (hold)', kits: KITS },
+    { id: 'yellow',   label: 'Yellow card', kits: KITS },
+    { id: 'tug',      label: 'Free kick, tugging', kits: KITS },
+    { id: 'legfoul',  label: 'Free kick, leg foul', kits: KITS },
+    { id: 'hand',     label: 'Handball', kits: KITS },
+    { id: 'header',   label: 'Headed goal', kits: KITS },
+    { id: 'handsave', label: 'Keeper save, hands', kits: KITS },
     { id: 'legdrops', label: 'Keeper save, legs · leg drops pick', kits: KITS },
     { id: 'legbugs',  label: 'Keeper save, legs · dead bugs pick', kits: KITS },
-    { id: 'red',      label: 'Red card (one per minute left)', kits: KITS }
+    { id: 'red',      label: 'Red card', kits: KITS }
   ];
   const all = v => ({ loaded: v, body: v, minimal: v });
   const DEFAULTS = {
@@ -54,9 +54,21 @@
       hand:     all('Handstand'),
       header:   all('Headstand'),
       handsave: { loaded: 'Plank', body: 'Plank', minimal: 'Knee plank' },
-      legdrops: all('8 leg drops'),
-      legbugs:  all('8 dead bugs'),
+      legdrops: all('Leg drops'),
+      legbugs:  all('Dead bugs'),
       red:      all('Burpees')
+    },
+    // How each event is done: 'hold' (n seconds, 0 = your tier's hold time), 'set' (n reps) or
+    // 'left' (one rep per minute left in the match, up to your tier's cap).
+    doses: {
+      yellow: { kind: 'hold', n: 0 }, tug: { kind: 'hold', n: 0 }, legfoul: { kind: 'hold', n: 0 }, hand: { kind: 'hold', n: 0 },
+      header: { kind: 'hold', n: 0 }, handsave: { kind: 'hold', n: 0 }, legdrops: { kind: 'set', n: 8 }, legbugs: { kind: 'set', n: 8 },
+      red: { kind: 'left', n: 0 }
+    },
+    // Viewer cards on Live: what a gift or Super Chat adds.
+    cards: {
+      'v-burp': { what: 'burpees', kind: 'set', n: 10 }, 'v-squat': { what: 'squats', kind: 'set', n: 20 },
+      'v-wall': { what: 'Wall sit', kind: 'hold', n: 30 }, 'v-plank': { what: 'Plank', kind: 'hold', n: 45 }
     }
   };
   const clone = o => JSON.parse(JSON.stringify(o));
